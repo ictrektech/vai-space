@@ -86,3 +86,6 @@
 }
 
 .vai35 a.system-link{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none}
+.vai35 dialog.auth-host{padding:0;border:0;width:min(760px,96vw);height:min(620px,95dvh);max-height:96dvh;overflow:hidden}
+.vai35 .auth-host::backdrop{background:#0c1b4266}
+.vai35 .surface .empty button{margin:12px auto}

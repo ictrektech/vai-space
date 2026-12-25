@@ -8,7 +8,18 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  page.setDefaultTimeout(4500)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<html><body style="margin:0"><div id="app" style="height:100vh"></div></body></html>'}))
+ await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:r.request().isNavigationRequest()&&r.request().frame()!==page.mainFrame()&&new URL(r.request().url()).pathname==='/'?
+   `<body><iframe src="/app/com.ictrek.vai-space/"></iframe><script>
+   window.vosPlatform={getState:async()=>({user:{sub:parent.testUser}}),apps:{
+     list:async()=>parent.rows,attachIframe(f,t){
+       parent.count++
+       const d=document.createElement('div')
+       d.setAttribute('role','dialog')
+       d.innerHTML='<dl><dd>'+t.appId+'</dd></dl><button onclick="this.parentNode.remove()">Confirm</button>'
+       document.body.append(d)
+       return Object.assign(()=>{d.remove();parent.count--},{status:'attached'})
+     }}}
+   </script></body>`:'<html><body style="margin:0"><div id="app" style="height:100vh"></div></body></html>'}))
  await page.goto('https://workspace.test/')
  await page.addStyleTag({path:root+'style.css'})
  await page.evaluate(async ([code,icon])=>{
@@ -19,7 +30,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    rows.push({appId:'empty',pages:[]},app('vai-space',0),{appId:'bad',name:'bad',pages:[{pageId:'x',embed:true,iframeSrc:'https://example.org'}]})
    const store=new Map(),handlers={}
    let path='',change
-   window.count=0;window.fire=(event,v)=>handlers[event](v)
+   window.testUser='one';window.count=0;window.fire=(event,v)=>handlers[event](v)
    window.instance=space.mount({container:document.querySelector('#app'),host:{locale:'zh-CN',theme:'light'},initialState:{user:{sub:'one'}},
     route:{get:()=>({path}),onChange:f=>{change=f;return ()=>{}},push:async v=>change({path:path=v}),replace:async v=>change({path:path=v})},
     assets:{url:()=>icon},storage:{get:k=>store.get(k),set:(k,v)=>store.set(k,v)},
@@ -27,7 +38,15 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
     setInterval:setInterval.bind(window),clearInterval:clearInterval.bind(window),setTimeout:setTimeout.bind(window),clearTimeout:clearTimeout.bind(window),on:(t,k,f)=>{t.addEventListener(k,f);return ()=>t.removeEventListener(k,f)},
     platform:{apps:{list:async()=>rows,attachIframe(){window.count++;return ()=>window.count--}}}})
  },[fs.readFileSync(root+'index.js','utf8'),'data:image/png;base64,'+fs.readFileSync(root+'icon.png','base64')])
- const n=sel=>page.locator(sel).count(),click=sel=>page.locator(sel).first().click()
+ const n=sel=>page.locator(sel==='iframe'?'.surface iframe':sel).count()
+ const click=async sel=>{
+  await page.locator(sel).first().click()
+  if(sel==='.launch'){
+   await page.locator('.auth-host[open]').waitFor()
+   await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   await page.locator('.auth-host[open]').waitFor({state:'hidden'})
+  }
+ }
  assert.equal(await n('.card'),8)
  await click('.favorite');await click('[aria-label="我的收藏"]');assert.equal(await n('.card'),1)
  await click('aside [aria-label="应用中心"]')
@@ -43,7 +62,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  await click('.split');await click('.chooser button');assert.equal(await n('iframe:visible'),2)
  await click('header .tool');await page.evaluate(()=>{rows.shift();fire('theme-change',{theme:'dark'})})
  await click('header .tool');assert.equal(await n('.card'),7);assert.equal(await n('iframe'),0)
- await page.evaluate(()=>fire('user-change',{user:{sub:'two'}}))
+ await page.evaluate(()=>{window.testUser='two';fire('user-change',{user:{sub:'two'}})})
  await click('[aria-label="最近使用"]');assert.equal(await n('.card'),0)
  await page.setViewportSize({width:380,height:740});await click('.mobile');await click('aside [aria-label="应用中心"]')
  assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)

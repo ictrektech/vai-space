@@ -108,12 +108,93 @@ function mount(ctx) {
     const w=windows.get(path)
     if(!w)return
     w.detach?.();w.node.remove();windows.delete(path)
+    if(!windows.size)releaseShell()
     if(companion===path)companion=''
   }
   function close(path){
     remove(path)
     if(path===selected)go(companion||'')
     else render()
+  }
+  // This VOS generation mounts its consent renderer only in BasicLayout.
+  // Keep one same-origin VOS document on our own inert drawer entry. Its SDK
+  // owns the queue, account, authorization UI and consent lifetime.
+  let shell
+  function releaseShell(){
+    if(!shell)return
+    shell.dispose()
+    shell=null
+  }
+  function nativeBridge(){
+    if(shell)return shell.ready
+    const dialog=el(root,'dialog','auth-host')
+    dialog.setAttribute('aria-label',tr('VOS 授权确认','VOS authorization'))
+    dialog.oncancel=e=>e.preventDefault()
+    const host=el(dialog,'iframe')
+    host.title=dialog.getAttribute('aria-label')
+    const path='/#/app/app-drawer/com.ictrek.vai-space/workspace'
+    const account=user
+    let observer,check,disposed=false,abort
+    const ready=new Promise((resolve,reject)=>{
+      abort=reject
+      const until=Date.now()+30000
+      async function connect(){
+        if(disposed)return
+        try{
+          const win=host.contentWindow,doc=host.contentDocument
+          const api=win.vosPlatform
+          if(!api?.apps||!doc.body||!win.location.hash.startsWith('#/app/')||
+             !doc.querySelector('iframe[src*="/app/com.ictrek.vai-space/"]')){
+            if(Date.now()>until)throw Error()
+            check=ctx.setTimeout(connect,120)
+            return
+          }
+          const state=await api.getState()
+          if(!account||account!==state.user?.sub||user!==account)throw Error()
+          await api.apps.list()
+          if(disposed)return
+          const sync=()=>{
+            if(disposed)return
+            const prompt=doc.querySelector('[role="dialog"] dl dd')
+            if(prompt && !dialog.open)dialog.showModal()
+            if(!prompt && dialog.open)dialog.close()
+          }
+          observer=new MutationObserver(sync)
+          observer.observe(doc.body,{childList:true,subtree:true})
+          sync()
+          resolve(api.apps)
+        }catch{reject(Error())}
+      }
+      host.src=path
+      connect()
+    })
+    shell={ready,dispose(){
+      disposed=true;ctx.clearTimeout(check);observer?.disconnect();abort(Error())
+      if(dialog.open)dialog.close()
+      dialog.remove()
+    }}
+    return ready
+  }
+  async function connectWindow(w){
+    const {app,page,node,path}=w
+    const loading=el(node,'p','empty',tr('正在连接 VOS…','Connecting to VOS…'))
+    const current=()=>!dead && windows.get(path)===w
+    try{
+      const api=await nativeBridge()
+      if(!current())return
+      const frame=el(node,'iframe')
+      frame.title=app.name+' · '+page.title
+      frame.src=safeURL(page.iframeSrc)
+      w.detach=api.attachIframe(frame,{appId:app.appId,pageId:page.pageId})
+      if(!['attached','already-attached'].includes(w.detach?.status))throw Error()
+      loading.remove()
+    }catch{
+      if(!current())return
+      node.querySelector('iframe')?.remove()
+      if(![...windows.values()].some(x=>x.node.querySelector('iframe')))releaseShell()
+      loading.textContent=tr('无法连接 VOS 授权服务。请检查平台登录状态后重试。','Cannot connect to VOS authorization. Check your sign-in and retry.')
+      btn(loading,'tool',tr('重试','Retry'),'refresh',()=>{loading.remove();connectWindow(w)},true)
+    }
   }
   function launch(path){
     const target=lookup(path)
@@ -123,17 +204,7 @@ function mount(ctx) {
       const node=el(panes,'section','surface')
       const w={node,app,page,path,detach:null}
       windows.set(path,w)
-      const frame=el(node,'iframe')
-      frame.title=app.name+' · '+page.title
-      frame.src=safeURL(page.iframeSrc)
-      {
-        if(!windows.has(path)||dead)return
-        try{
-          w.detach?.()
-          w.detach=ctx.platform.apps.attachIframe(frame,{appId:app.appId,pageId:page.pageId})
-          if(['no-op','url-not-allowed','cross-origin'].includes(w.detach?.status))throw Error()
-        }catch{message(tr('应用未能连接 VOS，请刷新应用列表','Bridge unavailable. Refresh the app list.'))}
-      }
+      connectWindow(w)
     }
     recent=[path,...recent.filter(r=>r!==path)].slice(0,24)
     save()
@@ -182,7 +253,7 @@ function mount(ctx) {
       tr('搜索已安装应用或页面。点星标收藏，点多页应用的下拉箭头选择入口。','Search installed apps and pages. Star a favorite or select a page from its menu.'),
       tr('从应用中心再打开一个页面，点击分屏并选择另一窗口。返回应用中心不会关闭窗口。','Open another page from the library. Click Split and choose a second window. Returning to the library keeps windows open.'),
       tr('收藏与最近使用仅保存在本浏览器，按账号区分。应用独立授权，退出空间或关闭页面前请保存编辑。','Favorites and history stay in this browser per account. Each app authorizes separately. Save edits before leaving or closing.'),
-      tr('若首次打开一直加载，点「在系统空间打开」，在新标签页核对授权请求。授权后可留在该页使用，或保存编辑后返回工作台重新加载当前页面。','If an app keeps loading, choose Open in System space and review the request in the new tab. After authorization, continue there or save your edits and reload the page in the workspace.'),
+      tr('首次授权时，在工作台核对应用和权限，点击「确认授权」。勾选「近期不再提示」可让 VOS 在同一浏览器为当前账号、应用及相同权限记住 90 天。取消后可刷新当前窗口重试。','Review the app and permissions in the workspace. Confirm to continue. Choose the 90-day option to remember consent for this account, app and scope in this browser. Reload the window to retry after cancellation.'),
       tr('应用管理与安装请在系统空间操作。此工作台没有独立业务 API。','Install or manage apps in System space. This workspace exposes no separate business API.')
     ])el(d,'p','',line)
     d.onclose=()=>d.remove();d.showModal()
@@ -207,7 +278,9 @@ function mount(ctx) {
         el(link,'span','',link.title)
       }
       btn(top,'tiny reload',tr('重新加载当前页面，未保存的编辑会丢失','Reload page and discard unsaved edits'),'refresh',()=>{
-        w.node.querySelector('iframe').src=safeURL(w.page.iframeSrc)
+        const frame=w.node.querySelector('iframe')
+        if(frame)frame.src=safeURL(w.page.iframeSrc)
+        else w.node.querySelector('button')?.click()
       })
       if(windows.size>1){
         const b=btn(top,'tool split',companion?tr('退出分屏','Single view'):tr('分屏','Split'),'split',()=>{

@@ -27,4 +27,8 @@ On a synchronized build host with Node, Playwright and Chromium run `node tests/
 
 Run `bash ictrek.app/scripts/update_version.sh X.Y.Z` on clean main after both images are verified. CI packages the static space, sets the entry digest, verifies the pull archive and requests stable distribution. Do not replace historical tags or packages.
 
-若首次打开一直加载，点「在系统空间打开」，在新标签页核对授权请求。授权后可留在该页使用，或保存编辑后返回工作台重新加载当前页面。
+首次授权时，在工作台核对应用和权限，点击「确认授权」。勾选「近期不再提示」可让 VOS 在同一浏览器为当前账号、应用及相同权限记住 90 天。取消后可刷新当前窗口重试。
+
+### Native consent
+
+The current VOS web shell mounts its authorization renderer only in the system layout. On first launch the workspace creates one same-origin frame on its own drawer page and uses that document’s public `vosPlatform.apps.list()` and `apps.attachIframe()` after matching the account. The native VOS dialog owns confirmation, denial and the optional 90-day record. Closing the last window or changing accounts disposes the frame. This compatibility layer depends on the VOS drawer route and dialog markup. Recheck it on host upgrades. If the app has already timed out, reload just that window after approval. Leaving the remember option unchecked can produce another request when the app reconnects.

@@ -14,4 +14,4 @@ Return to Library to open a second page. Switch windows in the sidebar or choose
 
 Apps request their own authorization. After declining, close and reopen the window to retry. Favorites and recent entries stay in this browser per VOS account. Closing a window does not call a stop service endpoint. The workspace makes no model requests, reads no app databases and exposes no business API. Open Quick guide for instructions.
 
-If an app keeps loading, choose Open in System space and review the request in the new tab. After authorization, continue there or save your edits and reload the page in the workspace.
+Review the app and permissions in the workspace. Confirm to continue. Choose the 90-day option to remember consent for this account, app and scope in this browser. Reload the window to retry after cancellation.
