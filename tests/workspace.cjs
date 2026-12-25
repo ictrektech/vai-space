@@ -1,0 +1,49 @@
+const {chromium}=require('playwright')
+const fs=require('fs'),assert=require('node:assert/strict')
+const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox']})
+ try{
+ const page=await browser.newPage({viewport:{width:1400,height:840}})
+ page.setDefaultTimeout(4500)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<html><body style="margin:0"><div id="app" style="height:100vh"></div></body></html>'}))
+ await page.goto('https://workspace.test/')
+ await page.addStyleTag({path:root+'style.css'})
+ await page.evaluate(async ([code,icon])=>{
+   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+   const {default:space}=await import(url)
+   const app=(name,i)=>({appId:'com.ictrek.'+name,name,icon,pages:['main','guide'].slice(0,i?1:2).map(id=>({pageId:id,embed:true,title:name+' '+id,iframeSrc:'/app/'+name+'/'+id}))})
+   window.rows=['pgv','V-Scheduler','HybRAG','OpenChamber','V-Voice','Image Studio','V-Note','ZCode'].map(app)
+   rows.push({appId:'empty',pages:[]},app('vai-space',0),{appId:'bad',name:'bad',pages:[{pageId:'x',embed:true,iframeSrc:'https://example.org'}]})
+   const store=new Map(),handlers={}
+   let path='',change
+   window.count=0;window.fire=(event,v)=>handlers[event](v)
+   window.instance=space.mount({container:document.querySelector('#app'),host:{locale:'zh-CN',theme:'light'},initialState:{user:{sub:'one'}},
+    route:{get:()=>({path}),onChange:f=>{change=f;return ()=>{}},push:async v=>change({path:path=v}),replace:async v=>change({path:path=v})},
+    assets:{url:()=>icon},storage:{get:k=>store.get(k),set:(k,v)=>store.set(k,v)},
+    events:{subscribe:(name,fn)=>{handlers[name]=fn;return ()=>delete handlers[name]}},
+    setInterval:setInterval.bind(window),clearInterval:clearInterval.bind(window),setTimeout:setTimeout.bind(window),clearTimeout:clearTimeout.bind(window),on:(t,k,f)=>{t.addEventListener(k,f);return ()=>t.removeEventListener(k,f)},
+    platform:{apps:{list:async()=>rows,attachIframe(){window.count++;return ()=>window.count--}}}})
+ },[fs.readFileSync(root+'index.js','utf8'),'data:image/png;base64,'+fs.readFileSync(root+'icon.png','base64')])
+ const n=sel=>page.locator(sel).count(),click=sel=>page.locator(sel).first().click()
+ assert.equal(await n('.card'),8)
+ await click('.favorite');await click('[aria-label="我的收藏"]');assert.equal(await n('.card'),1)
+ await click('aside [aria-label="应用中心"]')
+ await page.fill('input','guide');assert.equal(await n('.card'),1)
+ await click('.launch');await click('header .tool')
+ await click('.launch');assert.equal(await n('iframe'),2)
+ await click('.split');await click('.chooser button');assert.equal(await n('iframe:visible'),2)
+ await click('header .tool');await page.evaluate(()=>{rows.shift();fire('theme-change',{theme:'dark'})})
+ await click('header .tool');assert.equal(await n('.card'),7);assert.equal(await n('iframe'),0)
+ await page.evaluate(()=>fire('user-change',{user:{sub:'two'}}))
+ await click('[aria-label="最近使用"]');assert.equal(await n('.card'),0)
+ await page.setViewportSize({width:380,height:740});await click('.mobile');await click('aside [aria-label="应用中心"]')
+ assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+ await click('.launch')
+ assert.equal(await page.evaluate(()=>{instance.unmount();return window.count}),0)
+ assert.deepEqual(errors,[])
+ console.log('PASS discovery, filters, favorites, deep links, two pages, split, removal, user switch, mobile and teardown')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

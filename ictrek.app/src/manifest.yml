@@ -1,0 +1,32 @@
+id: com.ictrek.vai-space
+name: {zh-CN: VAI 空间, en: VAI Space}
+description:
+  zh-CN: 通过 VOS 空间切换器进入 AI 工作台，搜索、收藏和并排使用已安装的应用。无需安装其他应用。
+  en: Search, pin and open installed applications side by side in a VOS workspace. No additional apps are required.
+author: ictrek
+category: [ai, system]
+version: __APP_VERSION__
+icon: icon.png
+arch: [amd64, arm64]
+profiles:
+  - name: amd-cpu
+    title: {zh-CN: AMD64, en: AMD64}
+    description: {zh-CN: x86_64 通用处理器, en: x86_64 CPU}
+    caps: {arch: amd64}
+    conflicts: [arm-cpu]
+  - name: arm-cpu
+    title: {zh-CN: ARM64, en: ARM64}
+    description: {zh-CN: ARM64 通用处理器, en: ARM64 CPU}
+    caps: {arch: arm64}
+    conflicts: [amd-cpu]
+require-profiles: true
+spaces:
+  - id: com.ictrek.vai.workspace
+    name: {zh-CN: VAI 空间, en: VAI Space}
+    description: {zh-CN: AI 应用工作台, en: AI workspace}
+    icon: spaces/com.ictrek.vai.workspace/icon.png
+    entry: spaces/com.ictrek.vai.workspace/index.js
+    styles: [spaces/com.ictrek.vai.workspace/style.css]
+    isolation: light
+    order: 20
+    entry-sha256: "__SHA256__"

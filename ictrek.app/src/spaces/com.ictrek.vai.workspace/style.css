@@ -1,0 +1,86 @@
+.vai35{--paper:#f4f6fb;--panel:#fff;--ink:#182742;--sub:#66748c;--line:#e1e7f0;--blue:#3757cd;--wash:#eaf0ff;display:flex;position:relative;isolation:isolate;width:100%;height:100%;min-height:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;overflow:hidden;text-align:left;color-scheme:light}
+.vai35.dark{--paper:#101521;--panel:#191f2e;--ink:#e6ecfa;--sub:#a0afca;--line:#303a4e;--blue:#9fb5ff;--wash:#273553;color-scheme:dark}
+.vai35 *{box-sizing:border-box}
+.vai35 [hidden]{display:none!important}
+.vai35 button,.vai35 input{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;margin:0;padding:0;min-width:0}
+.vai35 button{cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left;transition:background .15s,color .15s}
+.vai35 button:focus-visible,.vai35 .search:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.vai35 svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vai35 aside{width:222px;flex:none;background:var(--panel);padding:0 14px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line);overflow:auto}
+.vai35 .brand{display:flex;align-items:center;gap:11px;padding:23px 10px 26px;font-size:21px;letter-spacing:-.65px}
+.vai35 .brand img{width:35px;height:35px}
+.vai35 .navitem,.vai35 .windowrow{display:flex;align-items:center;gap:12px;min-height:43px;padding:0 13px;border-radius:10px;color:var(--sub);font-weight:500}
+.vai35 small{margin-left:auto;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.vai35 .navitem:hover,.vai35 .windowrow:hover,.vai35 .tiny:hover,.vai35 .tool:hover,.vai35 .filter:hover{background:var(--wash);color:var(--blue)}
+.vai35 .active{color:var(--blue);background:var(--wash);font-weight:600}
+.vai35 .navlabel{margin:17px 10px 5px;border-top:1px solid var(--line);padding:23px 0 5px;font-size:11px;letter-spacing:1px;color:var(--sub);display:flex;align-items:center;font-weight:600}
+.vai35 .stack{overflow:auto;flex:1;min-height:72px}
+.vai35 .hint{margin:6px 12px 0;color:var(--sub);font-size:12px;line-height:1.7}
+.vai35 .windowrow{padding:0 5px 0 10px;gap:2px;margin-bottom:3px}
+.vai35 .win{flex:1;height:41px;font-size:13px}
+.vai35 .win span:last-child,.vai35 .title,.vai35 .info>*{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.vai35 .tiny{height:30px;width:30px;justify-content:center;flex:none;border-radius:8px;color:var(--sub)}
+.vai35 main{flex:1;display:flex;min-width:0;flex-direction:column;overflow:hidden}
+.vai35 header{display:flex;align-items:center;gap:15px;min-height:68px;padding:10px clamp(16px,3vw,50px);flex:none}
+.vai35 .search{display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:12px;max-width:480px;min-width:0;flex:1;height:40px;color:var(--sub);margin-right:auto}
+.vai35 input{flex:1;outline:none;box-shadow:none;color:var(--ink)}
+.vai35 input::placeholder{color:var(--sub)}
+.vai35 kbd{border:1px solid var(--line);padding:1px 5px;border-radius:6px;font:12px system-ui;white-space:nowrap}
+.vai35 .tool{font-size:13px;white-space:nowrap;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel);flex:none}
+.vai35 .title{flex:1}
+.vai35 .library{overflow:auto;flex:1;padding:4px clamp(16px,3vw,50px) 36px}
+.vai35 .hero{overflow:hidden;position:relative;border-radius:20px;padding:28px 34px;color:white;background:radial-gradient(ellipse at 80% 120%,#13a9d2,transparent 45%),radial-gradient(ellipse at 95% 0%,#7950e9,transparent 48%),linear-gradient(110deg,#122655,#224ec7 66%,#5c54ef)}
+.vai35 .hero h1{font-size:clamp(27px,2.5vw,37px);letter-spacing:-.04em;font-weight:660;line-height:1.25;margin:13px 0 9px;color:white;position:relative}
+.vai35 .eyebrow{font:600 11px/1.5 system-ui;letter-spacing:2.6px;color:#b6d9ff}
+.vai35 .hero p{margin:0;font-size:13px;color:#daeaff;position:relative}
+.vai35 .ribbon{position:absolute;inset:0 0 0 24%;mask-image:linear-gradient(90deg,transparent,#000 42%);pointer-events:none}
+.vai35 .ribbon svg{width:100%;height:100%;stroke:#b0efff;stroke-opacity:.52;stroke-width:.75}
+.vai35 .filters{display:flex;align-items:center;gap:7px;overflow:auto;padding:23px 1px 17px}
+.vai35 .filter{border-radius:20px;color:var(--sub);font-size:13px;white-space:nowrap;flex:none;padding:7px 15px;font-weight:500}
+.vai35 .chosen,.vai35 .chosen:hover{background:var(--ink);color:var(--panel)}
+.vai35 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:14px}
+.vai35 .card{position:relative;min-width:0;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 4px #1d3f7704;transition:border-color .15s,box-shadow .15s}
+.vai35 .card:hover{border-color:#9fb6ff;box-shadow:0 6px 18px #213f8a0e}
+.vai35 .launch{width:100%;height:112px;padding:15px 34px 15px 18px;gap:14px;border-radius:16px}
+.vai35 .mark{width:46px;height:46px;display:grid;place-items:center;background:var(--wash);color:var(--blue);border-radius:13px;font-size:20px;font-weight:700;position:relative;flex:none;overflow:hidden}
+.vai35 .mark:has(img){color:transparent;background:transparent}
+.vai35 .mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vai35 .win .mark{width:23px;height:23px;border-radius:6px;font-size:12px}
+.vai35 .info{display:grid;gap:5px;min-width:0}
+.vai35 .info strong{font-size:15px;font-weight:630}
+.vai35 .desc,.vai35 .pages{color:var(--sub);font-size:12px}
+.vai35 .favorite{position:absolute;top:7px;right:6px;color:#93a2bc}
+.vai35 .favorite svg{width:16px;height:16px}
+.vai35 .starred svg{fill:#ffbd38;stroke:#e9a421}
+.vai35 .pages{position:absolute;bottom:4px;right:9px;flex-direction:row-reverse;gap:2px;color:var(--blue);padding:4px}
+.vai35 .pages svg{width:13px;height:13px}
+.vai35 .dot{position:absolute;left:53px;top:69px;width:12px;height:12px;border:2px solid var(--panel);border-radius:100%;background:#14bd91}
+.vai35 .empty{text-align:center;padding:58px 18px;color:var(--sub)}
+.vai35 .panes{flex:1;display:flex;gap:6px;min-height:0;padding:0 10px 10px}
+.vai35 .surface{flex:1;min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vai35 iframe{display:block;border:0;width:100%;height:100%}
+.vai35 dialog{margin:auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:0 12px 42px #19285825;border-radius:18px;padding:26px;width:min(460px,90vw);font:14px/1.7 system-ui}
+.vai35 .guide h2{font-size:20px;margin:0 0 14px}
+.vai35 .guide p{margin:10px 0;color:var(--sub)}
+.vai35 .guide button{float:right}
+.vai35 dialog::backdrop{background:#0c1b4244}
+.vai35 .chooser{position:fixed;margin:0;max-height:min(60vh,420px);width:max-content;max-width:90vw;overflow:auto;padding:6px;border-radius:12px}
+.vai35 .chooser .navitem{width:100%;min-height:36px}
+.vai35 .chooser::backdrop{background:transparent}
+.vai35 .note:not(:empty){position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:12px;z-index:3}
+.vai35 .mobile{display:none}
+@media(max-width:940px){
+.vai35 aside{display:none}
+.vai35 .mobile{display:flex}
+.vai35.expanded aside{display:flex;position:absolute;inset:0 auto 0 0;z-index:5;box-shadow:0 5px 22px #13234122}
+.vai35.expanded main{opacity:.55}
+.vai35 .panes{flex-direction:column}
+}
+@media(max-width:580px){
+.vai35 header{gap:6px;padding:9px;min-height:58px}
+.vai35 kbd,.vai35 .tool span{display:none}
+.vai35 .hero{padding:22px}
+.vai35 .filter{padding:6px 12px}
+.vai35 .launch{height:90px}
+.vai35 .dot{top:56px}
+}

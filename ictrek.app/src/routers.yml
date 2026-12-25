@@ -1,0 +1,11 @@
+router-type: structured
+routers:
+  - id: workspace
+    kind: page
+    title: {zh-CN: VAI 空间, en: VAI Space}
+    icon: lucide:panels-top-left
+    order: 100
+    iframe-src: ./app/com.ictrek.vai-space/
+    embed: true
+    keep-alive: true
+    entry-point: true

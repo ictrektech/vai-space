@@ -1,0 +1,41 @@
+x-launcher: &launcher
+  pull_policy: missing
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 48m
+  pids_limit: 64
+  networks:
+    vos_default:
+      aliases: [vai-space-launcher]
+  volumes:
+    - type: bind
+      source: /var/run/vos/apps/com.ictrek.vai-space
+      target: /var/run/vos/apps/com.ictrek.vai-space
+      read_only: true
+      bind: {create_host_path: true}
+  labels:
+    - traefik.enable=true
+    - traefik.docker.network=vos_default
+    - traefik.http.routers.vai-space.rule=PathPrefix(`/app/com.ictrek.vai-space/`)
+    - traefik.http.routers.vai-space.service=vai-space
+    - traefik.http.services.vai-space.loadbalancer.server.port=8080
+    - traefik.http.routers.vai-space-top.rule=(Path(`/app/com.ictrek.vai-space`) || Path(`/app/com.ictrek.vai-space/`)) && HeaderRegexp(`Sec-Fetch-Dest`, `document`)
+    - traefik.http.routers.vai-space-top.priority=1000
+    - traefik.http.routers.vai-space-top.service=vai-space
+    - traefik.http.routers.vai-space-top.middlewares=vai-space-redirect
+    - traefik.http.middlewares.vai-space-redirect.redirectregex.regex=^(https?://[^/]+)/app/com\.ictrek\.vai-space/?.*$
+    - traefik.http.middlewares.vai-space-redirect.redirectregex.replacement=$${1}/#/space/com.ictrek.vai.workspace
+    - traefik.http.middlewares.vai-space-redirect.redirectregex.permanent=false
+services:
+  launcher-amd:
+    <<: *launcher
+    profiles: [amd-cpu]
+    image: ${VAI_SPACE_AMD_IMAGE}
+  launcher-arm:
+    <<: *launcher
+    profiles: [arm-cpu]
+    image: ${VAI_SPACE_ARM_IMAGE}
+networks:
+  vos_default: {external: true}

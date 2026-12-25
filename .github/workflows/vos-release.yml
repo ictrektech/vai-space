@@ -1,0 +1,101 @@
+# Copy this entire file to .github/workflows/vos-release.yml in the app repository.
+# Replace vos-vai-space-v in BOTH locations with the prefix pushed by update_version.sh.
+# Requires a standard pull package and a manifest with a literal top-level id.
+name: VOS Pull Package Release
+on:
+  push:
+    tags: ['vos-vai-space-v*'] # ① Keep the trailing star.
+permissions:
+  contents: read
+concurrency:
+  group: vos-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      store_version: ${{ steps.meta.outputs.version }}
+      app_id: ${{ steps.meta.outputs.app_id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the version and application ID
+        id: meta
+        env:
+          PREFIX: vos-vai-space-v # ② Same prefix without the star.
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#"$PREFIX"}"
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$version" == "$(tr -d '[:space:]' < ictrek.app/VERSION)" ]]
+          python3 -c 'import yaml' || python3 -m pip install PyYAML==6.0.3
+          python3 - <<'PY'
+          import yaml
+          permissions = yaml.safe_load(open("ictrek.app/src/manifest.yml")).get("permissions") or {}
+          if any("default_roles" in item for item in permissions.get("defines", [])):
+              print("::warning::VOS ignores default_roles. Check role grants before rollout.")
+          PY
+          app=$(python3 -c 'import yaml; print(yaml.safe_load(open("ictrek.app/src/manifest.yml"))["id"])')
+          [[ "$app" =~ ^com\.ictrek\.[a-z0-9.-]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "app_id=$app" >> "$GITHUB_OUTPUT"
+      - name: Prepare Feishu package credentials
+        # Remove this step only if package.sh does not read the image spreadsheet.
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+        run: |
+          set -euo pipefail
+          : "${FEISHU_APP_ID:?Missing FEISHU_APP_ID}" "${FEISHU_APP_SECRET:?Missing FEISHU_APP_SECRET}"
+          umask 077
+          jq -n '{feishu_app_id:env.FEISHU_APP_ID,feishu_app_secret:env.FEISHU_APP_SECRET}' > "$HOME/.feishu.components.json"
+      - name: Build and verify the pull package
+        env:
+          PACKAGE_VERSION: ${{ steps.meta.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$HOME/.feishu.components.json"' EXIT
+          bash ictrek.app/scripts/package.sh
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(ictrek.app/dist/*_pull.tar)
+          [[ ${#files[@]} == 1 && -s "${files[0]}" ]]
+          tag="v$VERSION"
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [[ -n "$previous" ]]; then
+            echo "Changes since $previous:" > release-notes.md
+            git log --no-merges --pretty='- %s (%h)' "refs/tags/$previous..HEAD" >> release-notes.md
+          else
+            echo 'Initial VOS package release.' > release-notes.md
+          fi
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$(git rev-parse HEAD)" ]]
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$(git rev-parse HEAD)" --silent
+          fi
+          gh release create "$tag" "${files[0]}" --verify-tag --latest --title "$tag" --notes-file release-notes.md
+
+  appstore:
+    environment: vos-appstore
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Request central VOS publication
+        uses: ictrektech/V-Scheduler/.github/actions/request-vos@e7b3f0626326b779586cf68a00150bd25cee8623
+        with:
+          dispatch-token: ${{ secrets.VOS_DISPATCH_TOKEN }}
+          app-id: ${{ needs.release.outputs.app_id }}
+          version: ${{ needs.release.outputs.store_version }}
