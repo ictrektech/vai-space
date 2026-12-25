@@ -41,3 +41,11 @@
 ## 保存项目与窗口
 
 进入「项目」，输入名称并新建项目。写下笔记，在任务详情或文件行点击「加入项目」。打开需要的应用并分屏，返回项目选择「保存当前窗口」，以后点击「恢复窗口」。已失效的入口会跳过。项目笔记、引用、模型选择和窗口入口仅保存在当前浏览器和账号，不保存文件副本、对话或未提交的编辑。切换项目前保存草稿。移除项目不会删除源任务或文件。
+
+## 会话记录与应用更新
+
+在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。
+
+在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。
+
+接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {"path":"目录绝对路径"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。

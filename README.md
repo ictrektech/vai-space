@@ -52,3 +52,11 @@ The current VOS web shell mounts its authorization renderer only in the system l
 侧栏使用空间目录下的 `prism.png`。更换水晶 V 时，在构建机运行 `python3 ictrek.app/scripts/icon.py`（需 Pillow），将 `~/dev/build/vai-space/icon.png` 同步到 `ictrek.app/src/icon.png` 和 `ictrek.app/src/spaces/com.ictrek.vai.workspace/icon.png`，分别供应用商店和 VOS 顶栏使用。打包时校验两份图标一致。此变更不涉及 API。
 
 VOS 固定或取消固定应用后会切换系统入口地址。空间用当前账号只读查询 `GET /v1000/app/routes` 的 `data.apps[].pinned` 来连接授权页。旧书签出现 404 时，请使用稳定入口 `/#/space/com.ictrek.vai.workspace`。旧安装的 v-harness 在空间显示为 ViviHarness，应用 ID 不变。
+
+## 会话记录与应用更新
+
+在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。
+
+在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。
+
+接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {"path":"目录绝对路径"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。

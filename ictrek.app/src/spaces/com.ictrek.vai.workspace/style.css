@@ -223,3 +223,29 @@
 .vai35 .agent-model span{overflow-wrap:anywhere}
 .vai35 .agent-model small{color:var(--sub);margin-left:auto}
 .vai35 .choices .agent-model:is(:hover,[aria-pressed=true]){color:var(--blue);background:var(--wash)}
+.vai35 .reply.md{white-space:normal;min-width:0;line-height:1.75}
+.vai35 .md :is(p,ul,ol,blockquote,pre,.md-scroll){margin:10px 0}
+.vai35 .md :is(h3,h4,h5,h6){margin:18px 0 6px;font-weight:650;font-size:1.1em}
+.vai35 .md h3{font-size:1.25em}
+.vai35 .md :is(ol,ul){padding-inline-start:1.6em;list-style:revert}
+.vai35 .md li{margin:3px 0}
+.vai35 .md blockquote{padding-left:12px;border-left:3px solid var(--blue);color:var(--sub)}
+.vai35 .md a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.vai35 .md :is(.md-scroll,pre){overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+.vai35 .md pre{padding:14px;background:var(--wash);white-space:pre}
+.vai35 .md code{font: .92em/1.6 ui-monospace,monospace}
+.vai35 .md :not(pre)>code{background:var(--wash);padding:2px 5px;border-radius:4px}
+.vai35 .md table{width:100%;border-collapse:collapse;font-size:.96em}
+.vai35 .md :is(th,td){padding:9px 12px;vertical-align:top;border-bottom:1px solid var(--line);min-width:6em;overflow-wrap:normal}
+.vai35 .md th{background:var(--wash);font-weight:600}
+.vai35 .md tbody tr:last-child td{border-bottom:0}
+.vai35 .past{border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px;background:var(--panel)}
+.vai35 .past-list{max-height:28dvh;overflow:auto;margin-top:5px}
+.vai35 .past-item{display:flex;gap:12px;padding:10px 12px;width:100%;text-align:left;justify-content:space-between;border-radius:9px}
+.vai35 .past-item span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.vai35 .past-item small{color:var(--sub);flex:none}
+.vai35 .past-item:is(:hover,[aria-current=true]){background:var(--wash);color:var(--blue)}
+.vai35 .card .update-link{position:absolute;left:12px;bottom:7px;color:var(--blue);background:var(--wash);font-size:12px;border-radius:7px;padding:3px 7px;text-decoration:none;max-width:53%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vai35 .card .update-link:hover{text-decoration:underline}
+.vai35 .show-history{flex:none;white-space:nowrap}
+@media(max-width:540px){.vai35 .show-history span{display:none}.vai35 .show-history{padding:7px}}

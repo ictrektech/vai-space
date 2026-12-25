@@ -25,19 +25,20 @@ requirement=chamber_dependency.resolve()
 root=Path(sys.argv[1])
 env=dict(l.split('=',1) for l in (root/'.env').read_text().splitlines())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-entry='spaces/com.ictrek.vai.workspace/index.js'
+from entry import entry, bundle
+module=bundle()
 for p in Path('src').rglob('*'):
  if not p.is_file():continue
  dest=root/p.relative_to('src')
  dest.parent.mkdir(parents=True,exist_ok=True)
  content=p.read_bytes()
  if p.suffix!='.png':
-  s=content.decode().replace('__CHAMBER_RANGE__',requirement).replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',sha(Path('src')/entry))
+  s=content.decode().replace('__CHAMBER_RANGE__',requirement).replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',hashlib.sha256(module).hexdigest())
   for k,v in env.items():s=s.replace('${'+k+'}',v)
   checked=s.replace('__OPENCHAMBER_API_BASE_URL__','') if str(p.relative_to('src'))==entry else s
   assert not re.search(r'__[A-Z_]+__|\$\{\w+_IMAGE\}',checked),p
   content=s.encode()
- dest.write_bytes(content)
+ dest.write_bytes(module if str(p.relative_to("src"))==entry else content)
 load=lambda p:yaml.safe_load((root/p).read_text())
 m=load('manifest.yml')
 assert m['dependencies']['apps']==[dict(id=chamber_dependency.APP,version=requirement,optional=True)]

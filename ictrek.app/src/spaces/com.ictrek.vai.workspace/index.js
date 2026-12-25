@@ -1,4 +1,4 @@
-// VOS loads this as an isolated entry module. No runtime imports or third-party assets.
+// VOS loads this as an isolated entry module. The offline Markdown lexer is bundled by scripts/entry.py.
 const paths = {
   spark:'M10 3Q10 12 1 13Q10 14 10 23Q11 14 20 13Q11 12 10 3Z M19 1v7M15.5 4.5h7',
   jobs:'M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3M2 12l1.5 1.5L6 10M2 19h4',
@@ -301,7 +301,7 @@ function mount(ctx) {
     controllers.add(ctl)
     try{
       const meeting=path===mt||path.startsWith(mt+'/')
-      if(path!=='/v1000/app/routes'&&![vs,im,of,kb,mt,voice].some(base=>path===base||path.startsWith(base+'/')))throw Error()
+      if(path!=='/v1000/app/routes'&&![catalogPath,installedPath].includes(path.split('?')[0])&&![vs,im,of,kb,mt,voice].some(base=>path===base||path.startsWith(base+'/')))throw Error()
       const token=meeting?meetingKey:await ctx.platform.auth.getAccessToken()
       if(!token||stamp!==generation||dead)throw Error('401')
       const r=await fetch(path,{...opts,credentials:'omit',redirect:'error',cache:'no-store',signal:opts.signal?AbortSignal.any([ctl.signal,opts.signal]):ctl.signal,
@@ -519,7 +519,7 @@ function mount(ctx) {
     if(!windows.size)releaseShell()
   }
   // Authorize a separate view. Never navigate or read another open editor.
-  async function connectAgent(){
+  async function connectAgent(showHistory=false){
     const app=chamber()
     if(!app||!user)return
     if(agent)return
@@ -562,11 +562,11 @@ function mount(ctx) {
       if(agent!==a)return
       if(!base)throw Error()
       retry.hidden=true
-      a.call=async(path,body)=>{
+      a.call=async(path,body,method='POST')=>{
         if(agent!==a||!chamber()||f.contentWindow?.__OPENCHAMBER_API_BASE_URL__!==base.href)throw Error()
         const res=await fetch(base.href+'/api/'+path,{credentials:'same-origin',redirect:'error',cache:'no-store',
           signal:AbortSignal.any([a.ctl.signal,AbortSignal.timeout(30000)]),
-          ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})})
+          ...(body?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})})
         if(!res.ok||agent!==a)throw Error(String(res.status))
         if(res.status===204)return
         const obj=await res.json()
@@ -582,8 +582,8 @@ function mount(ctx) {
       }
       if(agent!==a)return
       if(!a.models.length)throw Error()
-      a.stage='choose'
-      status.remove();retry.remove();cancel.remove()
+      a.stage='project'
+      status.textContent=tr('准备 VAI Space 项目…','Preparing the VAI Space project…')
       const thread=a.thread=el(panel,'div','thread')
       const feedback=text(panel,'','feedback')
       const actions=row(panel)
@@ -596,6 +596,7 @@ function mount(ctx) {
       })
       const reset=a.reset=action(actions,tr('新会话','New chat'),()=>{
         if(a.stage!=='choose')return
+        historyBox.hidden=true
         a.session=null;thread.replaceChildren();feedback.textContent=''
         reset.hidden=native.hidden=true;repaintChat()
       })
@@ -606,7 +607,102 @@ function mount(ctx) {
         catch{feedback.textContent=tr('请进入完整会话检查任务状态','Check task status in the full session')}
       })
       stop.hidden=true
+      async function ensureProject(){
+        const {home}=await a.call('fs/home')
+        if(typeof home!=='string'||!home.startsWith('/')||home.includes('..'))throw Error()
+        const path=home.replace(/\/$/,'')+'/workspace/VAI Space'
+        const dir=await a.call('fs/mkdir',{path})
+        if(!dir.success||dir.path!==path)throw Error()
+        const settings=await a.call('config/settings')
+        const find=s=>s.projects?.find(p=>p.path===path)
+        let project=find(settings)
+        if(!project){
+          const id='path_'+btoa(String.fromCharCode(...new TextEncoder().encode(path))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+          const now=Date.now()
+          const entry={id,path,label:'VAI Space',addedAt:now,lastOpenedAt:now}
+          await a.call('config/settings',{projects:[...(settings.projects||[]),entry],projectAdditions:{[id]:settings.projectMembershipRevision||0}},'PUT')
+          project=find(await a.call('config/settings'))
+        }
+        if(!project?.id)throw Error()
+        return project
+      }
+      const isVAI=s=>/^ses_[\w-]+$/.test(s.id)&&!s.time?.archived&&!s.parentID&&
+        (s.location?.directory===a.project.path||s.title?.startsWith('VAI · '))
+      async function resume(id){
+        if(a.stage!=='choose')return
+        a.stage='loading'
+        feedback.textContent=tr('正在加载对话…','Loading conversation…')
+        try{
+          const path='session/'+id
+          const s=await a.call(path)
+          if(s.id!==id||!isVAI(s))throw Error()
+          const rows=await a.call(path+'/message?limit=200&order=desc')
+          if(agent!==a)return
+          const fragment=document.createDocumentFragment()
+          for(const m of rows.reverse()){
+            if(m.type==='user')text(fragment,m.text?.replace(/^\$vos-platform [\w.-]+: /,''),'ask')
+            if(m.type==='assistant'){
+              const src=(m.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('\n')
+              if(src){
+                formatAnswer(el(fragment,'div','reply'),src)
+                shareReply(fragment,src)
+              }
+            }
+          }
+          const i=a.models.findIndex(m=>m.modelID===s.model?.id&&m.providerID===s.model?.providerID)
+          a.choice=i<0?'':String(i)
+          a.session=id
+          thread.replaceChildren(fragment)
+          feedback.textContent=i<0?tr('原模型不可用，可查看完整会话或换模型新建。','Model unavailable. View the full session or select a model for a new chat.'):rows.length===200?tr('仅显示最近 200 条记录，更多内容见完整会话。','Showing 200 recent records. See the full session for more.'):''
+          native.hidden=reset.hidden=false
+          historyBox.hidden=true
+        }catch{feedback.textContent=tr('无法加载，请刷新会话列表。','Failed to load. Refresh history.')}
+        finally{a.stage='choose';if(agent===a)repaintChat()}
+      }
+      const shareReply=(parent,src)=>action(parent,tr('传递回答','Send answer'),()=>transfer(localFile(new File([src],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
+      const historyBox=el(panel,'div','past')
+      historyBox.hidden=true
+      a.history=async()=>{
+        if(a.stage!=='choose')return
+        historyBox.hidden=!historyBox.hidden
+        if(historyBox.hidden)return
+        root.querySelector('.model-options')?.setAttribute('hidden','')
+        historyBox.replaceChildren()
+        const search=el(historyBox,'input','field')
+        search.placeholder=tr('搜索 VAI 会话','Search VAI conversations')
+        search.setAttribute('aria-label',search.placeholder)
+        const list=el(historyBox,'div','past-list')
+        text(list,tr('正在加载…','Loading…'))
+        search.focus()
+        try{
+          const sessions=(await a.call('session?limit=500')).filter(isVAI).sort((x,y)=>y.time.updated-x.time.updated)
+          search.oninput=()=>{
+            list.replaceChildren()
+            for(const s of sessions){
+              const name=s.title?.replace(/^VAI · /,'')||tr('未命名','Untitled')
+              if(!name.toLowerCase().includes(search.value.trim().toLowerCase()))continue
+              const b=action(list,name,()=>resume(s.id),'past-item')
+              b.setAttribute('aria-current',String(s.id===a.session))
+              el(b,'small','',(s.location?.directory===a.project.path?'':tr('旧会话 · ','Earlier · '))+new Date(s.time.updated).toLocaleDateString())
+            }
+            if(!list.childElementCount)text(list,tr('未找到会话','No conversations found'))
+          }
+          search.oninput()
+        }catch{list.replaceChildren();text(list,tr('暂时无法读取，重新打开会话记录可重试。','History unavailable. Reopen to retry.'))}
+      }
+      try{a.project=await ensureProject()}
+      catch{
+        if(agent!==a)return
+        status.textContent=tr('无法准备 VAI Space 项目。请检查 OpenChamber 工作区写入权限，或在应用中打开原会话。','Cannot prepare the VAI Space project. Check workspace write permissions or open the original chat in OpenChamber.')
+        retry.hidden=false
+        action(panel,tr('查看应用','View app'),()=>{a.frame.hidden=false;view.hidden=false})
+        return
+      }
+      if(agent!==a)return
+      a.stage='choose'
+      status.remove();retry.remove();cancel.remove()
       a.send=async prompt=>{
+        historyBox.hidden=true
         if(!prompt||a.stage!=='choose')return
         const m=a.models[a.choice]
         if(!m)return
@@ -618,7 +714,7 @@ function mount(ctx) {
         const turn=new AbortController()
         try{
           if(!a.session){
-            const created=await a.call('openchamber/sessions',{projectId:'openchamber:chats',title:'VAI · '+new Date().toLocaleString(),providerID:m.providerID,modelID:m.modelID})
+            const created=await a.call('openchamber/sessions',{projectId:a.project.id,title:'VAI · '+prompt.replace(/\s+/g,' ').slice(0,64),providerID:m.providerID,modelID:m.modelID})
             if(!/^ses_[a-zA-Z0-9_-]+$/.test(created.sessionId))throw Error()
             a.session=created.sessionId
           }
@@ -634,8 +730,9 @@ function mount(ctx) {
           text(thread,prompt,'ask')
           thread.closest('.desk')?.classList.add('has-chat')
           const tool=el(thread,'div','tool-progress')
-          const answer=text(thread,'','reply stream')
+          const answer=el(thread,'div','reply stream')
           const parts=new Map(),tools=new Map()
+          let renderedAt=0
           const follow=()=>{thread.scrollTop=thread.scrollHeight}
           follow()
           async function watch(){
@@ -663,7 +760,10 @@ function mount(ctx) {
                   continue
                 }else continue
                 const pinned=thread.scrollHeight-thread.clientHeight-thread.scrollTop<70
-                answer.textContent=[...parts.values()].join('\n')
+                if(performance.now()-renderedAt>85||event.type==='session.text.ended'){
+                  formatAnswer(answer,[...parts.values()].join('\n'))
+                  renderedAt=performance.now()
+                }
                 if(pinned)follow()
               }
             }
@@ -696,7 +796,7 @@ function mount(ctx) {
             }
             turn.abort()
             answer.classList.remove('stream')
-            answer.textContent=final||answer.textContent||tr('未返回正文，请查看完整会话。','No text returned. Check the full session.')
+            answer.textContent=final||[...parts.values()].join('\n')||answer.textContent||tr('未返回正文，请查看完整会话。','No text returned. Check the full session.')
             feedback.textContent=''
             formatAnswer(answer)
             if(final)action(thread,tr('传递回答','Send answer'),()=>transfer(localFile(new File([final],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
@@ -728,7 +828,8 @@ function mount(ctx) {
       }
       repaintChat()
       const selector=root.querySelector('.model-options input')
-      selector?.focus({preventScroll:true})
+      if(showHistory===true)a.history()
+      else selector?.focus({preventScroll:true})
     }catch{
       if(agent!==a)return
       status.textContent=tr('未连接或没有可用模型。草稿已保留，请重新授权或检查 OpenChamber 设置。','Not connected or no models available. Draft kept. Reconnect or check OpenChamber settings.')
@@ -799,19 +900,69 @@ function mount(ctx) {
     home('desk')
     ctx.setTimeout(()=>root.querySelector('.desk textarea')?.focus(),80)
   }
-  function formatAnswer(node){
-    const content=node.textContent
-    node.replaceChildren()
-    for(const part of content.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)){
-      if(part.startsWith('**')&&part.endsWith('**')&&part.length>4)el(node,'strong','',part.slice(2,-2))
-      else if(part.startsWith('`')&&part.endsWith('`')&&part.length>2)el(node,'code','',part.slice(1,-1))
-      else node.append(part)
+  // Render only known Markdown tokens. Never parse model output as HTML or load remote images.
+  function formatAnswer(node,source=node.textContent){
+    const decode=s=>s.replace(/&(amp|lt|gt|quot|#39);/g,(_,key)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[key]))
+    function render(parent,tokens){
+      for(const t of tokens){
+        const nested=(tag,cls='')=>render(el(parent,tag,cls),t.tokens||[])
+        switch(t.type){
+          case 'space':break
+          case 'heading':nested('h'+Math.min(6,t.depth+2));break
+          case 'paragraph':nested('p');break
+          case 'strong':case 'em':case 'del':case 'blockquote':nested(t.type);break
+          case 'br':case 'hr':el(parent,t.type);break
+          case 'codespan':el(parent,'code','',t.text);break
+          case 'code':el(el(parent,'pre'),'code','',t.text);break
+          case 'link':{
+            let url
+            try{url=new URL(t.href)}catch{}
+            if(!url||!['https:','http:'].includes(url.protocol)){render(parent,t.tokens);break}
+            const link=el(parent,'a')
+            link.href=url.href;link.target='_blank';link.rel='noopener noreferrer'
+            render(link,t.tokens);break
+          }
+          case 'list':{
+            const list=el(parent,t.ordered?'ol':'ul')
+            if(t.ordered)list.start=t.start
+            for(const item of t.items){
+              const li=el(list,'li')
+              if(item.task)li.append(item.checked?'☑ ':'☐ ')
+              render(li,item.tokens)
+            }
+            break
+          }
+          case 'table':{
+            const table=el(el(parent,'div','md-scroll'),'table')
+            const cells=(section,tag,items)=>{
+              const tr=el(section,'tr')
+              items.forEach((cell,i)=>{
+                const td=el(tr,tag)
+                td.style.textAlign=t.align[i]||'left'
+                render(td,cell.tokens)
+              })
+            }
+            cells(el(table,'thead'),'th',t.header)
+            const body=el(table,'tbody')
+            for(const r of t.rows)cells(body,'td',r)
+            break
+          }
+          default:if(t.tokens)render(parent,t.tokens)
+          else parent.append(decode(t.text??t.raw??''))
+        }
+      }
     }
+    try{
+      const fragment=document.createDocumentFragment()
+      render(fragment,markdown.lexer(source,{gfm:true,breaks:true}))
+      node.replaceChildren(fragment)
+      node.classList.add('md')
+    }catch{node.textContent=source}
   }
   function conversation(p){
     const box=el(p,'div','thread')
     for(const m of messages){
-      const line=text(box,m.content,m.role==='user'?'ask':'reply')
+      const line=el(box,'div',m.role==='user'?'ask':'reply',m.content)
       if(m.role==='assistant')formatAnswer(line)
       if(m.role==='assistant')action(box,tr('传递回答','Send answer'),()=>transfer(localFile(new File([m.content],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
     }
@@ -841,7 +992,9 @@ function mount(ctx) {
     })
     if(useAgent){
       const a=agent
-      const sending=a?.stage==='sending'
+      const sending=['sending','loading'].includes(a?.stage)
+      const past=action(tools,tr('会话记录','History'),()=>a?.history?a.history():connectAgent(true),'subtle show-history','clock')
+      past.disabled=!!a&&a.stage!=='choose'
       if(a?.send){
         const selectedModel=a.models[a.choice]
         const label=m=>m.modelID.startsWith(m.providerID+'/')?m.modelID.slice(m.providerID.length+1):m.modelID
@@ -853,6 +1006,7 @@ function mount(ctx) {
         search.setAttribute('aria-label',search.placeholder)
         const choices=el(list,'div','choices')
         function toggle(){
+          a.panel.querySelector('.past').hidden=true
           list.hidden=!list.hidden
           pick.setAttribute('aria-expanded',String(!list.hidden))
           if(!list.hidden)search.focus()
@@ -1147,6 +1301,9 @@ function mount(ctx) {
   function help(d){
     for(const line of [
       tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
+      tr("在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。","On the workspace, choose History and search by title to resume a chat. The first connection creates or reuses ~/workspace/VAI Space in your OpenChamber account. New chats share this folder. Earlier VAI chats stay in their original directories. History filters the latest 500 sessions and shows up to 200 records per chat. If a model is unavailable, open the full session or start a new chat with another model. Tables, lists, links and code blocks render as Markdown. Send answer preserves the source."),
+      tr("在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。","In the app library, select Updates to see compatible updates visible to your account. Hover over the target version for the version change and click it for store details. Upgrades require separate confirmation. A green dot indicates an open window. If checks fail, verify store permissions and refresh the list. Both pinned and drawer entries support authorization. Use the top space menu if an old bookmark fails."),
+      tr("接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {\"path\":\"目录绝对路径\"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。","API reference · Read-only VOS Bearer requests under /v1000 use GET app/routes (pinned), app/list (page starts at 0) and app-store/catalog/list_apps (page starts at 1). Pages hold 100 records. Manual refresh adds force_refresh=true to the first catalog request. Matches require an installed app with upgradable and caps_compatible both true. In the authorized same-origin OpenChamber runtime under /api, GET fs/home returns the home directory. POST fs/mkdir accepts a JSON path field with the absolute directory. GET config/settings reads projects. PUT config/settings adds the missing project with projectAdditions. GET session?limit=500, GET session/{id} and GET session/{id}/message?limit=200&order=desc restore history for the current account. Check consent and directory permissions before reconnecting. Do not resubmit a task after a load error."),
       tr('例如输入「打开 V-Office 并列出我能看到的文档数量」。空间按当前账号的应用目录打开匹配的页面。涉及应用的请求可附带服务名，由智能体按已接入的工具和权限处理。工具不可用时请到对应应用操作。单独输入「打开 应用名」可直接打开，两个名称用「和」连接可分屏。提交结果不确定时先检查完整会话，避免重复执行。','Try “Open V-Office and then count my accessible documents”. The workspace matches pages against your own catalog. A named app can add a service hint to the prompt. Work depends on the tools and permissions available to the agent. If a tool is missing, use the app directly. Type “Open app name” for direct navigation or join two names with “and” for split view. Check the full session before retrying an uncertain submission.'),
       tr('助手使用当前账号授权的同源 OpenChamber 会话。模型列表、会话创建、提交、事件、历史与中断分别使用 GET model、POST openchamber/sessions、POST session/{id}/prompt、GET event、GET session/{id}/message、POST session/{id}/interrupt，均位于应用的运行时 API 下。断流后读取会话记录，不自动重发。空间不提供新的外部 API。','The assistant uses your authorized same-origin OpenChamber session. Model listing, session creation, prompts, events, history and interrupts use GET model, POST openchamber/sessions, POST session/{id}/prompt, GET event, GET session/{id}/message and POST session/{id}/interrupt under the app runtime API. Stream disconnects fall back to session history without resubmission. The space exposes no new external API.'),
       tr('使用调度器问答时选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。','For Scheduler chat, choose a model and press Enter to send or Shift + Enter for a new line. Open Assistant with Ctrl / ⌘ + Shift + K. Only your draft and last ten messages are sent. Non-local models prompt before sending. Stopping the wait may not stop inference.'),
@@ -1263,6 +1420,39 @@ function mount(ctx) {
     d.style.left=Math.max(8,Math.min(r.right-d.offsetWidth,innerWidth-d.offsetWidth-10))+'px'
     d.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-d.offsetHeight-10))+'px'
   }
+  let updates=new Map(),updateState='loading',updateSeq=0
+  const catalogPath='/v1000/app-store/catalog/list_apps'
+  const installedPath='/v1000/app/list'
+  async function checkUpdates(manual){
+    const id=++updateSeq
+    try{
+      const pages=async(base,field)=>{
+        const items=[]
+        for(let page=base===installedPath?0:1;page<=100;page++){
+          const result=await request(base+'?page_size=100&page='+page+(manual&&page===1&&base===catalogPath?'&force_refresh=true':''))
+          const data=result.data
+          if(!Array.isArray(data?.[field]))throw Error()
+          items.push(...data[field])
+          if(!data[field].length||items.length>=data.total||data[field].length<100)return items
+        }
+        throw Error()
+      }
+      const [catalog,installed]=await Promise.all([pages(catalogPath,'items'),pages(installedPath,'data')])
+      if(dead||id!==updateSeq)return
+      const versions=new Map(installed.map(x=>[x.app_id,x.version]))
+      updates=new Map()
+      for(const item of catalog){
+        const old=versions.get(item.app_id)
+        if(!old||!item.upgradable||!item.caps_compatible||!item.latest_version||item.latest_version===old)continue
+        updates.set(item.app_id,{old,latest:item.latest_version})
+      }
+      updateState='ok'
+    }catch{
+      if(dead||id!==updateSeq)return
+      updates.clear();updateState='error'
+    }
+    if(ready&&!selected&&!isWork()&&!body.querySelector('.menu'))grid()
+  }
   function grid(){
     const scroll=body.scrollTop
     body.replaceChildren()
@@ -1276,16 +1466,19 @@ function mount(ctx) {
     el(hero,'p','',tr(apps.length+' 个应用　 /　 '+windows.size+' 个窗口已打开',apps.length+' apps　 /　 '+windows.size+' open windows'))
     const tabs=el(body,'div','filters')
     const list=section==='clock'?recent.map(lookup).filter(Boolean):apps.filter(a=>section!=='star'||favorites.includes(a.appId)).map(app=>({app}))
-    const categories=[-1,...groups.map((_,i)=>i).filter(i=>list.some(x=>x.app.group===i))]
+    const count=new Set(list.filter(x=>updates.has(x.app.appId)).map(x=>x.app.appId)).size
+    if(updateState==='error')text(hero,tr('无法检查更新，请确认商店访问权限后刷新列表。','Updates unavailable. Check store access and refresh.'))
+    const categories=[-1,...(count?[-2]:[]),...groups.map((_,i)=>i).filter(i=>list.some(x=>x.app.group===i))]
     if(!categories.includes(filter))filter=-1
     for(const i of categories){
-      btn(tabs,'filter'+(filter===i?' chosen':''),i<0?tr('全部','All'):groups[i][en?2:1],null,()=>{filter=i;grid()},true)
+      btn(tabs,'filter'+(filter===i?' chosen':''),i===-2?tr('可更新 ','Updates ')+count:i<0?tr('全部','All'):groups[i][en?2:1],null,()=>{filter=i;grid()},true)
     }
     const cards=el(body,'div','cards')
     const q=query.trim().toLowerCase()
     const match=s=>s.toLowerCase().includes(q)
     for(const {app,page} of list){
-      if(filter!==-1 && app.group!==filter)continue
+      const update=updates.get(app.appId)
+      if(filter===-2?!update:filter!==-1&&app.group!==filter)continue
       const found=app.pages.find(p=>match(p.title))
       const byName=match(app.name+' '+app.appId)
       if(!byName && !(page?match(page.title):found))continue
@@ -1296,6 +1489,14 @@ function mount(ctx) {
       const info=el(launchBtn,'span','info')
       el(info,'strong','',app.name)
       el(info,'span','desc',page||!byName?target.title:groups[app.group][en?2:1])
+      if(update){
+        const label=tr('可更新','Update')+' · '+update.latest
+        const badge=el(card,'a','update-link',label)
+        badge.title=app.name+' · '+(update.old==='0.0.0'?tr('版本未知','Unknown version'):update.old)+' → '+update.latest
+        badge.setAttribute('aria-label',badge.title)
+        badge.href='/#/app/appStore/'+encodeURIComponent(app.appId)
+        badge.target='_blank';badge.rel='noopener noreferrer'
+      }
       const fav=favorites.includes(app.appId)
       const star=btn(card,'tiny favorite'+(fav?' starred':''),fav?tr('取消收藏','Unpin'):tr('收藏','Pin'),'star',()=>{
         favorites=fav?favorites.filter(id=>id!==app.appId):[...favorites,app.appId]
@@ -1337,6 +1538,7 @@ function mount(ctx) {
       if(first || (selected&&!windows.has(selected)))route(ctx.route.get())
       else {sidebar();if(!selected&&(manual||!body.contains(document.activeElement)))grid()}
       if(first||manual)loadData()
+      if(first||manual||section==='home')checkUpdates(manual)
       if(manual)message(tr('应用列表已更新','Library refreshed'))
     }catch{
       if(dead||seq!==sequence)return
@@ -1345,7 +1547,7 @@ function mount(ctx) {
     }finally{if(seq===sequence)refreshing=false}
   }
   function reset(){
-    routePins=null;clearWork();loadProjects()
+    updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
     sequence++;refreshing=false;ready=false;apps=[];selected=companion=query='';section='desk';filter=-1
     for(const path of windows.keys())remove(path)
     root.querySelectorAll('dialog').forEach(d=>d.remove())
