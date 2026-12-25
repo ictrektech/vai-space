@@ -1,8 +1,8 @@
 id: com.ictrek.vai-space
 name: {zh-CN: VAI 空间, en: VAI Space}
 description:
-  zh-CN: 在 AI 工作台对话、查看任务、传递文件和保存项目，按已安装应用提供功能。无需额外依赖。
-  en: Chat, track tasks, transfer files and save projects using installed apps. No additional apps are required.
+  zh-CN: 在 AI 工作台对话、查看任务、传递文件和保存项目，按已安装应用提供功能。商店可一并安装 OpenChamber 智能体。
+  en: Chat, track tasks, transfer files and save projects using installed apps. The store can include OpenChamber for agent tasks.
 author: ictrek
 category: [ai, system]
 version: __APP_VERSION__
@@ -19,6 +19,11 @@ profiles:
     description: {zh-CN: ARM64 通用处理器, en: ARM64 CPU}
     caps: {arch: arm64}
     conflicts: [amd-cpu]
+dependencies:
+  apps:
+    - id: com.ictrek.openchamber
+      version: '__CHAMBER_RANGE__'
+      optional: true
 require-profiles: true
 spaces:
   - id: com.ictrek.vai.workspace

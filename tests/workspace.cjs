@@ -22,8 +22,13 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    </script></body>`:'<html><body style="margin:0"><div id="app" style="height:100vh"></div></body></html>'}))
  await page.route('**/api/**',async r=>{
    const path=new URL(r.request().url()).pathname
+   if(path.endsWith('/completions')){
+     assert.equal(r.request().postDataJSON().stream,true)
+     const chunks=[{reasoning_content:'hidden'},{content:'Mock '},{content:'answer'}]
+     const body=chunks.map(delta=>'data: '+JSON.stringify({choices:[{delta}]})+'\r\n\r\n').join('')+'data: [DONE]\n\n'
+     return r.fulfill({contentType:'text/event-stream',body})
+   }
    const data=path.endsWith('/models')?{models:['local','ocr'].map(qualified=>({qualified,kind:'chat',endpoints:['chat_completions'],upstream_kind:'local'}))}:
-     path.endsWith('/completions')?{choices:[{message:{content:'Mock answer'}}]}:
      path.endsWith('/tasks')?{data:{items:[]}}:path.endsWith('/nodes')||path.endsWith('/knowledge-bases')?{data:[]}:
      path.endsWith('/files')?{files:[]}:path.includes('/files/')?{name:path.split('/').pop(),size:r.request().postDataBuffer().length}:[]
    await r.fulfill({json:data})

@@ -1,6 +1,6 @@
 # VAI Space
 
-On a VOS device with spaces, choose VAI Space in the top space menu. Alternatively, open VAI Space in the app drawer and click Open workspace. No other app is required.
+On a VOS device with spaces, choose VAI Space in the top space menu. Alternatively, open VAI Space in the app drawer and click Open workspace. The store can include OpenChamber when installing VAI Space. Compatible installations are reused. Without it, installed apps and V-Scheduler Quick chat remain available.
 
 ## App library
 
@@ -18,7 +18,13 @@ Review the app and permissions in the workspace. Confirm to continue. Choose the
 
 ## Start a conversation
 
-In Workspace, enter a question, choose an authorized chat model and press Enter to send. Shift + Enter adds a line. Use + to attach TXT, Markdown or CSV within the 12,000-character draft limit. Open Assistant at the top right or press Ctrl / ⌘ + Shift + K with workspace focus. Only the draft and last ten messages are sent. The assistant cannot see other windows. Non-local upstreams require confirmation and may incur charges. Stopping the wait may leave inference running.
+In Workspace, choose ViviChamber · Agent, describe a task and press Enter. Review the VOS permissions and optionally remember consent for 90 days. Canceling keeps the draft. Choose a provider and model, check costs and click Send. Watch the streamed answer and tool names, then ask a follow-up in the same session. Review permissions in Full session and choose Back to chat. Minimizing continues the task. New chat lets you switch models and keeps the previous session in OpenChamber.
+
+Try “Open V-Office and then count my accessible documents”. The workspace matches pages against your own catalog. A named app can add a service hint to the prompt. Work depends on the tools and permissions available to the agent. If a tool is missing, use the app directly. Type “Open app name” for direct navigation or join two names with “and” for split view. Check the full session before retrying an uncertain submission.
+
+In Quick chat, enter a question, choose an authorized chat model and press Enter to send. Shift + Enter adds a line. Use + to attach TXT, Markdown or CSV within the 12,000-character draft limit. Open Assistant at the top right or press Ctrl / ⌘ + Shift + K with workspace focus. Only the draft and last ten messages are sent. The assistant cannot see other windows. Non-local upstreams require confirmation and may incur charges. Stopping the wait may leave inference running.
+
+The assistant uses your authorized same-origin OpenChamber session. Model listing, session creation, prompts, events, history and interrupts use GET model, POST openchamber/sessions, POST session/{id}/prompt, GET event, GET session/{id}/message and POST session/{id}/interrupt under the app runtime API. Stream disconnects fall back to session history without resubmission. The space exposes no new external API.
 
 If no chat model is available, open Models & compute for V-Scheduler node samples and the model catalog. Choose Use in chat or check deployment and permissions in the source app. Shortcuts such as Transcribe & index open two available apps side by side. You choose what to transfer.
 

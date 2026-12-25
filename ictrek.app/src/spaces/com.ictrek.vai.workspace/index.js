@@ -130,7 +130,7 @@ function mount(ctx) {
   // owns the queue, account, authorization UI and consent lifetime.
   let shell
   function releaseShell(){
-    if(!shell)return
+    if(agent||!shell)return
     shell.dispose()
     shell=null
   }
@@ -274,11 +274,11 @@ function mount(ctx) {
     catch{message(tr('项目未保存，请检查浏览器存储','Cannot save project. Check browser storage.'))}
   }
   function clearWork(){
-    generation++;controllers.forEach(c=>c.abort());controllers.clear()
+    generation++;disposeAgent();quick=false;controllers.forEach(c=>c.abort());controllers.clear()
     busy=false;chatJob=null;issues={};state={};projects=[];messages=[]
     model=meetingKey=active=draft=taskFilter=needle=source=lastFocus=lastPair=''
   }
-  async function request(path,opts={},binary=false){
+  async function request(path,opts={},binary=false,streamJob=null){
     const stamp=generation,ctl=new AbortController()
     const timeout=ctx.setTimeout(()=>ctl.abort(),opts.signal?180000:opts.method&&path!==voice?120000:18000)
     controllers.add(ctl)
@@ -291,13 +291,13 @@ function mount(ctx) {
         headers:{...opts.headers,...(meeting?{'X-API-Key':token}:{Authorization:'Bearer '+token})}})
       if(!r.ok)throw Error(String(r.status))
       if(binary&&Number(r.headers.get('content-length'))>20971520)throw Error('413')
-      const data=binary?await r.blob():await r.json()
+      const data=streamJob?await streamReply(r,streamJob):binary?await r.blob():await r.json()
       if(generation!==stamp||dead||data?.success===false)throw Error()
       return data
     }finally{ctx.clearTimeout(timeout);controllers.delete(ctl)}
   }
   function failure(e){
-    return ({401:tr('需重新登录或连接','Sign in or reconnect'),403:tr('权限不足','Access denied'),404:tr('资源不可用','Unavailable'),409:tr('已有同名文件或内容重复','Name or content conflict'),413:tr('文件过大','File too large'),429:tr('请求过多','Rate limited'),503:tr('服务未就绪','Service unavailable')})[e.message]||tr('请求未完成，请核对服务状态后重试','Request failed. Check service status and retry.')
+    return ({empty:tr('模型没有返回正文，请更换模型或重试。','No answer text. Retry or switch models.'),401:tr('需重新登录或连接','Sign in or reconnect'),403:tr('权限不足','Access denied'),404:tr('资源不可用','Unavailable'),409:tr('已有同名文件或内容重复','Name or content conflict'),413:tr('文件过大','File too large'),429:tr('请求过多','Rate limited'),503:tr('服务未就绪','Service unavailable')})[e.message]||tr('请求未完成，请核对服务状态后重试','Request failed. Check service status and retry.')
   }
   async function loadData(manual=false){
     if(busy||!user||!ready||dead)return
@@ -460,7 +460,7 @@ function mount(ctx) {
   }
   function modelList(){return (state.models||[]).filter(m=>m.qualified&&!/ocr/i.test(m.qualified)&&!m.endpoints?.includes('ocr')&&m.kind==='chat'&&m.endpoints?.includes('chat_completions'))}
   function rememberModel(value){
-    model=value
+    model=value;quick=true
     if(current())current().model=value
     storeProjects()
     root.querySelectorAll('.modelpick').forEach(s=>s.value=value)
@@ -492,7 +492,315 @@ function mount(ctx) {
       if(modelList().includes(m))action(r,model===m.qualified?tr('已选','Selected'):tr('用于助手','Use in chat'),()=>{rememberModel(m.qualified);grid()})
     }
   }
+  const chamber=()=>findApp('com.ictrek.openchamber')
+  let agent=null,quick=false
+  function disposeAgent(){
+    const a=agent
+    agent=null
+    if(!a)return
+    a.ctl.abort();a.detach?.();a.panel.remove()
+    if(!windows.size)releaseShell()
+  }
+  function showAgent(a){
+    if(!a.panel.open)a.panel.showModal()
+  }
+  // Authorize a separate view. Never navigate or read another open editor.
+  async function connectAgent(){
+    const app=chamber()
+    if(!app||!user)return
+    root.querySelector('.chatbox[open]')?.close()
+    if(agent){
+      if(agent.stage==='choose')agent.form.querySelector('textarea').value=draft
+      showAgent(agent);return
+    }
+    const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
+    const entry=new URL(page.iframeSrc,location.origin)
+    if(entry.origin!==location.origin||entry.pathname!=='/app/com.ictrek.openchamber/')return message(tr('请在应用中心打开 OpenChamber','Open OpenChamber in the app library'))
+    const panel=el(root,'dialog','sheet agent')
+    const a=agent={panel,entry,ctl:new AbortController(),stage:'connect'}
+    const head=row(panel)
+    el(head,'h2','',tr('AI 助手 · ViviChamber','Assistant · ViviChamber'))
+    btn(head,'tiny',tr('收起','Minimize'),'close',()=>panel.close())
+    const status=text(panel,tr('正在连接本机的 OpenChamber，请在 VOS 弹窗中核对授权。','Connecting to OpenChamber. Review permissions in the VOS dialog.'))
+    const retry=action(panel,tr('重新连接','Reconnect'),()=>{disposeAgent();connectAgent()})
+    retry.hidden=true
+    panel.oncancel=()=>{if(a.stage==='connect')disposeAgent()}
+    panel.onclose=()=>{if(a.stage==='connect'&&agent===a)disposeAgent()}
+    showAgent(a)
+    try{
+      const api=await nativeBridge()
+      if(agent!==a)return
+      const f=a.frame=el(panel,'iframe')
+      f.title='ViviChamber';f.src=entry.href;f.hidden=true
+      a.detach=api.attachIframe(f,{appId:app.appId,pageId:page.pageId})
+      if(!['attached','already-attached'].includes(a.detach?.status))throw Error()
+      const pause=ms=>new Promise(resolve=>ctx.setTimeout(resolve,ms))
+      let base
+      for(let i=0;i<240&&agent===a;i++){
+        const raw=f.contentWindow?.__OPENCHAMBER_API_BASE_URL__
+        if(raw){
+          base=new URL(raw)
+          if(base.origin!==location.origin||!/^\/app\/com\.ictrek\.openchamber\/runtime\/[A-Za-z0-9_-]+$/.test(base.pathname))throw Error()
+          break
+        }
+        if(i===24){
+          retry.hidden=false
+          status.textContent=tr('正在等待授权。如果已取消，可重新连接。草稿已保留。','Waiting for authorization. Reconnect if canceled. Your draft is safe.')
+        }
+        await pause(250)
+      }
+      if(agent!==a)return
+      if(!base)throw Error()
+      retry.hidden=true
+      a.call=async(path,body)=>{
+        if(agent!==a||!chamber()||f.contentWindow?.__OPENCHAMBER_API_BASE_URL__!==base.href)throw Error()
+        const res=await fetch(base.href+'/api/'+path,{credentials:'same-origin',redirect:'error',cache:'no-store',
+          signal:AbortSignal.any([a.ctl.signal,AbortSignal.timeout(30000)]),
+          ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})})
+        if(!res.ok||agent!==a)throw Error(String(res.status))
+        if(res.status===204)return
+        const obj=await res.json()
+        return obj.data??obj
+      }
+      status.textContent=tr('正在读取此账号可用的模型…','Loading models for your account…')
+      await a.call('plugin')
+      for(let i=0;i<12&&agent===a;i++){
+        const models=await a.call('model?types=chat')
+        a.models=models.filter(m=>m.enabled!==false&&m.status!=='deprecated'&&m.providerID&&m.modelID)
+        if(a.models.length)break
+        await pause(1000)
+      }
+      if(agent!==a)return
+      if(!a.models.length)throw Error()
+      a.stage='choose'
+      status.remove();retry.remove()
+      const thread=el(panel,'div','thread')
+      const form=a.form=el(panel,'div','agent-form')
+      const input=el(form,'textarea','field')
+      input.rows=3;input.maxLength=12000;input.value=draft
+      input.placeholder=tr('描述要完成的任务','Describe the work to do')
+      input.oninput=()=>{draft=input.value;root.querySelectorAll('.composer textarea').forEach(t=>t.value=draft)}
+      const pick=choose(form,tr('智能体模型','Agent model'))
+      option(pick,'',tr('选择供应商和模型','Choose provider and model'))
+      for(const [i,m] of a.models.entries()){
+        const opt=option(pick,String(i),m.modelID.startsWith(m.providerID+'/')?m.modelID:m.providerID+' / '+m.modelID)
+        if(m.providerID==='v-scheduler'&&m.modelID===model)opt.selected=true
+      }
+      const note=text(form,tr('提到应用时会附加对应服务名。模型可能联网并计费。工具使用当前账号的应用权限，需确认的操作请在完整会话中核对。','Named apps add a service hint. Models may use external services and incur charges. Review tool permissions in the full session.'))
+      const actions=row(form)
+      const feedback=text(form,'','feedback')
+      const native=action(actions,tr('完整会话','Full session'),()=>{
+        if(a.session){
+          const url=new URL(entry);url.searchParams.set('session',a.session)
+          if(f.src!==url.href)f.src=url.href
+        }
+        full(true)
+      })
+      const back=action(head,tr('返回助手','Back to chat'),()=>full(false))
+      function full(on){
+        panel.classList.toggle('live',on)
+        thread.hidden=form.hidden=on
+        f.hidden=back.hidden=!on
+      }
+      full(false)
+      const reset=action(actions,tr('新会话','New chat'),()=>{
+        if(a.stage!=='choose')return
+        a.session=null;pick.disabled=false;thread.replaceChildren();feedback.textContent=''
+        note.hidden=false;reset.hidden=true
+      })
+      reset.hidden=true
+      const stop=action(actions,tr('停止','Stop'),async()=>{
+        stop.disabled=true
+        try{await a.call('session/'+a.session+'/interrupt',{})}
+        catch{feedback.textContent=tr('请进入完整会话检查任务状态','Check task status in the full session')}
+      })
+      stop.hidden=true
+      const submit=action(actions,tr('发送','Send'),async()=>{
+        const prompt=input.value.trim()
+        if(!prompt||a.stage!=='choose'){input.focus();return}
+        if(workspaceAction(prompt)){input.value='';return}
+        const m=a.models[pick.value]
+        if(!m){pick.focus();return}
+        a.stage='sending'
+        submit.disabled=input.disabled=pick.disabled=reset.disabled=native.disabled=true
+        feedback.textContent=tr('正在连接会话…','Connecting…')
+        let sent=false
+        const turn=new AbortController()
+        try{
+          if(!a.session){
+            const created=await a.call('openchamber/sessions',{projectId:'openchamber:chats',title:'VAI · '+new Date().toLocaleString(),providerID:m.providerID,modelID:m.modelID})
+            if(!/^ses_[a-zA-Z0-9_-]+$/.test(created.sessionId))throw Error()
+            a.session=created.sessionId
+          }
+          const path='session/'+a.session
+          const check=await a.call(path)
+          if(check.model?.id!==m.modelID||check.model?.providerID!==m.providerID)throw Error()
+          const history=()=>a.call(path+'/message?limit=50&order=desc')
+          const previous=new Set((await history()).map(x=>x.id))
+          const signal=AbortSignal.any([a.ctl.signal,turn.signal])
+          const events=fetch(base.href+'/api/event',{signal,credentials:'same-origin',redirect:'error',headers:{Accept:'text/event-stream'}}).catch(()=>null)
+          await Promise.race([events,pause(2000)])
+          if(agent!==a)return
+          text(thread,prompt,'ask')
+          const tool=el(thread,'div','tool')
+          const answer=text(thread,'','reply stream')
+          const parts=new Map(),tools=new Map()
+          const follow=()=>{thread.scrollTop=thread.scrollHeight}
+          follow()
+          async function watch(){
+            const res=await events
+            if(!res?.ok||!res.headers.get('content-type')?.includes('text/event-stream'))return
+            const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
+            let tail=''
+            while(!signal.aborted){
+              const {done,value}=await reader.read()
+              if(done||signal.aborted)return
+              const lines=(tail+value).split(/\r?\n/);tail=lines.pop()
+              for(const line of lines){
+                if(!line.startsWith('data:'))continue
+                const raw=JSON.parse(line.slice(5)),event=raw.payload||raw,d=event.data
+                if(d?.sessionID!==a.session)continue
+                const key=d.assistantMessageID+':'+d.ordinal
+                if(event.type==='session.text.delta'&&typeof d.delta==='string')parts.set(key,(parts.get(key)||'')+d.delta)
+                else if(event.type==='session.text.ended'&&typeof d.text==='string')parts.set(key,d.text)
+                else if(event.type.startsWith('session.tool.')){
+                  if(d.name)tools.set(d.id,d.name)
+                  tool.textContent=[...tools.values()].join(' · ')
+                  continue
+                }else if(['permission.asked','question.asked'].includes(event.type)){
+                  feedback.textContent=tr('请在完整会话中答复请求','Respond in the full session')
+                  continue
+                }else continue
+                const pinned=thread.scrollHeight-thread.clientHeight-thread.scrollTop<70
+                answer.textContent=[...parts.values()].join('\n')
+                if(pinned)follow()
+              }
+            }
+          }
+          watch().catch(()=>{}) // The session log remains authoritative after a stream disconnect.
+          sent=true
+          const opening=prompt.split(/(?:并且|然后|并|，|,|\s+and then\s+)/i)[0]
+          const service=apps.find(app=>[app.name,app.appId.split('.').pop()].some(name=>
+            name?.length>=3&&prompt.toLowerCase().includes(name.toLowerCase())))
+          const task=service?'$vos-platform '+service.appId.split('.').pop()+': '+prompt:prompt
+          await a.call(path+'/prompt',{text:task})
+          if(agent!==a)return
+          if(opening!==prompt)workspaceAction(opening,true)
+          input.value=''
+          if(draft.trim()===prompt)draft=''
+          repaintChat()
+          note.hidden=true
+          stop.hidden=stop.disabled=native.disabled=false
+          feedback.textContent=tr('执行中，可收起助手。需要授权时请打开完整会话。','Working. Minimize or open the full session to review requests.')
+          for(let i=0;i<600;i++){
+            await pause(1500)
+            const rows=await history()
+            const start=rows.findIndex(x=>x.type==='user'&&!previous.has(x.id)&&x.text===task)
+            if(start<0)continue
+            const current=rows.slice(0,start).reverse()
+            const content=current.filter(x=>x.type==='assistant').flatMap(x=>x.content||[])
+            const final=content.filter(p=>p.type==='text').map(p=>p.text).join('\n')
+            if(!current.some(x=>x.type==='idle')){
+              if(!parts.size&&final)answer.textContent=final
+              continue
+            }
+            turn.abort()
+            answer.classList.remove('stream')
+            answer.textContent=final||answer.textContent||tr('未返回正文，请查看完整会话。','No text returned. Check the full session.')
+            feedback.textContent=''
+            if(final)action(thread,tr('传递回答','Send answer'),()=>transfer(localFile(new File([final],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
+            const norm=v=>v.toLowerCase().replace(/[\s_-]/g,'')
+            for(const app of apps){
+              const name=app.name||app.appId
+              if(![name,app.appId.split('.').pop()].some(v=>v.length>=3&&norm(prompt+' '+final).includes(norm(v))))continue
+              const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
+              action(thread,tr('打开 ','Open ')+name,()=>{panel.close();go(pageKey(app,page))})
+            }
+            follow()
+            return
+          }
+          throw Error()
+        }catch{
+          if(agent!==a)return
+          feedback.textContent=sent?tr('请在完整会话检查执行结果，避免重复提交。','Check the full session before resending.'):tr('未提交，请检查模型和授权或新建会话。','Not sent. Check model and authorization or start a new chat.')
+        }finally{
+          turn.abort()
+          a.stage='choose'
+          stop.hidden=true
+          reset.hidden=!a.session
+          pick.disabled=!!a.session
+          submit.disabled=input.disabled=reset.disabled=native.disabled=false
+        }
+      },'primary','send')
+      input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit.click()}}
+      input.focus()
+    }catch{
+      if(agent!==a)return
+      status.textContent=tr('未连接或没有可用模型。草稿已保留，请重新授权或检查 OpenChamber 设置。','Not connected or no models available. Draft kept. Reconnect or check OpenChamber settings.')
+      retry.hidden=false
+      if(a.frame)action(panel,tr('查看应用','View app'),()=>{a.frame.hidden=false;panel.classList.add('live')})
+    }
+  }
+  function workspaceAction(prompt,keepChat=false){
+    if(/[\r\n]/.test(prompt))return false
+    const match=prompt.match(/^(?:请|帮我|请帮我)?(?:打开|启动|进入|切换到|open\s+|launch\s+)(.+?)[。！!]?$/i)
+    if(!match)return false
+    const norm=v=>String(v).toLowerCase().replace(/[\s_-]/g,'')
+    const targets=match[1].replace(/^(?:分屏|同时)/,'').split(/和|以及|、|\s+and\s+/i)
+    if(targets.length>2)return false
+    const keys=[]
+    for(const target of targets){
+      const key=norm(target)
+      const matches=apps.flatMap(app=>{
+        const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
+        if([app.appId,app.name,app.appId.split('.').pop()].some(x=>norm(x)===key))return [pageKey(app,page)]
+        return app.pages.filter(p=>norm(p.title)===key).map(p=>pageKey(app,p))
+      })
+      if(matches.length!==1)return false
+      keys.push(matches[0])
+    }
+    if(!keepChat){
+      draft='';agent?.panel.close();root.querySelector('.chatbox[open]')?.close()
+    }
+    if(keys[1]&&keys[1]!==keys[0]){launch(keys[1]);companion=keys[1]}
+    go(keys[0]);return true
+  }
+  async function streamReply(res,job){
+    if(!res.headers.get('content-type')?.includes('text/event-stream'))return res.json()
+    const reader=res.body.getReader(),decoder=new TextDecoder()
+    let pending='',ended=false
+    function event(chunk){
+      const data=chunk.split(/\r?\n/).filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trimStart()).join('\n')
+      if(!data)return
+      if(data.trim()==='[DONE]'){ended=true;return}
+      const value=JSON.parse(data)
+      if(value.error)throw Error()
+      const c=value.choices?.[0]
+      if(c?.finish_reason)ended=true
+      const part=c?.delta?.content
+      if(typeof part!=='string'||!part||job!==chatJob)return
+      job.output+=part
+      const box=root.querySelector('.chatbox[open] .thread')
+      if(!box)return
+      const follow=box.scrollHeight-box.clientHeight-box.scrollTop<60
+      box.querySelector('.stream').textContent=job.output
+      if(follow)box.scrollTop=box.scrollHeight
+    }
+    try{
+      while(!ended){
+        const {value,done}=await reader.read()
+        pending+=decoder.decode(value,{stream:!done})
+        const parts=pending.split(/\r?\n\r?\n/)
+        pending=parts.pop()
+        for(const part of parts)event(part)
+        if(done){event(pending);break}
+      }
+      if(!ended)throw Error()
+      return {choices:[{message:{content:job.output}}]}
+    }finally{reader.cancel().catch(()=>{})}
+  }
   function assistant(){
+    if(chamber()&&!quick&&!chatJob)return connectAgent()
     if(root.querySelector('.chatbox[open]'))return
     const d=dialog(tr('AI 助手','Assistant'),true)
     d.classList.add('chatbox');conversation(d);composer(d)
@@ -500,9 +808,14 @@ function mount(ctx) {
   }
   function conversation(p){
     const box=el(p,'div','thread')
+    if(chamber()&&!quick&&!chatJob)return
     for(const m of messages){
       text(box,m.content,m.role==='user'?'ask':'reply')
       if(m.role==='assistant')action(box,tr('传递回答','Send answer'),()=>transfer(localFile(new File([m.content],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
+    }
+    if(chatJob){
+      text(box,chatJob.prompt,'ask')
+      text(box,chatJob.output||tr('等待首段回答…','Waiting for response…'),'reply stream')
     }
     box.scrollTop=box.scrollHeight
   }
@@ -515,7 +828,8 @@ function mount(ctx) {
     const box=el(p,'div','composer')
     const input=el(box,'textarea')
     input.rows=2;input.maxLength=12000
-    input.placeholder=tr('输入问题，或描述你想完成的任务…','Ask a question or describe a task…')
+    const useAgent=chamber()&&!quick&&!chatJob
+    input.placeholder=useAgent?tr('描述一项任务，或输入「打开 应用名」…','Describe a task or type “Open app name”…'):tr('输入问题…','Ask a question…')
     input.value=draft
     input.oninput=()=>{draft=input.value}
     const tools=row(box)
@@ -525,6 +839,21 @@ function mount(ctx) {
       file.onchange=async()=>{const f=file.files[0];if(f)await toDraft(localFile(f))}
       file.click()
     })
+    if(chamber()&&!chatJob){
+      const mode=choose(tools,tr('执行方式','Mode'));mode.classList.add('mode')
+      option(mode,'agent',tr('ViviChamber · 智能体','ViviChamber · Agent'))
+      option(mode,'quick',tr('快速问答','Quick chat'))
+      mode.value=quick?'quick':'agent'
+      mode.onchange=()=>{quick=mode.value==='quick';repaintChat()}
+    }
+    if(useAgent){
+      const start=btn(tools,'send',tr('继续到智能体','Continue to agent'),'send',()=>{
+        if(workspaceAction(draft.trim()))return
+        connectAgent()
+      })
+      input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();start.click()}}
+      return
+    }
     const s=choose(tools,tr('对话模型','Chat model'));s.classList.add('modelpick')
     option(s,'',tr('选择模型','Choose a model'))
     for(const m of modelList())option(s,m.qualified,m.qualified+' · '+m.upstream_kind)
@@ -532,26 +861,28 @@ function mount(ctx) {
     if(messages.length)btn(tools,'tiny',tr('清空本次对话','Clear chat'), 'close',()=>{if(!chatJob){messages=[];repaintChat()}})
     const send=btn(tools,'send',chatJob?tr('停止等待','Stop waiting'):tr('发送','Send'),chatJob?'close':'send',async()=>{
       if(chatJob){chatJob.abort();return}
+      if(workspaceAction(draft.trim()))return
       const m=modelList().find(x=>x.qualified===model)
       if(!m)return message(tr('请先选择可用的对话模型','Choose an available chat model first'))
       if(!draft.trim()){input.focus();return}
       if(m.upstream_kind!=='local'&&!window.confirm(tr('将本次对话和材料发送到所选上游，可能产生费用。继续吗？','Send this conversation and materials to the selected upstream? Charges may apply.')+'\n'+m.qualified))return
       const prompt=draft.trim(),stamp=generation
       const payload=[...messages.slice(-10),{role:'user',content:prompt}]
-      const job=new AbortController();chatJob=job;draft='';repaintChat()
+      const job=new AbortController();job.prompt=prompt;job.output='';chatJob=job;draft='';repaintChat()
       if(!root.querySelector('.chatbox[open]'))assistant()
       try{
-        const answer=await request(vs+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m.qualified,messages:payload,stream:false,max_tokens:2048}),signal:job.signal})
+        const answer=await request(vs+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m.qualified,messages:payload,stream:true,max_tokens:2048,
+          reasoning_effort:m.reasoning_control?.format==='openai'&&typeof m.reasoning_control.efforts?.off==='string'?m.reasoning_control.efforts.off:undefined}),signal:job.signal},false,job)
         const reply=answer.choices?.[0]?.message?.content
-        if(typeof reply!=='string'||!reply.trim())throw Error()
+        if(typeof reply!=='string'||!reply.trim())throw Error('empty')
         if(stamp===generation)messages=[...payload,{role:'assistant',content:reply}]
       }catch(e){
-        if(stamp===generation){draft=prompt;message(job.signal.aborted?tr('已停止等待','Stopped waiting'):failure(e))}
+        if(stamp===generation){if(job.output)messages=[...payload,{role:'assistant',content:job.output+tr('\n[已中断]','\n[Interrupted]')}];draft=prompt;message(job.signal.aborted?tr('已停止等待','Stopped waiting'):failure(e))}
       }finally{if(stamp===generation){chatJob=null;repaintChat()}}
     })
     input.disabled=!!chatJob;s.disabled=!!chatJob
     if(!modelList().length&&!busy)text(box,tr('暂无对话模型，请在「模型与算力」检查权限与部署。','No chat model available. Check permissions and deployment in Models & compute.'))
-    if(chatJob)text(box,tr('等待模型响应…','Waiting for response…'))
+
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send.click()}}
   }
   function dataFiles(){
@@ -675,6 +1006,8 @@ function mount(ctx) {
     function switchTo(id,name){
       if(chatJob)return message(tr('请先停止等待或完成对话','Finish or stop chat first'))
       if((draft||messages.length)&&!window.confirm(tr('切换会清空本次对话和草稿。继续吗？','Clear chat and draft to switch projects?')))return
+      if(agent?.stage==='sending')return message(tr('正在提交任务','Submitting task'))
+      disposeAgent()
       if(name)projects.push({name,id,refs:[],paths:[],model})
       active=id;model=current()?.model||'';draft='';messages=[];storeProjects();render()
     }
@@ -756,7 +1089,10 @@ function mount(ctx) {
   }
   function help(d){
     for(const line of [
-      tr('在工作台选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。','Choose a model and press Enter to send or Shift + Enter for a new line. Open Assistant with Ctrl / ⌘ + Shift + K. Only your draft and last ten messages are sent. Non-local models prompt before sending. Stopping the wait may not stop inference.'),
+      tr('在「工作台」选「ViviChamber · 智能体」，输入任务并按回车。首次在 VOS 核对权限，可勾选 90 天内不再询问。取消会保留草稿。选择供应商与模型，核对费用后点「发送」。在助手里看流式回答和工具名称，继续追问沿用同一会话。用「完整会话」处理权限请求，用「返回助手」继续。收起不会停止任务。点「新会话」可换模型，原会话仍保存在 OpenChamber。','In Workspace, choose ViviChamber · Agent, describe a task and press Enter. Review the VOS permissions and optionally remember consent for 90 days. Canceling keeps the draft. Choose a provider and model, check costs and click Send. Watch the streamed answer and tool names, then ask a follow-up in the same session. Review permissions in Full session and choose Back to chat. Minimizing continues the task. New chat lets you switch models and keeps the previous session in OpenChamber.'),
+      tr('例如输入「打开 V-Office 并列出我能看到的文档数量」。空间按当前账号的应用目录打开匹配的页面。涉及应用的请求可附带服务名，由智能体按已接入的工具和权限处理。工具不可用时请到对应应用操作。单独输入「打开 应用名」可直接打开，两个名称用「和」连接可分屏。提交结果不确定时先检查完整会话，避免重复执行。','Try “Open V-Office and then count my accessible documents”. The workspace matches pages against your own catalog. A named app can add a service hint to the prompt. Work depends on the tools and permissions available to the agent. If a tool is missing, use the app directly. Type “Open app name” for direct navigation or join two names with “and” for split view. Check the full session before retrying an uncertain submission.'),
+      tr('助手使用当前账号授权的同源 OpenChamber 会话。模型列表、会话创建、提交、事件、历史与中断分别使用 GET model、POST openchamber/sessions、POST session/{id}/prompt、GET event、GET session/{id}/message、POST session/{id}/interrupt，均位于应用的运行时 API 下。断流后读取会话记录，不自动重发。空间不提供新的外部 API。','The assistant uses your authorized same-origin OpenChamber session. Model listing, session creation, prompts, events, history and interrupts use GET model, POST openchamber/sessions, POST session/{id}/prompt, GET event, GET session/{id}/message and POST session/{id}/interrupt under the app runtime API. Stream disconnects fall back to session history without resubmission. The space exposes no new external API.'),
+      tr('在快速问答中选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。','In Quick chat, choose a model and press Enter to send or Shift + Enter for a new line. Open Assistant with Ctrl / ⌘ + Shift + K. Only your draft and last ten messages are sent. Non-local models prompt before sending. Stopping the wait may not stop inference.'),
       tr('任务中心按应用与状态筛选，点任务查看结果。模型与算力显示有权查看的节点采样。数据约每 45 秒刷新。Meeting 可选只读 Key，退出空间即清除。','Filter Tasks by app and status. Open a task for results. Models & compute shows authorized samples. Data refreshes about every 45 seconds. The optional Meeting read key clears on exit.'),
       tr('文件传递每次最多 20 MiB。选文档或生成图片，确认目标后创建副本、参考图或知识条目。项目只保存本机笔记、模型选择和引用。保存窗口后可恢复页面与分屏。','Send one file up to 20 MiB as a copy, image input or knowledge entry. Projects keep notes, model choices and references locally. Save windows to restore pages and split view.'),
       tr('任务详情可预览图片、读取转写稿或纪要。传递到助手后请核对草稿再发送。导入 HybRAG 会向知识库成员共享内容，处理可能产生费用。','Preview images or read transcripts and minutes in task details. Review drafts before sending. HybRAG imports may share content with library members and incur processing charges.'),
@@ -932,6 +1268,7 @@ function mount(ctx) {
       const next=catalog(await ctx.platform.apps.list())
       if(dead || seq!==sequence)return
       apps=next
+      if(!chamber())disposeAgent()
       for(const [path,w] of windows){
         if(lookup(path)?.page.iframeSrc!==w.page.iframeSrc)remove(path)
       }

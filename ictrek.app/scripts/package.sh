@@ -19,6 +19,9 @@ printf 'VAI_SPACE_AMD_IMAGE=%s\nVAI_SPACE_ARM_IMAGE=%s\n' "$amd" "$arm" >"$tmp/r
 python3 - "$tmp/root" "$v" <<'PY'
 from pathlib import Path
 import hashlib,sys,yaml,re
+sys.path.insert(0,'scripts')
+import chamber_dependency
+requirement=chamber_dependency.resolve()
 root=Path(sys.argv[1])
 env=dict(l.split('=',1) for l in (root/'.env').read_text().splitlines())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -29,13 +32,14 @@ for p in Path('src').rglob('*'):
  dest.parent.mkdir(parents=True,exist_ok=True)
  content=p.read_bytes()
  if p.suffix!='.png':
-  s=content.decode().replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',sha(Path('src')/entry))
+  s=content.decode().replace('__CHAMBER_RANGE__',requirement).replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',sha(Path('src')/entry))
   for k,v in env.items():s=s.replace('${'+k+'}',v)
   assert not re.search(r'__[A-Z_]+__|\$\{\w+_IMAGE\}',s),p
   content=s.encode()
  dest.write_bytes(content)
 load=lambda p:yaml.safe_load((root/p).read_text())
 m=load('manifest.yml')
+assert m['dependencies']['apps']==[dict(id=chamber_dependency.APP,version=requirement,optional=True)]
 sp,=m['spaces']
 assert sp['entry']==entry and sp['entry-sha256']==sha(root/entry)
 assert all((root/f).is_file() for f in [*sp['styles'],sp['icon'],m['icon'],'README.en.md','README.zh-CN.md','configs.yml','.env'])

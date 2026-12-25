@@ -201,3 +201,19 @@
 .vai35 .preview{display:block;max-width:100%;max-height:68vh;margin:16px auto;border-radius:12px}
 .vai35 .notice{color:var(--accent,#7862ea);font-size:14px}
 .vai35 .notice:empty{display:none}
+.vai35 .composer textarea{box-sizing:border-box;min-width:0;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.vai35 .composer .mode{width:auto;max-width:56%;border:none;background:var(--wash);color:var(--blue);border-radius:12px;padding:8px}
+.vai35 .composer .mode:has(+.modelpick){max-width:30%}
+.vai35 .composer .mode+.modelpick{max-width:36%}
+.vai35 .agent{width:min(620px,95vw)}
+.vai35 .agent-form .pick{width:100%;margin:14px 0}
+.vai35 .agent.live{width:96vw;height:94dvh;max-height:96dvh;padding:12px}
+.vai35 .agent.live>.flexrow{margin:0 5px 10px}
+.vai35 .agent.live iframe{width:100%;height:calc(100% - 44px);border:0}
+.vai35 .stream{border-left:2px solid var(--blue);padding-left:12px}
+@media(max-width:540px){.vai35 .composer .flexrow{flex-wrap:wrap}.vai35 .composer .mode:has(+.modelpick){max-width:43%}.vai35 .composer .mode+.modelpick{order:4;max-width:100%}}
+.vai35 .agent .tool{font:12px/1.6 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+.vai35 .agent .thread{max-height:40dvh}
+.vai35 .agent-form textarea{width:100%;resize:vertical;overflow-x:hidden}
+.vai35 .agent-form .primary{margin-left:auto}
+.vai35 .agent-form .feedback:empty{display:none}
