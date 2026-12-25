@@ -70,3 +70,7 @@ VOS 固定或取消固定应用后会切换系统入口地址。空间用当前�
 ## Workspace language
 
 Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language. Supported languages are Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian and French. The workspace reads the initial VOS locale and listens for `locale-change`, with English as the fallback. No new API or permissions are required.
+
+打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。
+
+In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection.

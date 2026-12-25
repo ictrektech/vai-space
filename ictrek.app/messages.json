@@ -1622,5 +1622,12 @@
     "ko": "VOS 상단에서 언어를 변경하면 초안, 대화 및 열린 창을 유지한 채 작업 공간에 바로 반영됩니다. 내장 앱의 언어는 각 앱에서 관리합니다.",
     "ru": "Смените язык на верхней панели VOS. Язык рабочей области изменится сразу. Черновик, диалог и открытые окна сохранятся. Встроенные приложения управляют языком самостоятельно.",
     "fr": "Changez la langue dans la barre supérieure de VOS. L’espace de travail change aussitôt de langue et conserve votre brouillon, la conversation et les fenêtres ouvertes. Chaque application intégrée gère sa propre langue."
+  },
+  "打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。": {
+    "zh-TW": "開啟多頁應用程式後，點頂端標題切換頁面。已開啟的頁面會保留。首次使用 V-Scheduler 時請確認 VOS 授權，取消後可重試連線。",
+    "ja": "上部のタイトルからページを切り替えます。開いたページは保持されます。V-Scheduler の初回利用時に VOS の権限を確認します。キャンセル後は再接続できます。",
+    "ko": "상단 제목에서 페이지를 전환하세요. 열린 페이지는 유지됩니다. V-Scheduler를 처음 사용할 때 VOS 권한을 확인하세요. 취소 후 다시 연결할 수 있습니다.",
+    "ru": "Нажмите на заголовок окна, чтобы выбрать страницу. Открытые страницы сохраняются. При первом запуске V-Scheduler подтвердите запрос VOS. После отмены повторите подключение.",
+    "fr": "Cliquez sur le titre pour changer de page. Les pages ouvertes restent disponibles. Au premier lancement de V-Scheduler, vérifiez la demande VOS. Après annulation, réessayez."
   }
 }

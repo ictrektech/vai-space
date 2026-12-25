@@ -64,7 +64,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  const n=sel=>page.locator(sel==='iframe'?'.surface iframe':sel).count()
  const click=async sel=>{
   await page.locator(sel).first().click()
-  if(sel==='.launch'){
+  if(sel==='.launch'||sel==='.chooser button:not(.active)'){
    await page.locator('.auth-host[open]').waitFor()
    assert.equal(await page.locator('.auth-host iframe').getAttribute('src'),await page.evaluate(()=>window.testUser==='one')?'/#/app/com.ictrek.vai-space/workspace':'/#/app/app-drawer/com.ictrek.vai-space/workspace')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
@@ -176,8 +176,17 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  assert.equal(await link.getAttribute('target'),'_blank')
  assert.match(await link.getAttribute('rel'),/noopener/)
  await click('.reload')
- await click('header .tool')
- await click('.launch');assert.equal(await n('iframe'),2)
+ await click('.page-picker')
+ assert.equal(await n('.chooser button'),2)
+ assert.equal(await page.locator('.chooser [aria-current]').innerText(),'pgv guide')
+ await click('.chooser button:not(.active)')
+ await page.locator('.surface:visible iframe').waitFor()
+ assert.equal(await n('iframe'),2)
+ const send=id=>page.locator('.surface:visible iframe').evaluate((f,id)=>f.dispatchEvent(new CustomEvent('vai:open-page',{detail:id,cancelable:true})),id)
+ assert.equal(await send('https://example.org/'),true)
+ assert.equal(await send('guide'),false)
+ assert.match(await link.getAttribute('href'),/pgv\/guide$/)
+ assert.equal(await n('.surface iframe'),2)
  await click('.split');await click('.chooser button');assert.equal(await n('iframe:visible'),2)
  await click('header .tool');await page.evaluate(()=>{rows.shift();fire('theme-change',{theme:'dark'})})
  await click('header .tool');assert.equal(await n('.card'),7);assert.equal(await n('iframe'),0)

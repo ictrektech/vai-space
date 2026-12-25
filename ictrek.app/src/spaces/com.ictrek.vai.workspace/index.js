@@ -247,6 +247,14 @@ function mount(ctx) {
       const api=await nativeBridge()
       if(!current())return
       const frame=el(node,'iframe')
+      // Only accept a page ID from the mounted app, never a URL or another app.
+      frame.addEventListener('vai:open-page',event=>{
+        if(!current()||node.hidden||event.target!==frame||typeof event.detail!=='string')return
+        const dest=findApp(app.appId)?.pages.find(p=>p.pageId===event.detail)
+        if(!dest)return
+        event.preventDefault()
+        go(pageKey(app,dest))
+      })
       frame.title=app.name+' · '+page.title
       frame.src=safeURL(page.iframeSrc)
       w.detach=api.attachIframe(frame,{appId:app.appId,pageId:page.pageId})
@@ -1422,6 +1430,7 @@ function mount(ctx) {
   }
   function help(d){
     for(const line of [
+      tr("打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。","In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection."),
       tr("在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。","Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language."),
       tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
       tr("在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。","On the workspace, choose History and search by title to resume a chat. The first connection creates or reuses ~/workspace/VAI Space in your OpenChamber account. New chats share this folder. Earlier VAI chats stay in their original directories. History filters the latest 500 sessions and shows up to 200 records per chat. If a model is unavailable, open the full session or start a new chat with another model. Tables, lists, links and code blocks render as Markdown. Send answer preserves the source."),
@@ -1487,7 +1496,13 @@ function mount(ctx) {
     if(selected){
       btn(top,'tool',tr('应用中心','Library'),'home',()=>home('home'),true)
       const w=windows.get(selected)
-      el(top,'strong','title',w.app.name+(w.app.pages.length>1?' / '+w.page.title:''))
+      if(w.app.pages.length>1){
+        const title=w.app.name+' / '+w.page.title
+        const picker=btn(top,'title page-picker',title,'down',()=>{
+          menu(picker,w.app.pages.map(p=>[p.title,()=>go(pageKey(w.app,p)),p.pageId===w.page.pageId]))
+        },true)
+        picker.setAttribute('aria-haspopup','dialog')
+      }else el(top,'strong','title',w.app.name)
       const prefix='/app/'+w.app.appId+'/'
       const parts=w.page.path?.startsWith(prefix)?w.page.path.slice(prefix.length).split('/'):[w.page.pageId]
       if(parts.at(-1)===w.page.pageId && [w.app.appId,...parts].every(x=>x && x!=='.' && x!=='..')){
@@ -1538,11 +1553,14 @@ function mount(ctx) {
   function menu(b,items){
     const d=el(root,'dialog','chooser')
     const r=b.getBoundingClientRect()
-    for(const [name,fn] of items)btn(d,'navitem',name,null,()=>{d.close();fn()},true)
+    for(const [name,fn,active] of items){
+      const item=btn(d,active?'navitem active':'navitem',name,null,()=>{d.close();fn()},true)
+      if(active)item.setAttribute('aria-current','page')
+    }
     d.onclose=()=>d.remove()
     d.onclick=e=>{if(e.target===d)d.close()}
     d.showModal()
-    d.style.left=Math.max(8,Math.min(r.right-d.offsetWidth,innerWidth-d.offsetWidth-10))+'px'
+    d.style.left=Math.max(8,Math.min(b.classList.contains('page-picker')?r.left:r.right-d.offsetWidth,innerWidth-d.offsetWidth-10))+'px'
     d.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-d.offsetHeight-10))+'px'
   }
   let updates=new Map(),updateState='loading',updateSeq=0

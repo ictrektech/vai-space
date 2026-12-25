@@ -55,3 +55,5 @@ Keep typing during a reply. Enter queues a follow-up, Ctrl / ⌘ + Enter steers 
 ## Workspace language
 
 Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language. Supported languages are Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian and French. The workspace reads the initial VOS locale and listens for `locale-change`, with English as the fallback. No new API or permissions are required.
+
+In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection.

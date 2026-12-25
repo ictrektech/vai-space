@@ -257,3 +257,8 @@
 .vai35:is(:lang(ru),:lang(fr),:lang(zh-TW)) .navitem{height:auto;padding-block:7px;line-height:1.35}
 .vai35 .composer .flexrow{flex-wrap:wrap}
 .vai35 .navitem span,.vai35 .guide p{overflow-wrap:anywhere}
+
+.vai35 header .page-picker{justify-content:flex-end;flex-direction:row-reverse;font-weight:650;min-width:0;gap:6px;padding:8px;border-radius:9px}
+.vai35 .page-picker span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vai35 .page-picker svg{color:var(--blue)}
+.vai35 .page-picker:hover,.vai35 .chooser .active{background:var(--wash);color:var(--blue)}
