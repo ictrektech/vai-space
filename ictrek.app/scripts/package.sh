@@ -44,6 +44,7 @@ assert m['dependencies']['apps']==[dict(id=chamber_dependency.APP,version=requir
 sp,=m['spaces']
 assert sp['entry']==entry and sp['entry-sha256']==sha(root/entry)
 assert all((root/f).is_file() for f in [*sp['styles'],sp['icon'],m['icon'],'README.en.md','README.zh-CN.md','configs.yml','.env'])
+assert sha(root/sp['icon']) == sha(root/m['icon']), 'Space and catalog icons must match'
 c=load('docker-compose.yml')
 assert c['networks']['vos_default']['external']
 for v in c['services'].values():

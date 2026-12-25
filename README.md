@@ -46,3 +46,7 @@ Run `bash ictrek.app/scripts/update_version.sh X.Y.Z` on clean main after both i
 ### Native consent
 
 The current VOS web shell mounts its authorization renderer only in the system layout. On first launch the workspace creates one same-origin frame on its own drawer page and uses that document’s public `vosPlatform.apps.list()` and `apps.attachIframe()` after matching the account. The native VOS dialog owns confirmation, denial and the optional 90-day record. Closing the last window or changing accounts disposes the frame. This compatibility layer depends on the VOS drawer route and dialog markup. Recheck it on host upgrades. If the app has already timed out, reload just that window after approval. Leaving the remember option unchecked can produce another request when the app reconnects.
+
+### 空间图标
+
+侧栏使用空间目录下的 `prism.png`。更换水晶 V 时，在构建机运行 `python3 ictrek.app/scripts/icon.py`（需 Pillow），将 `~/dev/build/vai-space/icon.png` 同步到 `ictrek.app/src/icon.png` 和 `ictrek.app/src/spaces/com.ictrek.vai.workspace/icon.png`，分别供应用商店和 VOS 顶栏使用。打包时校验两份图标一致。此变更不涉及 API。
