@@ -1,8 +1,8 @@
 id: com.ictrek.vai-space
 name: {zh-CN: VAI 空间, en: VAI Space}
 description:
-  zh-CN: 通过 VOS 空间切换器进入 AI 工作台，搜索、收藏和并排使用已安装的应用。无需安装其他应用。
-  en: Search, pin and open installed applications side by side in a VOS workspace. No additional apps are required.
+  zh-CN: 在 AI 工作台对话、查看任务、传递文件和保存项目，按已安装应用提供功能。无需额外依赖。
+  en: Chat, track tasks, transfer files and save projects using installed apps. No additional apps are required.
 author: ictrek
 category: [ai, system]
 version: __APP_VERSION__

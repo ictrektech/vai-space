@@ -20,13 +20,22 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
        return Object.assign(()=>{d.remove();parent.count--},{status:'attached'})
      }}}
    </script></body>`:'<html><body style="margin:0"><div id="app" style="height:100vh"></div></body></html>'}))
+ await page.route('**/api/**',async r=>{
+   const path=new URL(r.request().url()).pathname
+   const data=path.endsWith('/models')?{models:['local','ocr'].map(qualified=>({qualified,kind:'chat',endpoints:['chat_completions'],upstream_kind:'local'}))}:
+     path.endsWith('/completions')?{choices:[{message:{content:'Mock answer'}}]}:
+     path.endsWith('/tasks')?{data:{items:[]}}:path.endsWith('/nodes')||path.endsWith('/knowledge-bases')?{data:[]}:
+     path.endsWith('/files')?{files:[]}:path.includes('/files/')?{name:path.split('/').pop(),size:r.request().postDataBuffer().length}:[]
+   await r.fulfill({json:data})
+ })
+ await page.route('**/studio-api/call',r=>r.fulfill({json:{result:{state:{transcripts:[{id:'sample',name:'Test transcript'}]},text:'Test passage'}}}))
  await page.goto('https://workspace.test/')
  await page.addStyleTag({path:root+'style.css'})
  await page.evaluate(async ([code,icon])=>{
    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
    const {default:space}=await import(url)
    const app=(name,i)=>({appId:'com.ictrek.'+name,name,icon,pages:['main','guide'].slice(0,i?1:2).map(id=>({pageId:id,embed:true,title:name+' '+id,iframeSrc:'/app/'+name+'/'+id}))})
-   window.rows=['pgv','V-Scheduler','HybRAG','OpenChamber','V-Voice','Image Studio','V-Note','ZCode'].map(app)
+   window.rows=['pgv','v-scheduler','hybrag','OpenChamber','v-voice','image-studio','v-office','ZCode'].map(app)
    rows.push({appId:'empty',pages:[]},app('vai-space',0),{appId:'bad',name:'bad',pages:[{pageId:'x',embed:true,iframeSrc:'https://example.org'}]})
    const store=new Map(),handlers={}
    let path='',change
@@ -36,7 +45,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
     assets:{url:()=>icon},storage:{get:k=>store.get(k),set:(k,v)=>store.set(k,v)},
     events:{subscribe:(name,fn)=>{handlers[name]=fn;return ()=>delete handlers[name]}},
     setInterval:setInterval.bind(window),clearInterval:clearInterval.bind(window),setTimeout:setTimeout.bind(window),clearTimeout:clearTimeout.bind(window),on:(t,k,f)=>{t.addEventListener(k,f);return ()=>t.removeEventListener(k,f)},
-    platform:{apps:{list:async()=>rows,attachIframe(){window.count++;return ()=>window.count--}}}})
+    platform:{auth:{getAccessToken:async()=>'fixture'},apps:{list:async()=>rows,attachIframe(){window.count++;return ()=>window.count--}}}})
  },[fs.readFileSync(root+'index.js','utf8'),'data:image/png;base64,'+fs.readFileSync(root+'icon.png','base64')])
  const n=sel=>page.locator(sel==='iframe'?'.surface iframe':sel).count()
  const click=async sel=>{
@@ -47,7 +56,31 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await page.locator('.auth-host[open]').waitFor({state:'hidden'})
   }
  }
- assert.equal(await n('.card'),8)
+ await page.locator('.desk .task').first().waitFor()
+ assert.equal(await n('.modelpick option'),2)
+ await click('aside [title="项目"]')
+ await page.fill('.projects input','Example')
+ await click('.projects .primary')
+ await page.fill('.projects textarea','Example notes')
+ await click('aside [title="任务中心"]')
+ await click('.task')
+ await page.getByText('读取文字稿',{exact:true}).click()
+ await page.getByText('传递',{exact:true}).click()
+ await page.locator('.sheet select').selectOption('chat')
+ await page.getByText('确认传递',{exact:true}).click()
+ assert.match(await page.inputValue('.chatbox textarea'),/Test passage/)
+ await page.selectOption('.chatbox select','local')
+ await click('.chatbox .send')
+ await page.getByText('Mock answer',{exact:true}).waitFor()
+ await page.getByText('传递回答',{exact:true}).click()
+ await page.getByText('确认传递',{exact:true}).click()
+ await page.locator('.feedback').filter({hasText:'已提交'}).waitFor()
+ await page.keyboard.press('Escape')
+ await page.keyboard.press('Escape')
+ await click('aside [title="项目"]')
+ assert.equal(await page.inputValue('.projects textarea'),'Example notes')
+ console.log('PASS projects, transcripts, draft, chat, answer to office')
+ await click('aside [aria-label="应用中心"]');assert.equal(await n('.card'),8)
  await click('.favorite');await click('[aria-label="我的收藏"]');assert.equal(await n('.card'),1)
  await click('aside [aria-label="应用中心"]')
  await page.fill('input','guide');assert.equal(await n('.card'),1)

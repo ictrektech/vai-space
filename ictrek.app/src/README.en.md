@@ -12,6 +12,26 @@ Return to Library to open a second page. Switch windows in the sidebar or choose
 
 ## Privacy and permissions
 
-Apps request their own authorization. After declining, close and reopen the window to retry. Favorites and recent entries stay in this browser per VOS account. Closing a window does not call a stop service endpoint. The workspace makes no model requests, reads no app databases and exposes no business API. Open Quick guide for instructions.
+Apps request their own authorization. After declining, close and reopen the window to retry. Favorites and recent entries stay in this browser per VOS account. Closing a window does not call a stop service endpoint. The workspace uses authorized app APIs and exposes no business API. Open Quick guide for instructions.
 
 Review the app and permissions in the workspace. Confirm to continue. Choose the 90-day option to remember consent for this account, app and scope in this browser. Reload the window to retry after cancellation.
+
+## Start a conversation
+
+In Workspace, enter a question, choose an authorized chat model and press Enter to send. Shift + Enter adds a line. Use + to attach TXT, Markdown or CSV within the 12,000-character draft limit. Open Assistant at the top right or press Ctrl / ⌘ + Shift + K with workspace focus. Only the draft and last ten messages are sent. The assistant cannot see other windows. Non-local upstreams require confirmation and may incur charges. Stopping the wait may leave inference running.
+
+If no chat model is available, open Models & compute for V-Scheduler node samples and the model catalog. Choose Use in chat or check deployment and permissions in the source app. Shortcuts such as Transcribe & index open two available apps side by side. You choose what to transfer.
+
+## Find tasks and results
+
+In Tasks, filter by source, state, title or ID. Visible workspace views refresh about every 45 seconds outside app windows. Coverage includes the latest Scheduler page, Image Studio jobs, V-Voice transcripts, up to twenty entries per library for the first five HybRAG document libraries and connected meetings. Select a task to see its source status, preview an image, read a transcript or open the app. Expand source errors and check permissions and full history in the original app.
+
+Optionally choose Connect Meeting and enter a read-only key created in Meeting settings. Listing needs meeting.read and minutes also need minutes.read. The key stays in page memory. Disconnect via Manage Meeting or leave the space to clear it.
+
+## Transfer material between apps
+
+In Files, choose or drop one file, or read a transcript in task details and select Send. Choose Chat draft and review before sending. Below a reply choose Send answer to save a Markdown copy to V-Office. Limit each transfer to 20 MiB. PNG, JPEG and WebP can become Image Studio inputs. A HybRAG import may expose content to library members and incur indexing charges. Review the destination before confirming. After a timeout check the destination before retrying.
+
+## Save a project and its windows
+
+Open Projects, enter a name and create the project. Add notes and choose Add to project in task details or beside a file. Open apps in split view, return to Projects and select Save open windows. Restore windows skips missing pages. Notes, references, model choice and page links are local to this account and browser. Projects do not store file copies, chats or unsaved edits. Save drafts before switching. Removing a project leaves source tasks and files intact.

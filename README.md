@@ -14,9 +14,13 @@ Install the stable pull package on a space-aware VOS device. Select the CPU prof
 
 [中文指南](ictrek.app/src/README.zh-CN.md) · [English guide](ictrek.app/src/README.en.md)
 
+## AI 工作台
+
+从「工作台」发起对话，或在任意应用上方打开「AI 助手」。进入「任务中心」可读取转写稿并经「传递」加入草稿，回答可另存到 V-Office。项目按浏览器与账号保存引用、笔记和分屏入口。未安装的服务不会被自动添加。参见中英文指南中的授权、范围与费用说明。
+
 ## Integration
 
-The host supplies an account-filtered catalog via `ctx.platform.apps.list()`. Only same-origin embedded pages are eligible. User favorites and up to 24 page references are stored per account in the space storage. The host handles the iframe bridge. The workspace has no public business API and does not forward credentials. Deep links use `#/space/com.ictrek.vai.workspace/app/<appId>/<pageId>`. Unavailable pages return to the library.
+The host supplies an account-filtered catalog via `ctx.platform.apps.list()`. Only same-origin embedded pages are eligible. User favorites and up to 24 page references are stored per account in the space storage. The host handles the iframe bridge. The workspace has no public business API and sends the VOS bearer only to fixed same-origin application API paths. Meeting uses its own in-memory read key. Deep links use `#/space/com.ictrek.vai.workspace/app/<appId>/<pageId>`. Unavailable pages return to the library.
 
 ## Development
 

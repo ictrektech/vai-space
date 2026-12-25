@@ -89,3 +89,115 @@
 .vai35 dialog.auth-host{padding:0;border:0;width:min(760px,96vw);height:min(620px,95dvh);max-height:96dvh;overflow:hidden}
 .vai35 .auth-host::backdrop{background:#0c1b4266}
 .vai35 .surface .empty button{margin:12px auto}
+
+/* Workspace */
+.vai35{--blue:#435be0;--wash:#eef1ff;--paper:#fcfcfe;--ink:#20212c;--sub:#696d7e;--line:#e7e8ef;--tint:#eaf0ff;--tone:#f1edff;--good:#18826a;--bad:#b43843}
+.vai35.dark{--blue:#a7b6ff;--wash:#282e48;--paper:#15161d;--ink:#f3f4fa;--sub:#afb2c3;--line:#30323f;--panel:#1d1f29;--tone:#242035;--tint:#192136;--good:#64dbc5;--bad:#ff9298}
+.vai35 aside{width:214px;background:var(--panel);padding:0 12px 14px;gap:3px}
+.vai35 .brand{font-weight:650;font-size:19px;padding:22px 12px 23px}
+.vai35 .brand img{width:30px;height:30px}
+.vai35 .navitem{font-size:14px;min-height:40px;border-radius:9px}
+.vai35 main:has(.work:not([hidden])){background:radial-gradient(ellipse 45% 31% at 35% 0%,var(--tint),transparent),radial-gradient(ellipse 45% 36% at 70% 1%,var(--tone),transparent),var(--paper)}
+.vai35 .project-head{font-weight:550;gap:9px;font-size:14px;max-width:55%;margin-right:auto}
+.vai35 .project-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vai35 .project-head svg{color:var(--sub)}
+.vai35 .assistant{color:var(--blue)}
+.vai35 .sheetpage{max-width:1020px;width:100%;margin:12px auto 64px}
+.vai35 .sheetpage.desk{max-width:816px;margin-top:clamp(4px,2vh,26px)}
+.vai35 .sheetpage h1{margin:8px 0 30px;font-weight:650;line-height:1.3;font-family:inherit;font-size:29px;letter-spacing:-.045em;overflow-wrap:anywhere;color:var(--ink)}
+.vai35 .lead{text-align:center}
+.vai35 .lead img{width:clamp(68px,10vh,100px);height:auto;display:block;margin:auto;filter:drop-shadow(0 8px 14px #7679eb2b)}
+.vai35 .lead h1{font-size:clamp(26px,2.6vw,38px);font-weight:610;margin:10px 0 30px;line-height:1.26}
+.vai35 :is(.sheetpage,.sheet) h2{font-size:17px;letter-spacing:-.02em;font-weight:630;margin:0 auto 0 0;color:inherit;line-height:1.4;overflow-wrap:anywhere}
+.vai35 .muted,.vai35 .mono{font-size:13px;line-height:1.7;color:var(--sub);margin:12px 0;overflow-wrap:anywhere}
+.vai35 .mono{font-family:ui-monospace,monospace}
+.vai35 .flexrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;min-width:0}
+.vai35 .flexrow>*{max-width:100%}
+.vai35 .flexrow .tiny:last-child{margin-left:auto}
+.vai35 .composer{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:0 9px 32px #3130790b,0 2px 5px #36345308;padding:19px 18px 13px;transition:box-shadow .16s,border-color .16s}
+.vai35 .composer:focus-within{border-color:#aab7fd;box-shadow:0 0 0 3px #697df411,0 8px 38px #4054be16}
+.vai35 .composer textarea{display:block;font:inherit;line-height:1.65;font-size:16px;width:100%;min-height:64px;max-height:190px;border:0;outline:none;resize:vertical;padding:0 5px;letter-spacing:0;background:transparent;color:var(--ink)}
+.vai35 .composer textarea::placeholder{color:var(--sub)}
+.vai35 .composer .flexrow{margin:10px 0 0;gap:7px;flex-wrap:nowrap}
+.vai35 .pick,.vai35 .field{font:inherit;color:var(--ink);background:var(--panel);padding:9px 12px;border:1px solid var(--line);border-radius:11px;min-width:0;max-width:100%;font-size:14px}
+.vai35 .field{width:100%;flex:1;min-width:min(100%,145px)}
+.vai35 textarea.field{resize:vertical;min-height:98px;margin-top:12px}
+.vai35 .field:focus-visible,.vai35 .pick:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.vai35 .modelpick{border:0;font-size:13px;color:var(--sub);max-width:60%;padding:7px 5px;cursor:pointer;text-overflow:ellipsis}
+.vai35 .send{margin-left:auto;width:37px;height:37px;justify-content:center;background:var(--ink);color:var(--panel);border-radius:50%;flex:none}
+.vai35 .send svg{stroke-width:2}
+.vai35 .composer+.flexrow{justify-content:center;margin:18px auto 26px}
+.vai35 :is(.subtle,.pill,.tab,.primary){display:inline-flex;gap:7px;font-size:13px;line-height:1.5;padding:8px 12px;min-height:35px;border-radius:10px;color:var(--sub);justify-content:center;overflow-wrap:anywhere}
+.vai35 .pill{border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:8px 15px}
+.vai35 :is(.subtle,.pill) svg{width:16px;height:16px}
+.vai35 :is(.pill,.subtle,.tab,.task,.dockitem,.project-head):hover,.vai35 .tab.on{color:var(--blue);background:var(--wash)}
+.vai35 :is(.tab.on,.primary){font-weight:560}
+.vai35 .primary{background:var(--ink);color:var(--panel);padding:9px 17px}
+.vai35 :is(.primary,.send):hover{opacity:.86}
+.vai35 .dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:32px 0 34px;gap:4px}
+.vai35 .dockitem{gap:10px;padding:12px 5px;flex-direction:column;font-size:13px;border-radius:16px}
+.vai35 .dockitem .mark{height:42px;width:42px;border-radius:12px}
+.vai35 .grow{flex:1;min-width:0}
+.vai35 .cut,.vai35 .grow small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vai35 .grow strong{font-weight:550;font-size:14px}
+.vai35 .grow small,.vai35 .line small{color:var(--sub);font-size:12px;margin-top:3px}
+.vai35 .line,.vai35 .task{display:flex;width:100%;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);margin:0;text-align:left;flex-wrap:nowrap}
+.vai35 .task .mark{width:32px;height:32px;border-radius:9px;font-size:15px}
+.vai35 .task time,.vai35 .phase{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.vai35 .task time{width:146px;text-align:right}
+.vai35 .task .arrow{color:var(--sub);font-size:18px}
+.vai35 .phase:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 7px 2px 0}
+.vai35 .phase.active{background:none;color:var(--blue)}
+.vai35 .phase.done{color:var(--good)}
+.vai35 .phase.failed{color:var(--bad)}
+.vai35 .tasks+.subtle{margin-top:18px}
+.vai35 .hardware{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin-bottom:32px}
+.vai35 .block{padding:22px;border:1px solid var(--line);border-radius:17px;background:var(--panel);min-width:0}
+.vai35 .metric-name{width:62px;color:var(--sub);font-size:13px}
+.vai35 meter{flex:1;min-width:32px;height:11px}
+.vai35 meter::-webkit-meter-bar{border:none;background:var(--line)}
+.vai35 meter::-webkit-meter-optimum-value{background:var(--blue)}
+.vai35 .numeric{width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.vai35 .drop{display:flex;width:100%;height:130px;justify-content:center;color:var(--blue);background:var(--wash);border:1px dashed var(--blue);gap:12px;border-radius:16px}
+.vai35 .sheet{width:min(480px,94vw);max-height:88dvh;overflow:auto}
+.vai35 .wide{width:min(750px,95vw)}
+.vai35 .sheet>.flexrow:first-child{margin-top:0;margin-bottom:19px}
+.vai35 .thread{max-height:46dvh;overflow:auto;overscroll-behavior:contain}
+.vai35 .thread:not(:empty){margin-bottom:20px}
+.vai35 :is(.reply,.ask,.feedback){white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;font-size:14px;line-height:1.75}
+.vai35 .ask{background:var(--wash);padding:10px 16px;border-radius:14px;width:fit-content;max-width:90%;margin-left:auto}
+.vai35 .guide{max-height:90dvh;overflow:auto}
+.vai35 button:disabled{opacity:.5;cursor:wait}
+.vai35 .navitem.active{color:var(--blue)}
+.vai35 .hero{background:none;color:var(--ink);padding:6px 0}
+.vai35 .hero .ribbon,.vai35 .hero .eyebrow{display:none}
+.vai35 .hero h1{color:inherit;font-size:28px}
+.vai35 .hero p{color:var(--sub)}
+@media (prefers-reduced-motion:no-preference){
+.vai35 :is(.send,.primary,.dockitem,.pill){transition:transform .14s ease-out,background .15s,color .15s}
+.vai35 :is(.send,.primary,.dockitem,.pill):active{transform:scale(.97)}
+.vai35 dialog[open]:not(.auth-host){animation:vai-show .17s ease-out}
+@keyframes vai-show{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(max-width:700px){
+.vai35 .sheetpage{margin:6px auto 20px}
+.vai35 .lead h1{margin:6px 0 20px}
+.vai35 .dock{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:17px 0}
+.vai35 .dockitem{min-width:0;padding:7px 2px;font-size:12px}
+.vai35 .composer+.flexrow{flex-wrap:wrap;justify-content:center;margin:14px 0;gap:6px}
+.vai35 .pill{white-space:nowrap;flex:none;padding:6px 10px;font-size:12px}
+.vai35 .pill svg{display:none}
+.vai35 .task time,.vai35 .task .arrow,.vai35 .line .subtle svg{display:none}
+.vai35 .line,.vai35 .task{gap:8px}
+.vai35 .sheet,.vai35 .block{padding:16px}
+.vai35 .sheetpage h1{font-size:24px}
+.vai35 .line .subtle{padding:6px}
+.vai35 header .tool{padding:8px}
+.vai35 .title{font-size:12px}
+.vai35 .modelpick{max-width:53%}
+}
+.vai35 .composer .modelpick{field-sizing:content;max-width:min(54%,320px);width:auto}
+.vai35 .composer textarea{resize:none}
+.vai35 .preview{display:block;max-width:100%;max-height:68vh;margin:16px auto;border-radius:12px}
+.vai35 .notice{color:var(--accent,#7862ea);font-size:14px}
+.vai35 .notice:empty{display:none}
