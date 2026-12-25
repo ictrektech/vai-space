@@ -98,6 +98,17 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    const field=page.locator('.desk textarea')
    await field.fill('first');await field.press('Enter')
    await page.locator('.steer').waitFor()
+   await field.fill('keep this draft')
+   for(const [locale,heading,steer] of [
+     ['ru-RU','Рабочая область','Уточнить'],['fr-FR','Espace de travail','Orienter'],
+     ['ja-JP','ワークスペース','追加指示'],['ko-KR','작업 공간','추가 지시'],
+     ['zh-TW','工作台','引導'],['en-US','Workspace','Steer'],['zh-CN','工作台','引导']
+   ]){
+     await page.evaluate(locale=>fire('locale-change',{locale}),locale)
+     await page.locator('aside button[title="'+heading+'"]').waitFor()
+     assert.equal(await field.inputValue(),'keep this draft')
+     assert.equal(await page.locator('.steer').innerText(),steer)
+   }
    await field.fill('adjust');await field.press('Control+Enter')
    await page.getByText('已提交引导',{exact:true}).waitFor()
    await field.fill('next');await field.press('Enter')
@@ -111,6 +122,11 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await field.fill('那打开ai相册吧');await field.press('Enter')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
    await page.locator('.surface:visible iframe[src$="/app/ai-album/main"]').waitFor()
+   const mounted=await page.locator('.surface iframe').elementHandle()
+   await page.evaluate(()=>fire('locale-change',{locale:'ru-RU'}))
+   await page.locator('aside button[title="Справка"]').click()
+   assert.match(await page.locator('.guide').innerText(),/Работа в VAI Space/)
+   assert.equal(await mounted.evaluate(f=>f===document.querySelector('.surface iframe')),true)
    assert.equal(received.length,3)
    assert.equal(await page.locator('aside').getByText('AI相册',{exact:true}).count(),1)
    console.log('PASS steer, queue, transcript, next draft')

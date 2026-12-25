@@ -2,7 +2,7 @@ router-type: structured
 routers:
   - id: workspace
     kind: page
-    title: {zh-CN: VAI 空间, en: VAI Space}
+    title: {zh-CN: VAI 空间, zh-TW: VAI 空間, en: VAI Space, ja-JP: VAI スペース, ko-KR: VAI 공간, ru-RU: Пространство VAI, fr-FR: Espace VAI}
     icon: lucide:panels-top-left
     order: 100
     iframe-src: ./app/com.ictrek.vai-space/

@@ -1,8 +1,13 @@
 id: com.ictrek.vai-space
-name: {zh-CN: VAI 空间, en: VAI Space}
+name: {zh-CN: VAI 空间, zh-TW: VAI 空間, en: VAI Space, ja-JP: VAI スペース, ko-KR: VAI 공간, ru-RU: Пространство VAI, fr-FR: Espace VAI}
 description:
   zh-CN: 在 AI 工作台对话、查看任务、传递文件和保存项目，按已安装应用提供功能。商店可一并安装 OpenChamber 智能体。
   en: Chat, track tasks, transfer files and save projects using installed apps. The store can include OpenChamber for agent tasks.
+  zh-TW: 在工作台對話、查看任務、傳遞檔案並管理專案。可同時安裝 OpenChamber。
+  ja-JP: チャット、タスク、ファイル転送、プロジェクト管理。OpenChamber を同時にインストールできます。
+  ko-KR: 대화, 작업, 파일 전송 및 프로젝트 관리. OpenChamber를 함께 설치할 수 있습니다.
+  ru-RU: Диалоги, задачи, передача файлов и проекты. Можно установить OpenChamber.
+  fr-FR: Conversations, tâches, transferts et projets. Installation facultative d’OpenChamber.
 author: ictrek
 category: [ai, system]
 version: __APP_VERSION__
@@ -27,8 +32,8 @@ dependencies:
 require-profiles: true
 spaces:
   - id: com.ictrek.vai.workspace
-    name: {zh-CN: VAI 空间, en: VAI Space}
-    description: {zh-CN: AI 应用工作台, en: AI workspace}
+    name: {zh-CN: VAI 空间, zh-TW: VAI 空間, en: VAI Space, ja-JP: VAI スペース, ko-KR: VAI 공간, ru-RU: Пространство VAI, fr-FR: Espace VAI}
+    description: {zh-CN: AI 应用工作台, en: AI workspace, zh-TW: AI 工作台, ja-JP: AI ワークスペース, ko-KR: AI 작업 공간, ru-RU: Рабочая область ИИ, fr-FR: Espace de travail IA}
     icon: spaces/com.ictrek.vai.workspace/icon.png
     entry: spaces/com.ictrek.vai.workspace/index.js
     styles: [spaces/com.ictrek.vai.workspace/style.css]

@@ -253,3 +253,7 @@
 .vai35 .composer .following{flex-wrap:wrap}
 .vai35 .following .steer{margin-left:auto;color:var(--blue)}
 .vai35 .following .queue,.vai35 .following .steer{white-space:nowrap}
+
+.vai35:is(:lang(ru),:lang(fr),:lang(zh-TW)) .navitem{height:auto;padding-block:7px;line-height:1.35}
+.vai35 .composer .flexrow{flex-wrap:wrap}
+.vai35 .navitem span,.vai35 .guide p{overflow-wrap:anywhere}

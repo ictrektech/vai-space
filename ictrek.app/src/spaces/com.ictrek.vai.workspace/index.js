@@ -57,10 +57,48 @@ function mount(ctx) {
     return b
   }
   const windows=new Map(), off=[]
-  let en=!ctx.host.locale.startsWith('zh'),user=ctx.initialState.user?.sub
+  function language(value){
+    const tag=String(value||'en').replaceAll('_','-').toLowerCase()
+    if(/^zh(-|$)/.test(tag))return /-(tw|hant|hk|mo)(-|$)/.test(tag)?'zh-TW':'zh-CN'
+    const base=tag.split('-')[0]
+    return ['ja','ko','fr','ru'].includes(base)?base:'en'
+  }
+  let locale=language(ctx.initialState.locale||ctx.host.locale),user=ctx.initialState.user?.sub
+  root.lang=locale
   let apps=[],favorites=[],recent=[],query='',filter=-1,section='desk'
   let selected='',companion='',sequence=0,ready=false,dead=false,refreshing=false
-  const tr=(zh,english)=>en?english:zh
+  const labels=new Map()
+  function tr(zh,english){
+    labels.set(zh,english)
+    return locale==='zh-CN'?zh:translations[zh]?.[locale]??english
+  }
+  const groupName=i=>tr(groups[i][1],groups[i][2])
+  function switchLanguage(value){
+    const next=language(value)
+    if(next===locale)return
+    // Persistent chat nodes keep their listeners and stream. Only relabel controls;
+    // never translate message bodies, filenames, model names or user-entered text.
+    const previous=new Map([...labels].map(([zh,en])=>[tr(zh,en),[zh,en]]))
+    locale=next
+    root.lang=locale
+    function translate(node){
+      if(!node)return
+      const pair=previous.get(node.textContent)
+      if(pair&&!node.childElementCount)node.textContent=tr(...pair)
+      for(const attr of ['title','aria-label','placeholder']){
+        const label=previous.get(node.getAttribute(attr))
+        if(label)node.setAttribute(attr,tr(...label))
+      }
+    }
+    for(const scope of [agent?.panel,agent?.view,root]){
+      if(!scope)continue
+      for(const n of scope.querySelectorAll('.agent button:not(.past-item),.agent button:not(.past-item) > span,.agent input,.agent .feedback,.agent > p,.session-view > button,.session-view > button > span,.surface > p,dialog.auth-host,dialog.auth-host iframe'))translate(n)
+    }
+    const guideOpen=root.querySelector('dialog.guide[open]')
+    if(guideOpen){guideOpen.close();guide()}
+    render()
+    refresh()
+  }
   const key=()=> 'library:'+user
   function read(){
     favorites=[];recent=[]
@@ -383,7 +421,7 @@ function mount(ctx) {
   }
   function when(ms){
     if(!ms)return '—'
-    return new Date(ms).toLocaleString(en?'en-US':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+    return new Date(ms).toLocaleString(locale,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
   }
   const phases=()=>({active:tr('进行中','Active'),queue:tr('排队中','Queued'),done:tr('已完成','Done'),failed:tr('未完成','Failed / stopped')})
   function drawTasks(parent,brief=false){
@@ -889,7 +927,9 @@ function mount(ctx) {
   function workspaceAction(prompt,keepChat=false){
     if(/[\r\n]/.test(prompt))return false
     // Only the user's command may navigate, and only to a live catalog entry.
-    const match=prompt.match(/^(?:(?:好的?|那就?|那么|行)[，,\s]*)?(?:能否|可不可以|可以|能不能)?(?:请帮我|帮我|请|给我|麻烦你?)?(?:在(?:当前|这里|VAI\s*空间)(?:里|中)?)?(?:打开|启动|进入|切换到|(?:please\s+)?(?:open|launch|switch to)\s+)(?:一下|下)?\s*(.+?)(?:吧|呀|啊|好吗|吗|please)?[。！!？?，,]*$/i)
+    const local=prompt.match(/^(?:開啟|打開|開啟應用程式|открой(?:те)?\s+|открыть\s+|ouvre(?:z)?\s+|ouvrir\s+)(.+?)[。.!！]?$/iu)
+      ||prompt.match(/^(.+?)(?:を開いて(?:ください)?|を開く|\s*열어줘|\s*열기|\s*열어 주세요)[。.!！]?$/u)
+    const match=local||prompt.match(/^(?:(?:好的?|那就?|那么|行)[，,\s]*)?(?:能否|可不可以|可以|能不能)?(?:请帮我|帮我|请|给我|麻烦你?)?(?:在(?:当前|这里|VAI\s*空间)(?:里|中)?)?(?:打开|打開|開啟|启动|啟動|进入|進入|切换到|切換到|(?:please\s+)?(?:open|launch|switch to)\s+)(?:一下|下)?\s*(.+?)(?:吧|呀|啊|好吗|吗|please)?[。！!？?，,]*$/i)
     if(!match)return false
     const norm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s_\-「」“”"']/g,'')
     const name=match[1].replace(/^(?:分屏|同时)/,'')
@@ -1382,6 +1422,7 @@ function mount(ctx) {
   }
   function help(d){
     for(const line of [
+      tr("在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。","Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language."),
       tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
       tr("在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。","On the workspace, choose History and search by title to resume a chat. The first connection creates or reuses ~/workspace/VAI Space in your OpenChamber account. New chats share this folder. Earlier VAI chats stay in their original directories. History filters the latest 500 sessions and shows up to 200 records per chat. If a model is unavailable, open the full session or start a new chat with another model. Tables, lists, links and code blocks render as Markdown. Send answer preserves the source."),
       tr("在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。","In the app library, select Updates to see compatible updates visible to your account. Hover over the target version for the version change and click it for store details. Upgrades require separate confirmation. A green dot indicates an open window. If checks fail, verify store permissions and refresh the list. Both pinned and drawer entries support authorization. Use the top space menu if an old bookmark fails."),
@@ -1547,7 +1588,7 @@ function mount(ctx) {
     if(isWork()){workspace();return}
     const hero=el(body,'div','hero')
     el(hero,'h1','',section==='home'?tr('应用中心','App library'):section==='star'?tr('我的收藏','Favorites'):tr('最近使用','Recent'))
-    el(hero,'p','',tr(apps.length+' 个应用　 /　 '+windows.size+' 个窗口已打开',apps.length+' apps　 /　 '+windows.size+' open windows'))
+    el(hero,'p','',tr('{n} 个应用　 /　 {w} 个窗口已打开','{n} apps　 /　 {w} open windows').replace('{n}',apps.length).replace('{w}',windows.size))
     const tabs=el(body,'div','filters')
     const list=section==='clock'?recent.map(lookup).filter(Boolean):apps.filter(a=>section!=='star'||favorites.includes(a.appId)).map(app=>({app}))
     const count=new Set(list.filter(x=>updates.has(x.app.appId)).map(x=>x.app.appId)).size
@@ -1555,7 +1596,7 @@ function mount(ctx) {
     const categories=[-1,...(count?[-2]:[]),...groups.map((_,i)=>i).filter(i=>list.some(x=>x.app.group===i))]
     if(!categories.includes(filter))filter=-1
     for(const i of categories){
-      btn(tabs,'filter'+(filter===i?' chosen':''),i===-2?tr('可更新 ','Updates ')+count:i<0?tr('全部','All'):groups[i][en?2:1],null,()=>{filter=i;grid()},true)
+      btn(tabs,'filter'+(filter===i?' chosen':''),i===-2?tr('可更新 ','Updates ')+count:i<0?tr('全部','All'):groupName(i),null,()=>{filter=i;grid()},true)
     }
     const cards=el(body,'div','cards')
     const q=query.trim().toLowerCase()
@@ -1572,7 +1613,7 @@ function mount(ctx) {
       mark(launchBtn,app)
       const info=el(launchBtn,'span','info')
       el(info,'strong','',app.name)
-      el(info,'span','desc',page||!byName?target.title:groups[app.group][en?2:1])
+      el(info,'span','desc',page||!byName?target.title:groupName(app.group))
       if(update){
         const label=tr('可更新','Update')+' · '+update.latest
         const badge=el(card,'a','update-link',label)
@@ -1588,7 +1629,7 @@ function mount(ctx) {
       })
       star.setAttribute('aria-pressed',String(fav))
       if(app.pages.length>1&&!page){
-        const pages=btn(card,'pages',tr(app.pages.length+' 个页面',app.pages.length+' pages'),'down',()=>menu(pages,app.pages.map(p=>[p.title,()=>go(pageKey(app,p))])),true)
+        const pages=btn(card,'pages',tr('{n} 个页面','{n} pages').replace('{n}',app.pages.length),'down',()=>menu(pages,app.pages.map(p=>[p.title,()=>go(pageKey(app,p))])),true)
       }
       if(windows.has(path))el(card,'i','dot').title=tr('已打开','Open')
     }
@@ -1615,12 +1656,18 @@ function mount(ctx) {
       apps=next
       if(!chamber())disposeAgent()
       for(const [path,w] of windows){
-        if(lookup(path)?.page.iframeSrc!==w.page.iframeSrc)remove(path)
+        const updated=lookup(path)
+        if(updated?.page.iframeSrc!==w.page.iframeSrc)remove(path)
+        else{
+          Object.assign(w,updated)
+          const frame=w.node.querySelector('iframe')
+          if(frame)frame.title=w.app.name+' · '+w.page.title
+        }
       }
       const first=!ready
       ready=true
       if(first || (selected&&!windows.has(selected)))route(ctx.route.get())
-      else {sidebar();if(!selected&&(manual||!body.contains(document.activeElement)))grid()}
+      else {sidebar();if(selected)header();if(!selected&&(manual||!body.contains(document.activeElement)))grid()}
       if(first||manual)loadData()
       if(first||manual||section==='home')checkUpdates(manual)
       if(manual)message(tr('应用列表已更新','Library refreshed'))
@@ -1641,7 +1688,7 @@ function mount(ctx) {
   theme(ctx.host.theme)
   off.push(ctx.route.onChange(route),
     ctx.events.subscribe('theme-change',e=>theme(e.theme)),
-    ctx.events.subscribe('locale-change',e=>{en=!e.locale.startsWith('zh');render();refresh()}),
+    ctx.events.subscribe('locale-change',e=>switchLanguage(e.locale)),
     ctx.events.subscribe('user-change',e=>{if(e.user?.sub!==user){user=e.user?.sub;reset()}}),
     ctx.events.subscribe('permission-change',reset),
     ctx.on(window,'keydown',e=>{

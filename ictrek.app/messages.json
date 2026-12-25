@@ -1,0 +1,1626 @@
+{
+  "无法打开此页面": {
+    "zh-TW": "無法開啟此頁面",
+    "ja": "ページを開けません",
+    "ko": "페이지를 열 수 없습니다",
+    "ru": "Не удалось открыть страницу",
+    "fr": "Impossible d’ouvrir la page"
+  },
+  "VOS 授权确认": {
+    "zh-TW": "VOS 授權確認",
+    "ja": "VOS の認可",
+    "ko": "VOS 권한 승인",
+    "ru": "Подтверждение доступа VOS",
+    "fr": "Autorisation VOS"
+  },
+  "正在连接 VOS…": {
+    "zh-TW": "正在連線 VOS…",
+    "ja": "VOS に接続中…",
+    "ko": "VOS 연결 중…",
+    "ru": "Подключение к VOS…",
+    "fr": "Connexion à VOS…"
+  },
+  "无法连接 VOS 授权服务。请检查平台登录状态后重试。": {
+    "zh-TW": "無法連線 VOS 授權服務。請檢查平台登入狀態後重試。",
+    "ja": "VOS の認可サービスに接続できません。ログイン状態を確認して再試行してください。",
+    "ko": "VOS 인증 서비스에 연결할 수 없습니다. 로그인 상태를 확인하고 다시 시도하세요.",
+    "ru": "Сервис авторизации VOS недоступен. Проверьте вход и повторите попытку.",
+    "fr": "Service d’autorisation VOS indisponible. Vérifiez votre connexion et réessayez."
+  },
+  "重试": {
+    "zh-TW": "重試",
+    "ja": "再試行",
+    "ko": "다시 시도",
+    "ru": "Повторить",
+    "fr": "Réessayer"
+  },
+  "页面不可用，请检查安装状态和权限": {
+    "zh-TW": "頁面不可用，請檢查安裝狀態和權限",
+    "ja": "インストール状態と権限を確認してください",
+    "ko": "설치 상태와 권한을 확인하세요",
+    "ru": "Проверьте установку и права доступа",
+    "fr": "Vérifiez l’installation et les droits d’accès"
+  },
+  "工作台": {
+    "zh-TW": "工作台",
+    "ja": "ワークスペース",
+    "ko": "작업 공간",
+    "ru": "Рабочая область",
+    "fr": "Espace de travail"
+  },
+  "任务中心": {
+    "zh-TW": "任務中心",
+    "ja": "タスク",
+    "ko": "작업",
+    "ru": "Задачи",
+    "fr": "Tâches"
+  },
+  "项目": {
+    "zh-TW": "專案",
+    "ja": "プロジェクト",
+    "ko": "프로젝트",
+    "ru": "Проекты",
+    "fr": "Projets"
+  },
+  "文件传递": {
+    "zh-TW": "檔案傳遞",
+    "ja": "ファイル転送",
+    "ko": "파일 전송",
+    "ru": "Передача файлов",
+    "fr": "Transfert de fichiers"
+  },
+  "模型与算力": {
+    "zh-TW": "模型與算力",
+    "ja": "モデルと計算資源",
+    "ko": "모델 및 컴퓨팅",
+    "ru": "Модели и ресурсы",
+    "fr": "Modèles et calcul"
+  },
+  "关闭": {
+    "zh-TW": "關閉",
+    "ja": "閉じる",
+    "ko": "닫기",
+    "ru": "Закрыть",
+    "fr": "Fermer"
+  },
+  "项目未保存，请检查浏览器存储": {
+    "zh-TW": "專案未儲存，請檢查瀏覽器存儲",
+    "ja": "保存できません。ブラウザーのストレージを確認してください",
+    "ko": "저장하지 못했습니다. 브라우저 저장소를 확인하세요.",
+    "ru": "Проверьте хранилище браузера. Проект не сохранён.",
+    "fr": "Projet non enregistré. Vérifiez le stockage du navigateur."
+  },
+  "模型没有返回正文，请更换模型或重试。": {
+    "zh-TW": "模型沒有返回正文，請更換模型或重試。",
+    "ja": "応答がありません。モデルを変更するか再試行してください。",
+    "ko": "응답이 없습니다. 모델을 바꾸거나 다시 시도하세요.",
+    "ru": "Нет ответа. Смените модель или повторите запрос.",
+    "fr": "Aucune réponse. Changez de modèle ou réessayez."
+  },
+  "需重新登录或连接": {
+    "zh-TW": "需重新登入或連線",
+    "ja": "再ログインまたは再接続が必要です",
+    "ko": "다시 로그인하거나 연결하세요",
+    "ru": "Войдите или подключитесь снова",
+    "fr": "Reconnectez-vous"
+  },
+  "权限不足": {
+    "zh-TW": "權限不足",
+    "ja": "権限がありません",
+    "ko": "권한 부족",
+    "ru": "Недостаточно прав",
+    "fr": "Droits insuffisants"
+  },
+  "资源不可用": {
+    "zh-TW": "資源不可用",
+    "ja": "リソースを利用できません",
+    "ko": "리소스를 사용할 수 없습니다",
+    "ru": "Ресурс недоступен",
+    "fr": "Ressource indisponible"
+  },
+  "已有同名文件或内容重复": {
+    "zh-TW": "已有同名檔案或內容重復",
+    "ja": "ファイル名または内容が重複しています",
+    "ko": "파일 이름 또는 내용 중복",
+    "ru": "Совпадает имя или содержимое файла",
+    "fr": "Nom ou contenu en double"
+  },
+  "文件过大": {
+    "zh-TW": "檔案過大",
+    "ja": "ファイルが大きすぎます",
+    "ko": "파일이 너무 큽니다",
+    "ru": "Слишком большой файл",
+    "fr": "Fichier trop volumineux"
+  },
+  "请求过多": {
+    "zh-TW": "請求過多",
+    "ja": "リクエストが多すぎます",
+    "ko": "요청이 너무 많습니다",
+    "ru": "Слишком много запросов",
+    "fr": "Trop de requêtes"
+  },
+  "服务未就绪": {
+    "zh-TW": "服務未就緒",
+    "ja": "サービスの準備中",
+    "ko": "서비스 준비 중",
+    "ru": "Сервис не готов",
+    "fr": "Service en préparation"
+  },
+  "请求未完成，请核对服务状态后重试": {
+    "zh-TW": "請求未完成，請核對服務狀態後重試",
+    "ja": "サービスの状態を確認して再試行してください",
+    "ko": "서비스 상태를 확인하고 다시 시도하세요",
+    "ru": "Проверьте состояние сервиса и повторите запрос",
+    "fr": "Vérifiez le service et réessayez"
+  },
+  "已刷新可用数据": {
+    "zh-TW": "已重新整理可用資料",
+    "ja": "データを更新しました",
+    "ko": "데이터 새로고침 완료",
+    "ru": "Данные обновлены",
+    "fr": "Données actualisées"
+  },
+  "应用不可用": {
+    "zh-TW": "應用程式不可用",
+    "ja": "アプリを利用できません",
+    "ko": "앱을 사용할 수 없습니다",
+    "ru": "Приложение недоступно",
+    "fr": "Application indisponible"
+  },
+  "视频生成": {
+    "zh-TW": "影片生成",
+    "ja": "動画生成",
+    "ko": "동영상 생성",
+    "ru": "Генерация видео",
+    "fr": "Génération vidéo"
+  },
+  "图像生成": {
+    "zh-TW": "影像生成",
+    "ja": "画像生成",
+    "ko": "이미지 생성",
+    "ru": "Генерация изображений",
+    "fr": "Création d’images"
+  },
+  "转写稿": {
+    "zh-TW": "轉寫稿",
+    "ja": "文字起こし",
+    "ko": "녹취록",
+    "ru": "Расшифровка",
+    "fr": "Transcription"
+  },
+  "进行中": {
+    "zh-TW": "進行中",
+    "ja": "実行中",
+    "ko": "진행 중",
+    "ru": "В работе",
+    "fr": "En cours"
+  },
+  "排队中": {
+    "zh-TW": "排隊中",
+    "ja": "待機中",
+    "ko": "대기 중",
+    "ru": "В очереди",
+    "fr": "En attente"
+  },
+  "已完成": {
+    "zh-TW": "已完成",
+    "ja": "完了",
+    "ko": "완료",
+    "ru": "Завершено",
+    "fr": "Terminé"
+  },
+  "未完成": {
+    "zh-TW": "未完成",
+    "ja": "未完了",
+    "ko": "미완료",
+    "ru": "Не завершено",
+    "fr": "Inachevé"
+  },
+  "同步任务中…": {
+    "zh-TW": "同步任務中…",
+    "ja": "タスクを同期中…",
+    "ko": "작업 동기화 중…",
+    "ru": "Синхронизация задач…",
+    "fr": "Synchronisation des tâches…"
+  },
+  "暂无匹配的任务": {
+    "zh-TW": "暫無匹配的任務",
+    "ja": "該当するタスクはありません",
+    "ko": "일치하는 작업 없음",
+    "ru": "Нет подходящих задач",
+    "fr": "Aucune tâche correspondante"
+  },
+  "显示更多": {
+    "zh-TW": "顯示更多",
+    "ja": "さらに表示",
+    "ko": "더 보기",
+    "ru": "Показать ещё",
+    "fr": "Voir plus"
+  },
+  "请先创建或选择项目": {
+    "zh-TW": "請先創建或選擇專案",
+    "ja": "プロジェクトを作成または選択してください",
+    "ko": "프로젝트를 만들거나 선택하세요",
+    "ru": "Создайте или выберите проект",
+    "fr": "Créez ou choisissez un projet"
+  },
+  "已加入项目": {
+    "zh-TW": "已加入專案",
+    "ja": "プロジェクトに追加しました",
+    "ko": "프로젝트에 추가됨",
+    "ru": "Добавлено в проект",
+    "fr": "Ajouté au projet"
+  },
+  "打开应用": {
+    "zh-TW": "開啟應用程式",
+    "ja": "アプリを開く",
+    "ko": "앱 열기",
+    "ru": "Открыть приложение",
+    "fr": "Ouvrir l’application"
+  },
+  "加入项目": {
+    "zh-TW": "加入專案",
+    "ja": "プロジェクトに追加",
+    "ko": "프로젝트에 추가",
+    "ru": "Добавить в проект",
+    "fr": "Ajouter au projet"
+  },
+  "读取文字稿": {
+    "zh-TW": "讀取文字稿",
+    "ja": "文字起こしを読む",
+    "ko": "녹취록 읽기",
+    "ru": "Открыть расшифровку",
+    "fr": "Lire la transcription"
+  },
+  "读取纪要": {
+    "zh-TW": "讀取紀要",
+    "ja": "議事録を読む",
+    "ko": "회의록 읽기",
+    "ru": "Открыть протокол",
+    "fr": "Lire le compte rendu"
+  },
+  "转写内容已变更，请先在 Meeting 核对纪要。": {
+    "zh-TW": "轉寫內容已變更，請先在 Meeting 核對紀要。",
+    "ja": "文字起こしが変更されました。Meeting で議事録を確認してください。",
+    "ko": "녹취록이 변경되었습니다. Meeting에서 회의록을 확인하세요.",
+    "ru": "Расшифровка изменилась. Проверьте протокол в Meeting.",
+    "fr": "La transcription a changé. Vérifiez le compte rendu dans Meeting."
+  },
+  "暂无纪要": {
+    "zh-TW": "暫無紀要",
+    "ja": "議事録なし",
+    "ko": "회의록 없음",
+    "ru": "Протокола нет",
+    "fr": "Aucun compte rendu"
+  },
+  "从 Meeting → 设置 → 开发者访问获取只读 API Key。仅需 meeting.read，查看纪要另需 minutes.read。只在此页面内存中使用。": {
+    "zh-TW": "從 Meeting → 設定 → 開發者訪問獲取只讀 API Key。僅需 meeting.read，查看紀要另需 minutes.read。只在此頁面記憶體中使用。",
+    "ja": "Meeting → 設定 → 開発者アクセスで読み取り専用 API キーを取得します。meeting.read、議事録には minutes.read も必要です。このページのメモリ内のみで使用します。",
+    "ko": "Meeting → 설정 → 개발자 액세스에서 읽기 전용 API 키를 받으세요. meeting.read가 필요하며 회의록에는 minutes.read도 필요합니다. 이 페이지 메모리에서만 사용합니다.",
+    "ru": "Получите ключ API для чтения в Meeting → Настройки → Для разработчиков. Нужны meeting.read и для протоколов minutes.read. Ключ хранится только в памяти страницы.",
+    "fr": "Dans Meeting → Paramètres → Accès développeur, créez une clé API en lecture seule avec meeting.read et, pour les comptes rendus, minutes.read. Elle reste en mémoire sur cette page."
+  },
+  "连接": {
+    "zh-TW": "連線",
+    "ja": "接続",
+    "ko": "연결",
+    "ru": "Подключить",
+    "fr": "Connecter"
+  },
+  "正在刷新，请稍后再连接": {
+    "zh-TW": "正在重新整理，請稍後再連線",
+    "ja": "更新後に接続してください",
+    "ko": "새로고침 후 연결하세요",
+    "ru": "Дождитесь обновления",
+    "fr": "Attendez la fin de l’actualisation"
+  },
+  "断开连接": {
+    "zh-TW": "中斷連線",
+    "ja": "切断",
+    "ko": "연결 해제",
+    "ru": "Отключить",
+    "fr": "Déconnecter"
+  },
+  "搜索任务、应用或 ID": {
+    "zh-TW": "搜尋任務、應用程式或 ID",
+    "ja": "タスク、アプリ、ID を検索",
+    "ko": "작업, 앱 또는 ID 검색",
+    "ru": "Поиск по задачам, приложениям или ID",
+    "fr": "Rechercher une tâche, une application ou un ID"
+  },
+  "来源": {
+    "zh-TW": "來源",
+    "ja": "提供元",
+    "ko": "출처",
+    "ru": "Источник",
+    "fr": "Source"
+  },
+  "全部应用": {
+    "zh-TW": "全部應用程式",
+    "ja": "すべてのアプリ",
+    "ko": "모든 앱",
+    "ru": "Все приложения",
+    "fr": "Toutes les applications"
+  },
+  "管理 Meeting": {
+    "zh-TW": "管理 Meeting",
+    "ja": "Meeting を管理",
+    "ko": "Meeting 관리",
+    "ru": "Управление Meeting",
+    "fr": "Gérer Meeting"
+  },
+  "连接 Meeting": {
+    "zh-TW": "連線 Meeting",
+    "ja": "Meeting に接続",
+    "ko": "Meeting 연결",
+    "ru": "Подключить Meeting",
+    "fr": "Connecter Meeting"
+  },
+  "全部": {
+    "zh-TW": "全部",
+    "ja": "すべて",
+    "ko": "전체",
+    "ru": "Все",
+    "fr": "Tout"
+  },
+  "显示调度器最近一页、图像任务、转写稿、前五个文档库各二十条索引，以及已连接的会议。": {
+    "zh-TW": "顯示調度器最近一頁、影像任務、轉寫稿、前五個文件庫各二十條索引，以及已連線的會議。",
+    "ja": "スケジューラーの最新ページ、画像タスク、文字起こし、最初の文書庫5件から各20件の索引、接続済みの会議を表示。",
+    "ko": "스케줄러 최신 페이지, 이미지 작업, 녹취록, 처음 5개 문서함의 색인 각 20개와 연결된 회의를 표시합니다.",
+    "ru": "Последняя страница планировщика, задачи с изображениями, расшифровки, по 20 записей из первых пяти библиотек и подключённые встречи.",
+    "fr": "Dernière page du planificateur, images, transcriptions, 20 entrées par bibliothèque pour les cinq premières et réunions connectées."
+  },
+  "内存": {
+    "zh-TW": "記憶體",
+    "ja": "メモリ",
+    "ko": "메모리",
+    "ru": "Память",
+    "fr": "Mémoire"
+  },
+  "显存": {
+    "zh-TW": "顯存",
+    "ja": "ビデオメモリ",
+    "ko": "비디오 메모리",
+    "ru": "Видеопамять",
+    "fr": "Mémoire vidéo"
+  },
+  "暂无可见节点": {
+    "zh-TW": "暫無可見節點",
+    "ja": "表示できるノードなし",
+    "ko": "표시할 노드 없음",
+    "ru": "Нет доступных узлов",
+    "fr": "Aucun nœud visible"
+  },
+  "模型目录": {
+    "zh-TW": "模型目錄",
+    "ja": "モデル一覧",
+    "ko": "모델 목록",
+    "ru": "Каталог моделей",
+    "fr": "Catalogue des modèles"
+  },
+  "管理模型": {
+    "zh-TW": "管理模型",
+    "ja": "モデルを管理",
+    "ko": "모델 관리",
+    "ru": "Управление моделями",
+    "fr": "Gérer les modèles"
+  },
+  "已选": {
+    "zh-TW": "已選",
+    "ja": "選択済み",
+    "ko": "선택됨",
+    "ru": "Выбрано",
+    "fr": "Sélectionné"
+  },
+  "用于助手": {
+    "zh-TW": "用於助手",
+    "ja": "アシスタントで使用",
+    "ko": "도우미에 사용",
+    "ru": "Для ассистента",
+    "fr": "Utiliser pour l’assistant"
+  },
+  "请在应用中心打开 OpenChamber": {
+    "zh-TW": "請在應用程式中心開啟 OpenChamber",
+    "ja": "アプリ一覧から OpenChamber を開いてください",
+    "ko": "앱 센터에서 OpenChamber를 여세요",
+    "ru": "Откройте OpenChamber в каталоге",
+    "fr": "Ouvrez OpenChamber dans le catalogue"
+  },
+  "返回助手": {
+    "zh-TW": "返回助手",
+    "ja": "アシスタントに戻る",
+    "ko": "도우미로 돌아가기",
+    "ru": "К ассистенту",
+    "fr": "Retour à l’assistant"
+  },
+  "正在连接本机的 OpenChamber，请在 VOS 弹窗中核对授权。": {
+    "zh-TW": "正在連線本機的 OpenChamber，請在 VOS 彈窗中核對授權。",
+    "ja": "この端末の OpenChamber に接続中です。VOS で権限を確認してください。",
+    "ko": "이 기기의 OpenChamber에 연결 중입니다. VOS에서 권한을 확인하세요.",
+    "ru": "Подключение к локальному OpenChamber. Проверьте права в окне VOS.",
+    "fr": "Connexion à OpenChamber sur cet appareil. Vérifiez les droits dans VOS."
+  },
+  "重新连接": {
+    "zh-TW": "重新連線",
+    "ja": "再接続",
+    "ko": "다시 연결",
+    "ru": "Подключиться снова",
+    "fr": "Reconnecter"
+  },
+  "取消连接": {
+    "zh-TW": "取消連線",
+    "ja": "接続をキャンセル",
+    "ko": "연결 취소",
+    "ru": "Отменить подключение",
+    "fr": "Annuler la connexion"
+  },
+  "正在等待授权。如果已取消，可重新连接。草稿已保留。": {
+    "zh-TW": "正在等待授權。如果已取消，可重新連線。草稿已保留。",
+    "ja": "認可待ちです。キャンセル後は再接続できます。下書きは保持されます。",
+    "ko": "승인 대기 중입니다. 취소했다면 다시 연결하세요. 초안은 유지됩니다.",
+    "ru": "Ожидание разрешения. После отмены подключитесь снова. Черновик сохранён.",
+    "fr": "En attente d’autorisation. Après annulation, reconnectez-vous. Brouillon conservé."
+  },
+  "正在读取此账号可用的模型…": {
+    "zh-TW": "正在讀取此帳號可用的模型…",
+    "ja": "利用可能なモデルを取得中…",
+    "ko": "사용 가능한 모델 불러오는 중…",
+    "ru": "Загрузка доступных моделей…",
+    "fr": "Chargement des modèles disponibles…"
+  },
+  "准备 VAI Space 项目…": {
+    "zh-TW": "準備 VAI Space 專案…",
+    "ja": "VAI Space プロジェクトを準備中…",
+    "ko": "VAI Space 프로젝트 준비 중…",
+    "ru": "Подготовка проекта VAI Space…",
+    "fr": "Préparation du projet VAI Space…"
+  },
+  "完整会话": {
+    "zh-TW": "完整對話",
+    "ja": "会話全体",
+    "ko": "전체 대화",
+    "ru": "Весь диалог",
+    "fr": "Conversation complète"
+  },
+  "新会话": {
+    "zh-TW": "新對話",
+    "ja": "新しい会話",
+    "ko": "새 대화",
+    "ru": "Новый диалог",
+    "fr": "Nouvelle discussion"
+  },
+  "停止": {
+    "zh-TW": "停止",
+    "ja": "停止",
+    "ko": "중지",
+    "ru": "Остановить",
+    "fr": "Arrêter"
+  },
+  "请进入完整会话检查任务状态": {
+    "zh-TW": "請進入完整對話檢查任務狀態",
+    "ja": "会話全体でタスクの状態を確認してください",
+    "ko": "전체 대화에서 작업 상태를 확인하세요",
+    "ru": "Проверьте задачу в полном диалоге",
+    "fr": "Vérifiez la tâche dans la conversation complète"
+  },
+  "正在加载对话…": {
+    "zh-TW": "正在載入對話…",
+    "ja": "会話を読み込み中…",
+    "ko": "대화 불러오는 중…",
+    "ru": "Загрузка диалога…",
+    "fr": "Chargement de la conversation…"
+  },
+  "原模型不可用，可查看完整会话或换模型新建。": {
+    "zh-TW": "原模型不可用，可查看完整對話或換模型新增。",
+    "ja": "元のモデルは利用できません。会話全体を見るか別のモデルで開始してください。",
+    "ko": "이전 모델을 사용할 수 없습니다. 전체 대화를 보거나 다른 모델로 시작하세요.",
+    "ru": "Модель недоступна. Откройте весь диалог или начните новый с другой моделью.",
+    "fr": "Modèle indisponible. Ouvrez la conversation complète ou choisissez un autre modèle."
+  },
+  "仅显示最近 200 条记录，更多内容见完整会话。": {
+    "zh-TW": "僅顯示最近 200 條記錄，更多內容見完整對話。",
+    "ja": "最近の200件のみ表示。続きは会話全体で確認できます。",
+    "ko": "최근 기록 200개만 표시합니다. 전체 대화에서 더 볼 수 있습니다.",
+    "ru": "Показаны последние 200 записей. Остальные доступны в полном диалоге.",
+    "fr": "Les 200 dernières entrées sont affichées. Ouvrez la conversation complète pour le reste."
+  },
+  "无法加载，请刷新会话列表。": {
+    "zh-TW": "無法載入，請重新整理對話清單。",
+    "ja": "履歴を更新してください",
+    "ko": "대화 목록을 새로고침하세요",
+    "ru": "Обновите список диалогов",
+    "fr": "Actualisez la liste des conversations"
+  },
+  "传递回答": {
+    "zh-TW": "傳遞回答",
+    "ja": "回答を転送",
+    "ko": "답변 전달",
+    "ru": "Передать ответ",
+    "fr": "Transmettre la réponse"
+  },
+  "搜索 VAI 会话": {
+    "zh-TW": "搜尋 VAI 對話",
+    "ja": "VAI の会話を検索",
+    "ko": "VAI 대화 검색",
+    "ru": "Поиск диалогов VAI",
+    "fr": "Rechercher dans les conversations VAI"
+  },
+  "正在加载…": {
+    "zh-TW": "正在載入…",
+    "ja": "読み込み中…",
+    "ko": "불러오는 중…",
+    "ru": "Загрузка…",
+    "fr": "Chargement…"
+  },
+  "未命名": {
+    "zh-TW": "未命名",
+    "ja": "無題",
+    "ko": "제목 없음",
+    "ru": "Без названия",
+    "fr": "Sans titre"
+  },
+  "旧会话 · ": {
+    "zh-TW": "舊對話 · ",
+    "ja": "以前の会話 · ",
+    "ko": "이전 대화 · ",
+    "ru": "Старый диалог · ",
+    "fr": "Ancienne discussion · "
+  },
+  "未找到会话": {
+    "zh-TW": "未找到對話",
+    "ja": "会話が見つかりません",
+    "ko": "대화 없음",
+    "ru": "Диалогов нет",
+    "fr": "Aucune conversation"
+  },
+  "暂时无法读取，重新打开会话记录可重试。": {
+    "zh-TW": "暫時無法讀取，重新開啟對話記錄可重試。",
+    "ja": "履歴を開き直してください",
+    "ko": "대화 기록을 다시 여세요",
+    "ru": "Откройте историю повторно",
+    "fr": "Rouvrez l’historique"
+  },
+  "无法准备 VAI Space 项目。请检查 OpenChamber 工作区写入权限，或在应用中打开原会话。": {
+    "zh-TW": "無法準備 VAI Space 專案。請檢查 OpenChamber 工作區寫入權限，或在應用程式中開啟原對話。",
+    "ja": "プロジェクトを準備できません。OpenChamber の書き込み権限を確認するか元の会話を開いてください。",
+    "ko": "프로젝트를 준비할 수 없습니다. OpenChamber 쓰기 권한을 확인하거나 기존 대화를 여세요.",
+    "ru": "Проект не готов. Проверьте права записи в OpenChamber или откройте исходный диалог.",
+    "fr": "Projet indisponible. Vérifiez les droits d’écriture dans OpenChamber ou ouvrez la conversation d’origine."
+  },
+  "查看应用": {
+    "zh-TW": "查看應用程式",
+    "ja": "アプリを表示",
+    "ko": "앱 보기",
+    "ru": "К приложению",
+    "fr": "Voir l’application"
+  },
+  "正在连接会话…": {
+    "zh-TW": "正在連線對話…",
+    "ja": "会話に接続中…",
+    "ko": "대화 연결 중…",
+    "ru": "Подключение к диалогу…",
+    "fr": "Connexion à la conversation…"
+  },
+  "请在完整会话中答复请求": {
+    "zh-TW": "請在完整對話中答復請求",
+    "ja": "会話全体でリクエストに回答してください",
+    "ko": "전체 대화에서 요청에 응답하세요",
+    "ru": "Ответьте на запрос в полном диалоге",
+    "fr": "Répondez dans la conversation complète"
+  },
+  "已提交引导": {
+    "zh-TW": "已提交引導",
+    "ja": "指示を送信しました",
+    "ko": "추가 지시 전송됨",
+    "ru": "Уточнение отправлено",
+    "fr": "Consigne envoyée"
+  },
+  "已排队，等待当前回复结束": {
+    "zh-TW": "已排隊，等待目前回復結束",
+    "ja": "待機中です。現在の回答後に処理されます",
+    "ko": "대기열에 추가했습니다. 답변 후 처리됩니다.",
+    "ru": "В очереди до конца ответа",
+    "fr": "En attente de la fin de la réponse"
+  },
+  "追问未确认，请在完整会话核对后再重试。": {
+    "zh-TW": "追問未確認，請在完整對話核對後再重試。",
+    "ja": "送信未確認です。再試行前に会話全体を確認してください。",
+    "ko": "전송 확인이 안 됩니다. 재시도 전 전체 대화를 확인하세요.",
+    "ru": "Отправка не подтверждена. Перед повтором проверьте весь диалог.",
+    "fr": "Envoi non confirmé. Vérifiez la conversation avant de réessayer."
+  },
+  "正在处理…": {
+    "zh-TW": "正在處理…",
+    "ja": "処理中…",
+    "ko": "처리 중…",
+    "ru": "Обработка…",
+    "fr": "Traitement…"
+  },
+  "未返回正文，请查看完整会话。": {
+    "zh-TW": "未返回正文，請查看完整對話。",
+    "ja": "本文がありません。会話全体を確認してください。",
+    "ko": "내용이 없습니다. 전체 대화를 확인하세요.",
+    "ru": "Нет текста. Откройте весь диалог.",
+    "fr": "Aucun texte. Vérifiez la conversation complète."
+  },
+  "打开 ": {
+    "zh-TW": "開啟 ",
+    "ja": "開く · ",
+    "ko": "열기 · ",
+    "ru": "Открыть ",
+    "fr": "Ouvrir "
+  },
+  "请在完整会话检查执行结果，避免重复提交。": {
+    "zh-TW": "請在完整對話檢查執行結果，避免重復提交。",
+    "ja": "再送前に会話全体で結果を確認してください。",
+    "ko": "다시 보내기 전 전체 대화에서 결과를 확인하세요.",
+    "ru": "Перед повторной отправкой проверьте результат в полном диалоге.",
+    "fr": "Vérifiez le résultat dans la conversation avant de renvoyer."
+  },
+  "会话准备失败，消息未发送。请检查 OpenChamber 工作区状态。": {
+    "zh-TW": "對話準備失敗，消息未發送。請檢查 OpenChamber 工作區狀態。",
+    "ja": "未送信です。OpenChamber のワークスペースを確認してください。",
+    "ko": "전송하지 못했습니다. OpenChamber 작업 공간을 확인하세요.",
+    "ru": "Не отправлено. Проверьте рабочую область OpenChamber.",
+    "fr": "Message non envoyé. Vérifiez l’espace de travail OpenChamber."
+  },
+  "未连接或没有可用模型。草稿已保留，请重新授权或检查 OpenChamber 设置。": {
+    "zh-TW": "未連線或沒有可用模型。草稿已保留，請重新授權或檢查 OpenChamber 設定。",
+    "ja": "接続またはモデルがありません。下書きは保持されます。再認可するか OpenChamber の設定を確認してください。",
+    "ko": "연결 또는 모델이 없습니다. 초안은 유지됩니다. 다시 승인하거나 OpenChamber 설정을 확인하세요.",
+    "ru": "Нет подключения или доступных моделей. Черновик сохранён. Обновите разрешение или проверьте настройки OpenChamber.",
+    "fr": "Connexion ou modèle indisponible. Brouillon conservé. Renouvelez l’autorisation ou vérifiez les paramètres OpenChamber."
+  },
+  "使用本机问答模型": {
+    "zh-TW": "使用本機問答模型",
+    "ja": "ローカルモデルを使用",
+    "ko": "로컬 대화 모델 사용",
+    "ru": "Локальные модели",
+    "fr": "Modèles locaux"
+  },
+  "等待首段回答…": {
+    "zh-TW": "等待首段回答…",
+    "ja": "回答を待っています…",
+    "ko": "첫 응답 대기 중…",
+    "ru": "Ожидание начала ответа…",
+    "fr": "En attente du début de la réponse…"
+  },
+  "描述一项任务，或输入「打开 应用名」…": {
+    "zh-TW": "描述一項任務，或輸入「開啟 應用程式名」…",
+    "ja": "タスクを入力するか「アプリ名を開いて」と入力…",
+    "ko": "작업을 설명하거나 “앱 이름 열어줘”를 입력하세요…",
+    "ru": "Опишите задачу или напишите «Открой название приложения»…",
+    "fr": "Décrivez une tâche ou écrivez « Ouvre le nom de l’application »…"
+  },
+  "输入问题…": {
+    "zh-TW": "輸入問題…",
+    "ja": "質問を入力…",
+    "ko": "질문 입력…",
+    "ru": "Задайте вопрос…",
+    "fr": "Posez une question…"
+  },
+  "添加文本材料": {
+    "zh-TW": "添加文本材料",
+    "ja": "テキストを添付",
+    "ko": "텍스트 첨부",
+    "ru": "Прикрепить текст",
+    "fr": "Joindre du texte"
+  },
+  "会话记录": {
+    "zh-TW": "對話記錄",
+    "ja": "会話履歴",
+    "ko": "대화 기록",
+    "ru": "История",
+    "fr": "Historique"
+  },
+  "选择模型": {
+    "zh-TW": "選擇模型",
+    "ja": "モデルを選択",
+    "ko": "모델 선택",
+    "ru": "Выбрать модель",
+    "fr": "Choisir un modèle"
+  },
+  "搜索模型或供应商": {
+    "zh-TW": "搜尋模型或供應商",
+    "ja": "モデルまたは提供元を検索",
+    "ko": "모델 또는 공급자 검색",
+    "ru": "Поиск модели или поставщика",
+    "fr": "Rechercher un modèle ou un fournisseur"
+  },
+  "换模型会新建会话，原会话保存在 OpenChamber。继续吗？": {
+    "zh-TW": "換模型會新增對話，原對話儲存在 OpenChamber。繼續嗎？",
+    "ja": "モデルを変えると新しい会話が始まります。元の会話は OpenChamber に残ります。続けますか？",
+    "ko": "모델을 바꾸면 새 대화가 시작됩니다. 기존 대화는 OpenChamber에 남습니다. 계속할까요?",
+    "ru": "При смене модели начнётся новый диалог. Старый останется в OpenChamber. Продолжить?",
+    "fr": "Changer de modèle crée une conversation. L’ancienne reste dans OpenChamber. Continuer ?"
+  },
+  "没有匹配的模型": {
+    "zh-TW": "沒有匹配的模型",
+    "ja": "該当するモデルなし",
+    "ko": "일치하는 모델 없음",
+    "ru": "Модели не найдены",
+    "fr": "Aucun modèle correspondant"
+  },
+  "连接中…": {
+    "zh-TW": "連線中…",
+    "ja": "接続中…",
+    "ko": "연결 중…",
+    "ru": "Подключение…",
+    "fr": "Connexion…"
+  },
+  "补充要求或继续提问…": {
+    "zh-TW": "補充要求或繼續提問…",
+    "ja": "指示を追加、または続けて質問…",
+    "ko": "추가 지시 또는 후속 질문 입력…",
+    "ru": "Уточните задачу или задайте следующий вопрос…",
+    "fr": "Ajoutez une consigne ou posez une autre question…"
+  },
+  "引导": {
+    "zh-TW": "引導",
+    "ja": "追加指示",
+    "ko": "추가 지시",
+    "ru": "Уточнить",
+    "fr": "Orienter"
+  },
+  "将补充要求交给正在执行的任务": {
+    "zh-TW": "將補充要求交給正在執行的任務",
+    "ja": "実行中のタスクに指示を追加",
+    "ko": "현재 작업에 지시 추가",
+    "ru": "Уточнить текущую задачу",
+    "fr": "Guider la tâche en cours"
+  },
+  "排队发送": {
+    "zh-TW": "排隊發送",
+    "ja": "順番に送信",
+    "ko": "대기열에 추가",
+    "ru": "В очередь",
+    "fr": "Mettre en attente"
+  },
+  "回车排队 · Ctrl / ⌘ + 回车引导当前任务 · Shift + 回车换行": {
+    "zh-TW": "Enter排隊 · Ctrl / ⌘ + Enter引導目前任務 · Shift + Enter換行",
+    "ja": "Enter で予約 · Ctrl / ⌘ + Enter で追加指示 · Shift + Enter で改行",
+    "ko": "Enter 대기열 · Ctrl / ⌘ + Enter 추가 지시 · Shift + Enter 줄바꿈",
+    "ru": "Enter — в очередь · Ctrl / ⌘ + Enter — уточнить · Shift + Enter — новая строка",
+    "fr": "Entrée pour la file · Ctrl / ⌘ + Entrée pour guider · Maj + Entrée pour une nouvelle ligne"
+  },
+  "发送": {
+    "zh-TW": "發送",
+    "ja": "送信",
+    "ko": "보내기",
+    "ru": "Отправить",
+    "fr": "Envoyer"
+  },
+  "使用当前账号的工具权限。外部模型可能联网并计费。": {
+    "zh-TW": "使用目前帳號的工具權限。外部模型可能聯網並計費。",
+    "ja": "現在のアカウントの権限を使用します。外部モデルは通信や料金が発生する場合があります。",
+    "ko": "현재 계정 권한을 사용합니다. 외부 모델은 네트워크와 비용이 발생할 수 있습니다.",
+    "ru": "Используются ваши права. Внешние модели могут обращаться к сети и взимать плату.",
+    "fr": "Vos droits s’appliquent. Les modèles externes peuvent accéder au réseau et entraîner des frais."
+  },
+  "对话模型": {
+    "zh-TW": "對話模型",
+    "ja": "対話モデル",
+    "ko": "대화 모델",
+    "ru": "Модель чата",
+    "fr": "Modèle de discussion"
+  },
+  "更多模型…": {
+    "zh-TW": "更多模型…",
+    "ja": "他のモデル…",
+    "ko": "다른 모델…",
+    "ru": "Другие модели…",
+    "fr": "Autres modèles…"
+  },
+  "清空本次对话": {
+    "zh-TW": "清空本次對話",
+    "ja": "会話をクリア",
+    "ko": "대화 지우기",
+    "ru": "Очистить диалог",
+    "fr": "Effacer la conversation"
+  },
+  "停止等待": {
+    "zh-TW": "停止等待",
+    "ja": "待機を停止",
+    "ko": "대기 중지",
+    "ru": "Не ждать",
+    "fr": "Arrêter d’attendre"
+  },
+  "请先选择可用的对话模型": {
+    "zh-TW": "請先選擇可用的對話模型",
+    "ja": "対話モデルを選択してください",
+    "ko": "대화 모델을 선택하세요",
+    "ru": "Выберите модель чата",
+    "fr": "Choisissez un modèle de discussion"
+  },
+  "将本次对话和材料发送到所选上游，可能产生费用。继续吗？": {
+    "zh-TW": "將本次對話和材料發送到所選上游，可能產生費用。繼續嗎？",
+    "ja": "会話と資料を選択した提供元に送ります。料金が発生する場合があります。続けますか？",
+    "ko": "선택한 공급자에게 대화와 자료를 보냅니다. 비용이 발생할 수 있습니다. 계속할까요?",
+    "ru": "Диалог и материалы будут отправлены поставщику. Возможна оплата. Продолжить?",
+    "fr": "La conversation et les documents seront envoyés au fournisseur. Des frais sont possibles. Continuer ?"
+  },
+  "\n[已中断]": {
+    "zh-TW": "\n[已中斷]",
+    "ja": "\n[中断]",
+    "ko": "\n[중단됨]",
+    "ru": "\n[Прервано]",
+    "fr": "\n[Interrompu]"
+  },
+  "已停止等待": {
+    "zh-TW": "已停止等待",
+    "ja": "待機を停止しました",
+    "ko": "대기 중지됨",
+    "ru": "Ожидание прекращено",
+    "fr": "Attente interrompue"
+  },
+  "暂无对话模型，请在「模型与算力」检查权限与部署。": {
+    "zh-TW": "暫無對話模型，請在「模型與算力」檢查權限與部署。",
+    "ja": "対話モデルがありません。モデルと計算資源で権限と配置を確認してください。",
+    "ko": "대화 모델이 없습니다. 모델 및 컴퓨팅에서 권한과 배포를 확인하세요.",
+    "ru": "Нет моделей чата. Проверьте права и развёртывание в разделе «Модели и ресурсы».",
+    "fr": "Aucun modèle. Vérifiez les droits et le déploiement dans Modèles et calcul."
+  },
+  "请等待回答，材料与输入合计不超过 12000 字符": {
+    "zh-TW": "請等待回答，材料與輸入合計不超過 12000 字符",
+    "ja": "回答をお待ちください。資料と入力は合計12000文字までです。",
+    "ko": "응답을 기다리세요. 첨부와 입력은 총 12,000자까지입니다.",
+    "ru": "Дождитесь ответа. Лимит с материалами — 12 000 символов.",
+    "fr": "Attendez la réponse. Limite de 12 000 caractères, pièces jointes comprises."
+  },
+  "传递文件": {
+    "zh-TW": "傳遞檔案",
+    "ja": "ファイルを転送",
+    "ko": "파일 전달",
+    "ru": "Передать файл",
+    "fr": "Transférer le fichier"
+  },
+  "目标应用": {
+    "zh-TW": "目標應用程式",
+    "ja": "転送先",
+    "ko": "대상 앱",
+    "ru": "Приложение назначения",
+    "fr": "Application cible"
+  },
+  "新建副本": {
+    "zh-TW": "新增副本",
+    "ja": "コピーを作成",
+    "ko": "사본 만들기",
+    "ru": "Создать копию",
+    "fr": "Créer une copie"
+  },
+  "参考图": {
+    "zh-TW": "參考圖",
+    "ja": "参照画像",
+    "ko": "참조 이미지",
+    "ru": "Образец",
+    "fr": "Image de référence"
+  },
+  "助手草稿": {
+    "zh-TW": "助手草稿",
+    "ja": "アシスタントの下書き",
+    "ko": "도우미 초안",
+    "ru": "Черновик ассистента",
+    "fr": "Brouillon de l’assistant"
+  },
+  "没有兼容的目标或文件超过 20 MiB": {
+    "zh-TW": "沒有兼容的目標或檔案超過 20 MiB",
+    "ja": "転送先がないか、20 MiB を超えています",
+    "ko": "대상이 없거나 파일이 20 MiB를 초과합니다",
+    "ru": "Нет подходящего приложения или файл больше 20 МиБ",
+    "fr": "Aucune cible compatible ou fichier de plus de 20 Mio"
+  },
+  "会导入所选知识库，成员可能可见，并可能触发模型处理费用。": {
+    "zh-TW": "會導入所選知識庫，成員可能可見，並可能觸發模型處理費用。",
+    "ja": "選択した知識ベースに取り込みます。メンバーに公開され、処理料金が発生する場合があります。",
+    "ko": "선택한 지식 베이스로 가져옵니다. 구성원이 볼 수 있고 처리 비용이 발생할 수 있습니다.",
+    "ru": "При импорте в базу знаний участники могут увидеть материал. Обработка может быть платной.",
+    "fr": "L’import dans la base de connaissances peut rendre le contenu visible aux membres et entraîner des frais."
+  },
+  "仅加入草稿，发送前可编辑。": {
+    "zh-TW": "僅加入草稿，發送前可編輯。",
+    "ja": "下書きに追加します。送信前に編集できます。",
+    "ko": "초안에만 추가합니다. 보내기 전에 편집할 수 있습니다.",
+    "ru": "Добавление в черновик. Перед отправкой можно изменить.",
+    "fr": "Ajout au brouillon, modifiable avant envoi."
+  },
+  "保留原文件，创建独立副本。": {
+    "zh-TW": "保留原檔案，創建獨立副本。",
+    "ja": "元のファイルを残し、コピーを作成します。",
+    "ko": "원본을 유지하고 별도 사본을 만듭니다.",
+    "ru": "Создаётся копия, оригинал сохранится.",
+    "fr": "Une copie sera créée. L’original sera conservé."
+  },
+  "确认传递": {
+    "zh-TW": "確認傳遞",
+    "ja": "転送を確認",
+    "ko": "전달 확인",
+    "ru": "Подтвердить передачу",
+    "fr": "Confirmer le transfert"
+  },
+  "传递中…": {
+    "zh-TW": "傳遞中…",
+    "ja": "転送中…",
+    "ko": "전달 중…",
+    "ru": "Передача…",
+    "fr": "Transfert…"
+  },
+  "已提交 · ": {
+    "zh-TW": "已提交 · ",
+    "ja": "送信済み · ",
+    "ko": "제출됨 · ",
+    "ru": "Отправлено · ",
+    "fr": "Envoyé · "
+  },
+  "打开目标应用": {
+    "zh-TW": "開啟目標應用程式",
+    "ja": "転送先を開く",
+    "ko": "대상 앱 열기",
+    "ru": "Открыть приложение назначения",
+    "fr": "Ouvrir l’application cible"
+  },
+  "。重试前请先核对目标应用。": {
+    "zh-TW": "。重試前請先核對目標應用程式。",
+    "ja": "。再試行前に転送先を確認してください。",
+    "ko": ". 재시도 전 대상 앱을 확인하세요.",
+    "ru": ". Сначала проверьте целевое приложение.",
+    "fr": ". Vérifiez l’application cible avant de réessayer."
+  },
+  "材料": {
+    "zh-TW": "材料",
+    "ja": "資料",
+    "ko": "자료",
+    "ru": "Материалы",
+    "fr": "Documents"
+  },
+  "预览": {
+    "zh-TW": "預覽",
+    "ja": "プレビュー",
+    "ko": "미리 보기",
+    "ru": "Просмотр",
+    "fr": "Aperçu"
+  },
+  "图片无法显示": {
+    "zh-TW": "圖片無法顯示",
+    "ja": "画像を表示できません",
+    "ko": "이미지를 표시할 수 없습니다",
+    "ru": "Изображение недоступно",
+    "fr": "Image indisponible"
+  },
+  "传递": {
+    "zh-TW": "傳遞",
+    "ja": "転送",
+    "ko": "전달",
+    "ru": "Передать",
+    "fr": "Transférer"
+  },
+  "下载": {
+    "zh-TW": "下載",
+    "ja": "ダウンロード",
+    "ko": "다운로드",
+    "ru": "Скачать",
+    "fr": "Télécharger"
+  },
+  "拖放文件，或选择本地文件": {
+    "zh-TW": "拖放檔案，或選擇本地檔案",
+    "ja": "ファイルをドロップまたは選択",
+    "ko": "파일을 놓거나 선택하세요",
+    "ru": "Перетащите или выберите файл",
+    "fr": "Déposez ou sélectionnez un fichier"
+  },
+  "每次一个文件，最大 20 MiB。可选择 V-Office 文档、Image Studio 输出或本地材料。": {
+    "zh-TW": "每次一個檔案，最大 20 MiB。可選擇 V-Office 文件、Image Studio 輸出或本地材料。",
+    "ja": "1回1ファイル、最大20 MiB。V-Office、Image Studio、端末から選択。",
+    "ko": "한 번에 최대 20 MiB 파일 하나. V-Office, Image Studio 또는 기기에서 선택하세요.",
+    "ru": "Один файл до 20 МиБ из V-Office, Image Studio или с устройства.",
+    "fr": "Un fichier de 20 Mio maximum depuis V-Office, Image Studio ou votre appareil."
+  },
+  "搜索文件": {
+    "zh-TW": "搜尋檔案",
+    "ja": "ファイル検索",
+    "ko": "파일 검색",
+    "ru": "Поиск файлов",
+    "fr": "Rechercher des fichiers"
+  },
+  "没有可用的文件": {
+    "zh-TW": "沒有可用的檔案",
+    "ja": "利用可能なファイルなし",
+    "ko": "사용 가능한 파일 없음",
+    "ru": "Нет доступных файлов",
+    "fr": "Aucun fichier disponible"
+  },
+  "新项目名称": {
+    "zh-TW": "新專案名稱",
+    "ja": "新規プロジェクト名",
+    "ko": "새 프로젝트 이름",
+    "ru": "Название проекта",
+    "fr": "Nom du nouveau projet"
+  },
+  "新建项目": {
+    "zh-TW": "新增專案",
+    "ja": "プロジェクトを作成",
+    "ko": "프로젝트 만들기",
+    "ru": "Создать проект",
+    "fr": "Créer un projet"
+  },
+  "请先停止等待或完成对话": {
+    "zh-TW": "請先停止等待或完成對話",
+    "ja": "待機を停止するか会話を完了してください",
+    "ko": "대기를 중지하거나 대화를 완료하세요",
+    "ru": "Прекратите ожидание или завершите диалог",
+    "fr": "Arrêtez l’attente ou terminez la conversation"
+  },
+  "切换会清空本次对话和草稿。继续吗？": {
+    "zh-TW": "切換會清空本次對話和草稿。繼續嗎？",
+    "ja": "切り替えると会話と下書きが消えます。続けますか？",
+    "ko": "전환하면 대화와 초안이 지워집니다. 계속할까요?",
+    "ru": "Диалог и черновик будут очищены. Продолжить?",
+    "fr": "Le changement effacera la conversation et le brouillon. Continuer ?"
+  },
+  "正在提交任务": {
+    "zh-TW": "正在提交任務",
+    "ja": "タスクを送信中",
+    "ko": "작업 전송 중",
+    "ru": "Отправка задачи",
+    "fr": "Envoi de la tâche"
+  },
+  "个人工作区": {
+    "zh-TW": "個人工作區",
+    "ja": "個人ワークスペース",
+    "ko": "개인 작업 공간",
+    "ru": "Личное пространство",
+    "fr": "Espace personnel"
+  },
+  "新建一个项目后，可关联任务、文件和窗口组合。": {
+    "zh-TW": "新增一個專案後，可關聯任務、檔案和視窗組合。",
+    "ja": "プロジェクトを作成してタスク、ファイル、ウィンドウをまとめます。",
+    "ko": "프로젝트를 만들어 작업, 파일, 창을 연결하세요.",
+    "ru": "Создайте проект для задач, файлов и окон.",
+    "fr": "Créez un projet pour regrouper tâches, fichiers et fenêtres."
+  },
+  "保存在此浏览器当前账号。只保存入口和引用，不保存编辑内容、文件副本或对话。": {
+    "zh-TW": "儲存在此瀏覽器目前帳號。只儲存入口和引用，不儲存編輯內容、檔案副本或對話。",
+    "ja": "このブラウザーのアカウント別にリンクのみ保存します。編集内容、ファイル、会話は保存しません。",
+    "ko": "이 브라우저에서 계정별로 참조만 저장합니다. 편집 내용, 파일 사본과 대화는 저장하지 않습니다.",
+    "ru": "В браузере для вашей учётной записи сохраняются только ссылки, без правок, копий файлов и диалогов.",
+    "fr": "Seuls les liens sont enregistrés pour votre compte dans ce navigateur, sans modifications, copies ni conversations."
+  },
+  "保存当前窗口": {
+    "zh-TW": "儲存目前視窗",
+    "ja": "ウィンドウを保存",
+    "ko": "현재 창 저장",
+    "ru": "Сохранить окна",
+    "fr": "Enregistrer les fenêtres"
+  },
+  "恢复窗口": {
+    "zh-TW": "恢復視窗",
+    "ja": "ウィンドウを復元",
+    "ko": "창 복원",
+    "ru": "Восстановить окна",
+    "fr": "Restaurer les fenêtres"
+  },
+  "已跳过不可用的页面": {
+    "zh-TW": "已跳過不可用的頁面",
+    "ja": "利用できないページをスキップしました",
+    "ko": "사용할 수 없는 페이지를 건너뛰었습니다",
+    "ru": "Недоступные страницы пропущены",
+    "fr": "Pages indisponibles ignorées"
+  },
+  "移除项目": {
+    "zh-TW": "移除專案",
+    "ja": "プロジェクトを削除",
+    "ko": "프로젝트 제거",
+    "ru": "Убрать проект",
+    "fr": "Retirer le projet"
+  },
+  "移除此项目的本地引用？不会删除原文件或任务。": {
+    "zh-TW": "移除此專案的本地引用？不會刪除原檔案或任務。",
+    "ja": "ローカルの参照を削除しますか？元のファイルとタスクは残ります。",
+    "ko": "로컬 참조를 제거할까요? 원본 파일과 작업은 유지됩니다.",
+    "ru": "Удалить локальные ссылки? Файлы и задачи сохранятся.",
+    "fr": "Retirer les liens locaux ? Les fichiers et tâches seront conservés."
+  },
+  " · 暂不可用": {
+    "zh-TW": " · 暫不可用",
+    "ja": " · 利用不可",
+    "ko": " · 사용할 수 없음",
+    "ru": " · Недоступно",
+    "fr": " · Indisponible"
+  },
+  "移除引用": {
+    "zh-TW": "移除引用",
+    "ja": "参照を削除",
+    "ko": "참조 제거",
+    "ru": "Убрать ссылку",
+    "fr": "Retirer le lien"
+  },
+  "项目笔记": {
+    "zh-TW": "專案筆記",
+    "ja": "プロジェクトメモ",
+    "ko": "프로젝트 메모",
+    "ru": "Заметки проекта",
+    "fr": "Notes du projet"
+  },
+  "今天想做什么？": {
+    "zh-TW": "今天想做甚麼？",
+    "ja": "今日は何をしますか？",
+    "ko": "오늘 무엇을 하고 싶으세요?",
+    "ru": "Что вы хотите сделать сегодня?",
+    "fr": "Que souhaitez-vous faire aujourd’hui ?"
+  },
+  "转写与知识库": {
+    "zh-TW": "轉寫與知識庫",
+    "ja": "文字起こしと知識ベース",
+    "ko": "녹취 및 지식 베이스",
+    "ru": "Расшифровка и знания",
+    "fr": "Transcription et connaissances"
+  },
+  "会议与文档": {
+    "zh-TW": "會議與文件",
+    "ja": "会議と文書",
+    "ko": "회의 및 문서",
+    "ru": "Встречи и документы",
+    "fr": "Réunions et documents"
+  },
+  "图像与排版": {
+    "zh-TW": "影像與排版",
+    "ja": "画像とレイアウト",
+    "ko": "이미지 및 레이아웃",
+    "ru": "Изображения и вёрстка",
+    "fr": "Images et mise en page"
+  },
+  "继续工作": {
+    "zh-TW": "繼續工作",
+    "ja": "作業を続ける",
+    "ko": "이어서 작업",
+    "ru": "Продолжить работу",
+    "fr": "Reprendre le travail"
+  },
+  "全部任务": {
+    "zh-TW": "全部任務",
+    "ja": "すべてのタスク",
+    "ko": "모든 작업",
+    "ru": "Все задачи",
+    "fr": "Toutes les tâches"
+  },
+  " 个就绪节点": {
+    "zh-TW": " 個就緒節點",
+    "ja": " 件の準備済みノード",
+    "ko": "개 노드 준비됨",
+    "ru": " узлов готово",
+    "fr": " nœuds prêts"
+  },
+  " 个对话模型": {
+    "zh-TW": " 個對話模型",
+    "ja": "件の対話モデル",
+    "ko": "개 대화 모델",
+    "ru": " моделей чата",
+    "fr": " modèles de discussion"
+  },
+  "部分数据不可用": {
+    "zh-TW": "部分資料不可用",
+    "ja": "一部のデータを利用できません",
+    "ko": "일부 데이터 사용 불가",
+    "ru": "Часть данных недоступна",
+    "fr": "Certaines données sont indisponibles"
+  },
+  "在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。": {
+    "zh-TW": "在工作台輸入框下方點「選擇模型」。首次使用時在 VOS 核對權限，可勾選 90 天內不再詢問。授權後按模型名或供應商搜尋，點選模型。輸入任務並按Enter，工具進度和流式回答直接顯示在輸入框上方。繼續輸入即可追問。點擊目前模型名可換模型，已有對話時確認後新增。原對話儲存在 OpenChamber。點「完整對話」可處理工具請求，點「返回助手」繼續。",
+    "ja": "モデルを選択し、VOS で権限を確認します。90 日間記憶できます。提供元や名前で検索し、Enter で送信すると、進捗と回答が表示されます。モデル名から変更できます。",
+    "ko": "모델을 선택하고 VOS에서 권한을 확인하세요. 90일간 기억할 수 있습니다. 이름이나 공급자로 검색하고 Enter로 보내면 진행 상황과 응답이 표시됩니다. 모델 이름을 눌러 변경하세요.",
+    "ru": "Выберите модель и подтвердите доступ в VOS. Его можно запомнить на 90 дней. Найдите модель по имени или поставщику, введите задачу и нажмите Enter. Ход работы и ответ появятся над полем. Для смены модели нажмите её имя.",
+    "fr": "Choisissez un modèle et confirmez les droits VOS, mémorisables 90 jours. Recherchez par nom ou fournisseur. Entrée envoie la tâche. La progression et la réponse s’affichent au-dessus. Cliquez sur le nom pour changer de modèle."
+  },
+  "例如输入「打开 V-Office 并列出我能看到的文档数量」。空间按当前账号的应用目录打开匹配的页面。涉及应用的请求可附带服务名，由智能体按已接入的工具和权限处理。工具不可用时请到对应应用操作。单独输入「打开 应用名」可直接打开，两个名称用「和」连接可分屏。提交结果不确定时先检查完整会话，避免重复执行。": {
+    "zh-TW": "例如輸入「開啟 V-Office 並列出我能看到的文件數量」。空間按目前帳號的應用程式目錄開啟匹配的頁面。涉及應用程式的請求可附帶服務名，由智能體按已接入的工具和權限處理。工具不可用時請到對應應用程式操作。單獨輸入「開啟 應用程式名」可直接開啟，兩個名稱用「和」連線可分割畫面。提交結果不確定時先檢查完整對話，避免重復執行。",
+    "ja": "「V-Office を開いて」と入力すると利用可能なページが開きます。追加作業は連携済みのツールと権限の範囲で実行されます。",
+    "ko": "“V-Office 열어줘”를 입력하면 접근 가능한 페이지가 열립니다. 추가 작업은 연결한 도구 및 권한에 따라 실행됩니다.",
+    "ru": "Напишите «Открой V-Office». Для дополнительных действий нужны подключённые инструменты и права доступа.",
+    "fr": "Écrivez « Ouvre V-Office ». Les actions supplémentaires dépendent des outils connectés et des droits accordés."
+  },
+  "助手使用当前账号授权的同源 OpenChamber 会话。模型列表、会话创建、提交、事件、历史与中断分别使用 GET model、POST openchamber/sessions、POST session/{id}/prompt、GET event、GET session/{id}/message、POST session/{id}/interrupt，均位于应用的运行时 API 下。断流后读取会话记录，不自动重发。空间不提供新的外部 API。": {
+    "zh-TW": "助手使用目前帳號授權的同源 OpenChamber 對話。模型清單、對話創建、提交、事件、歷史與中斷分別使用 GET model、POST openchamber/sessions、POST session/{id}/prompt、GET event、GET session/{id}/message、POST session/{id}/interrupt，均位於應用程式的運行時 API 下。斷流後讀取對話記錄，不自動重發。空間不提供新的外部 API。",
+    "ja": "現在のアカウントの同一オリジン OpenChamber セッションを使用します。 /api · GET model · POST openchamber/sessions · POST session/{id}/prompt · GET event (SSE) · GET session/{id}/message · POST session/{id}/interrupt",
+    "ko": "현재 계정의 동일 출처 OpenChamber 세션을 사용합니다. /api · GET model · POST openchamber/sessions · POST session/{id}/prompt · GET event (SSE) · GET session/{id}/message · POST session/{id}/interrupt",
+    "ru": "Используется сеанс OpenChamber текущей учётной записи на том же сайте. /api · GET model · POST openchamber/sessions · POST session/{id}/prompt · GET event (SSE) · GET session/{id}/message · POST session/{id}/interrupt",
+    "fr": "La session OpenChamber de même origine utilise votre compte actuel. /api · GET model · POST openchamber/sessions · POST session/{id}/prompt · GET event (SSE) · GET session/{id}/message · POST session/{id}/interrupt"
+  },
+  "输入「那打开应用名吧」即可在这里打开当前账号可见的应用。重名时请选定入口。左侧「打开的窗口」显示空间内的页面。": {
+    "zh-TW": "輸入「那開啟應用程式名吧」即可在這裡開啟目前帳號可見的應用程式。重名時請選定入口。左側「開啟的視窗」顯示空間內的頁面。",
+    "ja": "「アプリ名を開いて」で利用可能なアプリを開きます。候補が複数あれば選択します。左側に開いたウィンドウが表示されます。",
+    "ko": "“앱 이름 열어줘”로 허용된 앱을 여세요. 여러 개라면 항목을 선택하세요. 왼쪽에 열린 창이 표시됩니다.",
+    "ru": "Команда «Открой название приложения» открывает доступное приложение. При совпадениях выберите нужное. Окна видны слева.",
+    "fr": "« Ouvre le nom de l’application » ouvre une application accessible. Si plusieurs correspondent, choisissez-en une. Les fenêtres apparaissent à gauche."
+  },
+  "回复中可继续输入。回车排队发送，Ctrl / ⌘ + 回车引导当前任务，Shift + 回车换行。追问复用当前会话 POST session/{id}/prompt，JSON 的 text 为追问，delivery 为 steer（引导）或 queue（排队）。请在完整会话核对未确认的提交。": {
+    "zh-TW": "回復中可繼續輸入。Enter排隊發送，Ctrl / ⌘ + Enter引導目前任務，Shift + Enter換行。追問復用目前對話 POST session/{id}/prompt，JSON 的 text 為追問，delivery 為 steer（引導）或 queue（排隊）。請在完整對話核對未確認的提交。",
+    "ja": "回答中も入力できます。Enter で予約、Ctrl / ⌘ + Enter で追加指示、Shift + Enter で改行。 POST session/{id}/prompt · JSON {text, delivery: steer | queue}",
+    "ko": "응답 중에도 입력할 수 있습니다. Enter 대기열, Ctrl / ⌘ + Enter 추가 지시, Shift + Enter 줄바꿈. POST session/{id}/prompt · JSON {text, delivery: steer | queue}",
+    "ru": "Во время ответа можно писать. Enter ставит в очередь, Ctrl / ⌘ + Enter уточняет задачу, Shift + Enter добавляет строку. POST session/{id}/prompt · JSON {text, delivery: steer | queue}",
+    "fr": "Vous pouvez écrire pendant la réponse. Entrée met en attente, Ctrl / ⌘ + Entrée guide la tâche, Maj + Entrée ajoute une ligne. POST session/{id}/prompt · JSON {text, delivery: steer | queue}"
+  },
+  "使用调度器问答时选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。": {
+    "zh-TW": "使用調度器問答時選模型，輸入問題，Enter發送，Shift + Enter換行。助手也可用 Ctrl / ⌘ + Shift + K 開啟。只發送草稿和最近十條消息，不讀取應用程式畫面。非本地模型會再次確認，停止等待不保證停止推理。",
+    "ja": "Ctrl / ⌘ + Shift + K で開きます。対話モデルには下書きと直近10件のみを送り、画面は読みません。外部モデルは再確認が必要です。待機を止めても推論が続く場合があります。",
+    "ko": "Ctrl / ⌘ + Shift + K로 엽니다. 대화 모델에는 초안과 최근 10개 메시지만 보내며 화면은 읽지 않습니다. 외부 모델은 재확인이 필요합니다. 대기를 멈춰도 추론은 계속될 수 있습니다.",
+    "ru": "Ctrl / ⌘ + Shift + K открывает ассистента. В чат планировщика отправляются черновик и 10 последних сообщений без содержимого экрана. Внешняя модель требует подтверждения. Прекращение ожидания не всегда останавливает вычисления.",
+    "fr": "Ctrl / ⌘ + Maj + K ouvre l’assistant. Le planificateur envoie le brouillon et les 10 derniers messages, sans lire l’écran. Confirmez les modèles externes. Arrêter l’attente peut laisser le calcul en cours."
+  },
+  "任务中心按应用与状态筛选，点任务查看结果。模型与算力显示有权查看的节点采样。数据约每 45 秒刷新。Meeting 可选只读 Key，退出空间即清除。": {
+    "zh-TW": "任務中心按應用程式與狀態篩選，點任務查看結果。模型與算力顯示有權查看的節點採樣。資料約每 45 秒重新整理。Meeting 可選只讀 Key，離開空間即清除。",
+    "ja": "タスクをアプリや状態で絞り込み、クリックして結果を確認します。ノード情報は約45秒ごとに更新。Meeting の任意の読み取りキーは退出時に消去します。",
+    "ko": "앱과 상태로 작업을 필터링하고 결과를 확인하세요. 노드 정보는 약 45초마다 갱신됩니다. Meeting 읽기 키는 나갈 때 지워집니다.",
+    "ru": "Фильтруйте задачи по приложению и статусу. Нажмите для просмотра результата. Данные узлов обновляются каждые 45 секунд. Ключ чтения Meeting удаляется при выходе.",
+    "fr": "Filtrez par application et état. Cliquez pour afficher le résultat. Les données des nœuds sont actualisées toutes les 45 secondes. La clé de lecture Meeting est effacée à la sortie."
+  },
+  "文件传递每次最多 20 MiB。选文档或生成图片，确认目标后创建副本、参考图或知识条目。项目只保存本机笔记、模型选择和引用。保存窗口后可恢复页面与分屏。": {
+    "zh-TW": "檔案傳遞每次最多 20 MiB。選文件或生成圖片，確認目標後創建副本、參考圖或知識條目。專案只儲存本機筆記、模型選擇和引用。儲存視窗後可恢復頁面與分割畫面。",
+    "ja": "20 MiB までのファイルをコピー、参照画像、知識ベースに転送できます。プロジェクトにメモ、モデル、参照を保存し、ウィンドウと分割表示を復元できます。",
+    "ko": "최대 20 MiB 파일을 사본, 참조 이미지 또는 지식 항목으로 보냅니다. 프로젝트에 메모, 모델 및 참조를 저장하고 창과 분할 화면을 복원할 수 있습니다.",
+    "ru": "Передавайте до 20 МиБ как копию, образец или запись базы знаний. Проект хранит заметки, модель и ссылки. Можно восстановить окна и разделение экрана.",
+    "fr": "Transférez jusqu’à 20 Mio comme copie, référence ou entrée de connaissances. Le projet conserve notes, modèle et liens. Restaurez les fenêtres et la vue partagée."
+  },
+  "任务详情可预览图片、读取转写稿或纪要。传递到助手后请核对草稿再发送。导入 HybRAG 会向知识库成员共享内容，处理可能产生费用。": {
+    "zh-TW": "任務詳情可預覽圖片、讀取轉寫稿或紀要。傳遞到助手後請核對草稿再發送。導入 HybRAG 會向知識庫成員共享內容，處理可能產生費用。",
+    "ja": "画像、文字起こし、議事録を確認し、送信前に下書きを確認します。HybRAG への取り込みはメンバーに共有され、料金が発生する場合があります。",
+    "ko": "이미지, 녹취록, 회의록을 확인하고 전송 전에 초안을 검토하세요. HybRAG 가져오기는 구성원에게 공유되며 요금이 발생할 수 있습니다.",
+    "ru": "Проверьте изображения, расшифровки, протоколы и черновик перед отправкой. Импорт в HybRAG открывает доступ участникам и может быть платным.",
+    "fr": "Vérifiez images, transcriptions, comptes rendus et brouillon avant envoi. L’import dans HybRAG partage le contenu avec les membres et peut être payant."
+  },
+  "在项目中填写名称并新建，点击「加入项目」保存任务或文件引用。切换项目会清空对话与草稿。": {
+    "zh-TW": "在專案中填寫名稱並新增，點擊「加入專案」儲存任務或檔案引用。切換專案會清空對話與草稿。",
+    "ja": "名前を入力してプロジェクトを作成し、タスクやファイルを追加します。切り替えると会話と下書きが消えます。",
+    "ko": "프로젝트 이름을 입력하고 작업 및 파일을 추가하세요. 전환하면 대화와 초안이 지워집니다.",
+    "ru": "Создайте именованный проект и добавьте задачи и файлы. Смена проекта очищает диалог и черновик.",
+    "fr": "Créez un projet nommé et ajoutez des tâches et fichiers. Changer de projet efface la conversation et le brouillon."
+  },
+  "接口说明 · 空间仅提供界面，不签发 Key。数据由各应用 API 返回，权限不足请在对应应用核对账号。": {
+    "zh-TW": "介面說明 · 空間僅提供界面，不簽發 Key。資料由各應用程式 API 返回，權限不足請在對應應用程式核對帳號。",
+    "ja": "API · この画面はキーを発行しません。各アプリで権限を確認してください。",
+    "ko": "API · 이 화면은 키를 발급하지 않습니다. 각 앱에서 권한을 확인하세요.",
+    "ru": "API · Интерфейс не выдаёт ключи. Проверьте права в приложениях.",
+    "fr": "API · Cette interface ne délivre pas de clé. Vérifiez les droits dans chaque application."
+  },
+  "应用中心": {
+    "zh-TW": "應用程式中心",
+    "ja": "アプリ一覧",
+    "ko": "앱 센터",
+    "ru": "Приложения",
+    "fr": "Applications"
+  },
+  "我的收藏": {
+    "zh-TW": "我的收藏",
+    "ja": "お気に入り",
+    "ko": "즐겨찾기",
+    "ru": "Избранное",
+    "fr": "Favoris"
+  },
+  "最近使用": {
+    "zh-TW": "最近使用",
+    "ja": "最近使用した項目",
+    "ko": "최근 사용",
+    "ru": "Недавние",
+    "fr": "Récents"
+  },
+  "打开的窗口": {
+    "zh-TW": "開啟的視窗",
+    "ja": "開いているウィンドウ",
+    "ko": "열린 창",
+    "ru": "Открытые окна",
+    "fr": "Fenêtres ouvertes"
+  },
+  "打开的应用会显示在这里": {
+    "zh-TW": "開啟的應用程式會顯示在這裡",
+    "ja": "開いたアプリがここに表示されます",
+    "ko": "열린 앱이 여기에 표시됩니다",
+    "ru": "Здесь появятся открытые приложения",
+    "fr": "Les applications ouvertes apparaîtront ici"
+  },
+  "关闭窗口": {
+    "zh-TW": "關閉視窗",
+    "ja": "ウィンドウを閉じる",
+    "ko": "창 닫기",
+    "ru": "Закрыть окно",
+    "fr": "Fermer la fenêtre"
+  },
+  "使用说明": {
+    "zh-TW": "使用說明",
+    "ja": "使い方",
+    "ko": "사용 안내",
+    "ru": "Справка",
+    "fr": "Guide rapide"
+  },
+  "返回系统空间": {
+    "zh-TW": "返回系統空間",
+    "ja": "システムに戻る",
+    "ko": "시스템 공간으로 돌아가기",
+    "ru": "В системное пространство",
+    "fr": "Retour à l’espace système"
+  },
+  "使用 VAI 空间": {
+    "zh-TW": "使用 VAI 空間",
+    "ja": "VAI Space の使い方",
+    "ko": "VAI Space 사용법",
+    "ru": "Работа в VAI Space",
+    "fr": "Utiliser VAI Space"
+  },
+  "搜索已安装应用或页面。点星标收藏，点多页应用的下拉箭头选择入口。": {
+    "zh-TW": "搜尋已安裝應用程式或頁面。點星標收藏，點多頁應用程式的下拉箭頭選擇入口。",
+    "ja": "アプリやページを検索します。星でお気に入りに追加し、矢印でページを選びます。",
+    "ko": "앱이나 페이지를 검색하세요. 별표로 즐겨찾기에 추가하고 화살표로 페이지를 선택하세요.",
+    "ru": "Найдите приложение или страницу. Звезда добавляет в избранное, стрелка открывает выбор страниц.",
+    "fr": "Recherchez une application ou une page. L’étoile ajoute aux favoris, la flèche affiche les pages."
+  },
+  "从应用中心再打开一个页面，点击分屏并选择另一窗口。返回应用中心不会关闭窗口。": {
+    "zh-TW": "從應用程式中心再開啟一個頁面，點擊分割畫面並選擇另一視窗。返回應用程式中心不會關閉視窗。",
+    "ja": "別のページを開いて分割表示を選びます。一覧に戻ってもウィンドウは閉じません。",
+    "ko": "다른 페이지를 열고 분할 보기를 선택하세요. 앱 센터로 돌아가도 창은 유지됩니다.",
+    "ru": "Откройте другую страницу и выберите второе окно для разделения экрана. Возврат в каталог не закрывает окна.",
+    "fr": "Ouvrez une autre page puis choisissez la seconde fenêtre en vue partagée. Revenir au catalogue ne ferme pas les fenêtres."
+  },
+  "收藏与最近使用仅保存在本浏览器，按账号区分。应用独立授权，退出空间或关闭页面前请保存编辑。": {
+    "zh-TW": "收藏與最近使用僅儲存在本瀏覽器，按帳號區分。應用程式獨立授權，離開空間或關閉頁面前請儲存編輯。",
+    "ja": "お気に入りと履歴はブラウザーにアカウント別に保存されます。認可はアプリごとです。終了前に変更を保存してください。",
+    "ko": "즐겨찾기와 최근 기록은 이 브라우저에서 계정별로 저장됩니다. 앱별 승인이 필요합니다. 종료 전 저장하세요.",
+    "ru": "Избранное и недавние хранятся в браузере отдельно для каждой учётной записи. Приложения авторизуются отдельно. Сохраните правки перед выходом.",
+    "fr": "Favoris et éléments récents sont enregistrés par compte dans ce navigateur. Chaque application demande son autorisation. Enregistrez avant de quitter."
+  },
+  "首次授权时，在工作台核对应用和权限，点击「确认授权」。勾选「近期不再提示」可让 VOS 在同一浏览器为当前账号、应用及相同权限记住 90 天。取消后可刷新当前窗口重试。": {
+    "zh-TW": "首次授權時，在工作台核對應用程式和權限，點擊「確認授權」。勾選「近期不再提示」可讓 VOS 在同一瀏覽器為目前帳號、應用程式及相同權限記住 90 天。取消後可重新整理目前視窗重試。",
+    "ja": "初回はアプリと権限を確認して許可します。再表示しない場合、同じブラウザー、アカウント、アプリ、権限について90日間記憶します。キャンセル後は再読み込みできます。",
+    "ko": "처음에 앱과 권한을 확인하고 승인하세요. 다시 묻지 않기를 선택하면 같은 브라우저, 계정, 앱과 권한에 대해 90일간 기억합니다. 취소 후 새로고침할 수 있습니다.",
+    "ru": "Проверьте приложение и права. VOS может запомнить согласие на 90 дней для того же браузера, пользователя, приложения и прав. После отмены обновите окно.",
+    "fr": "Vérifiez l’application et les droits. VOS peut mémoriser votre accord 90 jours pour le même navigateur, compte, application et droits. Après annulation, actualisez la fenêtre."
+  },
+  "应用管理与安装请在系统空间操作。此工作台没有独立业务 API。": {
+    "zh-TW": "應用程式管理與安裝請在系統空間操作。此工作台沒有獨立業務 API。",
+    "ja": "インストールと管理はシステムで行います。独自の業務 API はありません。",
+    "ko": "설치와 관리는 시스템 공간에서 합니다. 별도 업무 API는 없습니다.",
+    "ru": "Установка и управление доступны в системном пространстве. Отдельного бизнес-API нет.",
+    "fr": "Gérez et installez les applications dans l’espace système. Il n’y a pas d’API métier distincte."
+  },
+  "菜单": {
+    "zh-TW": "菜單",
+    "ja": "メニュー",
+    "ko": "메뉴",
+    "ru": "Меню",
+    "fr": "Menu"
+  },
+  "在系统空间打开": {
+    "zh-TW": "在系統空間開啟",
+    "ja": "システムで開く",
+    "ko": "시스템 공간에서 열기",
+    "ru": "Открыть в системе",
+    "fr": "Ouvrir dans le système"
+  },
+  "重新加载当前页面，未保存的编辑会丢失": {
+    "zh-TW": "重新載入目前頁面，未儲存的編輯會丟失",
+    "ja": "ページを再読み込みしますか？未保存の変更は失われます。",
+    "ko": "페이지를 새로고침할까요? 저장하지 않은 내용이 사라집니다.",
+    "ru": "Обновить страницу? Несохранённые правки будут потеряны.",
+    "fr": "Actualiser la page ? Les modifications non enregistrées seront perdues."
+  },
+  "退出分屏": {
+    "zh-TW": "離開分割畫面",
+    "ja": "分割表示を終了",
+    "ko": "분할 종료",
+    "ru": "Выйти из разделения",
+    "fr": "Quitter la vue partagée"
+  },
+  "分屏": {
+    "zh-TW": "分割畫面",
+    "ja": "分割表示",
+    "ko": "분할 보기",
+    "ru": "Разделить экран",
+    "fr": "Vue partagée"
+  },
+  "AI 助手": {
+    "zh-TW": "AI 助手",
+    "ja": "AI アシスタント",
+    "ko": "AI 도우미",
+    "ru": "ИИ-ассистент",
+    "fr": "Assistant IA"
+  },
+  "切换项目": {
+    "zh-TW": "切換專案",
+    "ja": "プロジェクトを切り替え",
+    "ko": "프로젝트 전환",
+    "ru": "Сменить проект",
+    "fr": "Changer de projet"
+  },
+  "刷新数据": {
+    "zh-TW": "重新整理資料",
+    "ja": "データを更新",
+    "ko": "데이터 새로고침",
+    "ru": "Обновить данные",
+    "fr": "Actualiser les données"
+  },
+  "搜索应用或页面": {
+    "zh-TW": "搜尋應用程式或頁面",
+    "ja": "アプリまたはページを検索",
+    "ko": "앱 또는 페이지 검색",
+    "ru": "Поиск приложений и страниц",
+    "fr": "Rechercher une application ou une page"
+  },
+  "刷新列表": {
+    "zh-TW": "重新整理清單",
+    "ja": "一覧を更新",
+    "ko": "목록 새로고침",
+    "ru": "Обновить список",
+    "fr": "Actualiser la liste"
+  },
+  "正在读取应用…": {
+    "zh-TW": "正在讀取應用程式…",
+    "ja": "アプリを読み込み中…",
+    "ko": "앱 불러오는 중…",
+    "ru": "Загрузка приложений…",
+    "fr": "Chargement des applications…"
+  },
+  "无法检查更新，请确认商店访问权限后刷新列表。": {
+    "zh-TW": "無法檢查更新，請確認商店訪問權限後重新整理清單。",
+    "ja": "ストアの権限を確認してください",
+    "ko": "스토어 접근 권한을 확인하세요",
+    "ru": "Проверьте доступ к магазину",
+    "fr": "Vérifiez l’accès à la boutique"
+  },
+  "可更新 ": {
+    "zh-TW": "可更新 ",
+    "ja": "更新可能 ",
+    "ko": "업데이트 가능 ",
+    "ru": "Обновления ",
+    "fr": "Mises à jour "
+  },
+  "可更新": {
+    "zh-TW": "可更新",
+    "ja": "更新可能",
+    "ko": "업데이트 가능",
+    "ru": "Обновление",
+    "fr": "Mise à jour"
+  },
+  "版本未知": {
+    "zh-TW": "版本未知",
+    "ja": "バージョン不明",
+    "ko": "알 수 없는 버전",
+    "ru": "Неизвестная версия",
+    "fr": "Version inconnue"
+  },
+  "取消收藏": {
+    "zh-TW": "取消收藏",
+    "ja": "お気に入りから削除",
+    "ko": "즐겨찾기 해제",
+    "ru": "Из избранного",
+    "fr": "Retirer des favoris"
+  },
+  "收藏": {
+    "zh-TW": "收藏",
+    "ja": "お気に入り",
+    "ko": "즐겨찾기",
+    "ru": "В избранное",
+    "fr": "Ajouter aux favoris"
+  },
+  "已打开": {
+    "zh-TW": "已開啟",
+    "ja": "開いています",
+    "ko": "열림",
+    "ru": "Открыто",
+    "fr": "Ouvert"
+  },
+  "没有匹配的应用或页面": {
+    "zh-TW": "沒有匹配的應用程式或頁面",
+    "ja": "該当するアプリやページなし",
+    "ko": "일치하는 앱 또는 페이지 없음",
+    "ru": "Приложения и страницы не найдены",
+    "fr": "Aucune application ou page trouvée"
+  },
+  "点击应用卡片的星标添加收藏": {
+    "zh-TW": "點擊應用程式卡片的星標添加收藏",
+    "ja": "カードの星でお気に入りに追加",
+    "ko": "별표로 즐겨찾기에 추가하세요",
+    "ru": "Нажмите звезду на карточке",
+    "fr": "Cliquez sur l’étoile de la fiche"
+  },
+  "还没有打开过应用": {
+    "zh-TW": "還沒有開啟過應用程式",
+    "ja": "まだアプリを開いていません",
+    "ko": "아직 열린 앱이 없습니다",
+    "ru": "Приложения ещё не открывались",
+    "fr": "Aucune application ouverte récemment"
+  },
+  "暂无可嵌入的应用。请检查系统空间的应用管理。": {
+    "zh-TW": "暫無可嵌入的應用程式。請檢查系統空間的應用程式管理。",
+    "ja": "埋め込み可能なアプリがありません。システムを確認してください。",
+    "ko": "표시할 앱이 없습니다. 시스템 공간을 확인하세요.",
+    "ru": "Нет встроенных приложений. Проверьте систему.",
+    "fr": "Aucune application intégrable. Vérifiez le système."
+  },
+  "应用列表已更新": {
+    "zh-TW": "應用程式清單已更新",
+    "ja": "アプリ一覧を更新しました",
+    "ko": "앱 목록 업데이트됨",
+    "ru": "Список приложений обновлён",
+    "fr": "Liste actualisée"
+  },
+  "读取失败，请刷新列表重试": {
+    "zh-TW": "讀取失敗，請重新整理清單重試",
+    "ja": "読み込み失敗。一覧を更新してください",
+    "ko": "목록을 새로고침하세요",
+    "ru": "Ошибка загрузки. Обновите список.",
+    "fr": "Échec du chargement. Actualisez la liste."
+  },
+  "在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。": {
+    "zh-TW": "在工作台點「對話記錄」，按標題搜尋，選擇一條對話即可繼續。首次連線會在目前帳號的 OpenChamber 中創建或復用 ~/workspace/VAI Space 專案，新對話共用此目錄。舊的 VAI 對話仍在原目錄。清單從最近 500 個對話中篩選，開啟時顯示最近 200 條記錄。原模型不可用時，可查看完整對話或換模型新增。回答支持 Markdown 表格、清單、連結和程式碼塊，傳遞回答會保留原文。",
+    "ja": "会話履歴でタイトルを検索して再開します。初回接続で ~/workspace/VAI Space を作成または再利用します。既存の会話は元の場所に残ります。最新500件から検索し、200件の記録を表示します。",
+    "ko": "대화 기록에서 제목을 검색하고 이어가세요. 첫 연결 때 ~/workspace/VAI Space를 만들거나 재사용합니다. 기존 대화는 원래 위치에 남습니다. 최근 대화 500개에서 검색하고 기록 200개를 표시합니다.",
+    "ru": "Найдите диалог по заголовку в истории. При подключении создаётся или используется ~/workspace/VAI Space. Старые диалоги остаются на месте. Поиск среди 500 последних диалогов, показ до 200 записей.",
+    "fr": "Reprenez une conversation par titre dans l’historique. La connexion crée ou réutilise ~/workspace/VAI Space. Les anciennes discussions restent en place. Recherche parmi les 500 dernières, affichage de 200 entrées."
+  },
+  "在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。": {
+    "zh-TW": "在應用程式中心點「可更新」篩選目前帳號可見的兼容更新。卡片顯示目標版本，懸停查看版本變化，點擊標記開啟商店詳情，升級需另行確認。綠點表示視窗已開啟。檢查失敗時核對商店權限，再點「重新整理清單」。固定到頂部和收進抽屜都可授權。舊書簽失效時從頂欄進入空間。",
+    "ja": "更新可能なアプリを絞り込み、バッジでストアを開きます。更新には確認が必要です。緑の点は開いているウィンドウです。古いリンクが無効なら上部から入ります。",
+    "ko": "업데이트 가능한 앱을 필터링하고 배지로 스토어를 여세요. 업데이트는 확인이 필요합니다. 녹색 점은 열린 창입니다. 이전 링크가 안 되면 상단에서 여세요.",
+    "ru": "Отфильтруйте обновления и нажмите значок для перехода в магазин. Обновление требует подтверждения. Зелёная точка означает открытое окно. Если ссылка устарела, войдите через верхнее меню.",
+    "fr": "Filtrez les mises à jour et cliquez sur le badge pour ouvrir la boutique. Confirmez séparément la mise à jour. Le point vert indique une fenêtre ouverte. Si le lien expire, utilisez le menu supérieur."
+  },
+  "接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {\"path\":\"目录绝对路径\"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。": {
+    "zh-TW": "介面說明 · 目前 VOS 帳號以 Bearer 令牌只讀訪問 /v1000 下的 GET app/routes（pinned）、app/list（page 從 0 開始）和 app-store/catalog/list_apps（page 從 1 開始），每頁 100 條，手動重新整理時首個商店請求帶 force_refresh=true。僅匹配本機已安裝、upgradable 和 caps_compatible 均為真的應用程式。OpenChamber 同源運行時 /api 下，GET fs/home 取得主目錄，POST fs/mkdir 提交 JSON {\"path\":\"目錄絕對路徑\"}，GET config/settings 讀取 projects，缺少專案時 PUT config/settings 追加專案和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用於恢復歷史。授權僅對目前帳號生效。載入失敗請檢查授權和目錄權限後重連，勿重復提交任務。",
+    "ja": "API · VOS の読み取り専用アクセス。1ページ100件。権限と書き込み先を確認し、重複送信を避けます。 VOS Bearer /v1000 · GET app/routes (pinned) · GET app/list (page ≥ 0) · GET app-store/catalog/list_apps (page ≥ 1, force_refresh=true, upgradable, caps_compatible) · OpenChamber /api · GET fs/home · POST fs/mkdir {path} · GET/PUT config/settings {projects, projectAdditions} · GET session?limit=500 · GET session/{id} · GET session/{id}/message?limit=200&order=desc",
+    "ko": "API · VOS 읽기 전용 접근. 페이지당 100개. 권한과 쓰기 경로를 확인하고 중복 전송을 피하세요. VOS Bearer /v1000 · GET app/routes (pinned) · GET app/list (page ≥ 0) · GET app-store/catalog/list_apps (page ≥ 1, force_refresh=true, upgradable, caps_compatible) · OpenChamber /api · GET fs/home · POST fs/mkdir {path} · GET/PUT config/settings {projects, projectAdditions} · GET session?limit=500 · GET session/{id} · GET session/{id}/message?limit=200&order=desc",
+    "ru": "API · Чтение VOS по 100 записей. Проверьте права записи и не дублируйте запросы. VOS Bearer /v1000 · GET app/routes (pinned) · GET app/list (page ≥ 0) · GET app-store/catalog/list_apps (page ≥ 1, force_refresh=true, upgradable, caps_compatible) · OpenChamber /api · GET fs/home · POST fs/mkdir {path} · GET/PUT config/settings {projects, projectAdditions} · GET session?limit=500 · GET session/{id} · GET session/{id}/message?limit=200&order=desc",
+    "fr": "API · Lecture VOS par page de 100. Vérifiez les droits d’écriture et évitez les doublons. VOS Bearer /v1000 · GET app/routes (pinned) · GET app/list (page ≥ 0) · GET app-store/catalog/list_apps (page ≥ 1, force_refresh=true, upgradable, caps_compatible) · OpenChamber /api · GET fs/home · POST fs/mkdir {path} · GET/PUT config/settings {projects, projectAdditions} · GET session?limit=500 · GET session/{id} · GET session/{id}/message?limit=200&order=desc"
+  },
+  "模型与推理": {
+    "zh-TW": "模型與推理",
+    "ja": "モデルと推論",
+    "ko": "모델 및 추론",
+    "ru": "Модели и вывод",
+    "fr": "Modèles et inférence"
+  },
+  "开发工具": {
+    "zh-TW": "開發工具",
+    "ja": "開発ツール",
+    "ko": "개발 도구",
+    "ru": "Разработка",
+    "fr": "Développement"
+  },
+  "影音创作": {
+    "zh-TW": "影音創作",
+    "ja": "メディア制作",
+    "ko": "미디어 제작",
+    "ru": "Мультимедиа",
+    "fr": "Multimédia"
+  },
+  "知识与办公": {
+    "zh-TW": "知識與辦公",
+    "ja": "知識とオフィス",
+    "ko": "지식 및 사무",
+    "ru": "Знания и офис",
+    "fr": "Bureautique"
+  },
+  "其他应用": {
+    "zh-TW": "其他應用程式",
+    "ja": "その他",
+    "ko": "기타 앱",
+    "ru": "Другие",
+    "fr": "Autres"
+  },
+  "{n} 个应用　 /　 {w} 个窗口已打开": {
+    "zh-TW": "{n} 個應用程式　 /　 {w} 個視窗已開啟",
+    "ja": "アプリ {n} 件 / ウィンドウ {w} 件",
+    "ko": "앱 {n}개 / 열린 창 {w}개",
+    "ru": "Приложений: {n} / Окон: {w}",
+    "fr": "Applications : {n} / Fenêtres : {w}"
+  },
+  "{n} 个页面": {
+    "zh-TW": "{n} 個頁面",
+    "ja": "{n} ページ",
+    "ko": "페이지 {n}개",
+    "ru": "Страниц: {n}",
+    "fr": "Pages : {n}"
+  },
+  "在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。": {
+    "zh-TW": "在 VOS 頂端切換語言，工作台會立即同步，保留草稿、對話和已開啟的視窗。內嵌應用程式各自管理顯示語言。",
+    "ja": "VOS の上部で言語を切り替えると、下書き、会話、開いているウィンドウを維持したまま表示言語が変わります。埋め込みアプリの言語は各アプリが管理します。",
+    "ko": "VOS 상단에서 언어를 변경하면 초안, 대화 및 열린 창을 유지한 채 작업 공간에 바로 반영됩니다. 내장 앱의 언어는 각 앱에서 관리합니다.",
+    "ru": "Смените язык на верхней панели VOS. Язык рабочей области изменится сразу. Черновик, диалог и открытые окна сохранятся. Встроенные приложения управляют языком самостоятельно.",
+    "fr": "Changez la langue dans la barre supérieure de VOS. L’espace de travail change aussitôt de langue et conserve votre brouillon, la conversation et les fenêtres ouvertes. Chaque application intégrée gère sa propre langue."
+  }
+}
