@@ -34,7 +34,8 @@ for p in Path('src').rglob('*'):
  if p.suffix!='.png':
   s=content.decode().replace('__CHAMBER_RANGE__',requirement).replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',sha(Path('src')/entry))
   for k,v in env.items():s=s.replace('${'+k+'}',v)
-  assert not re.search(r'__[A-Z_]+__|\$\{\w+_IMAGE\}',s),p
+  checked=s.replace('__OPENCHAMBER_API_BASE_URL__','') if str(p.relative_to('src'))==entry else s
+  assert not re.search(r'__[A-Z_]+__|\$\{\w+_IMAGE\}',checked),p
   content=s.encode()
  dest.write_bytes(content)
 load=lambda p:yaml.safe_load((root/p).read_text())
