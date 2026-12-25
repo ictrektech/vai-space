@@ -49,3 +49,5 @@
 在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。
 
 接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {"path":"目录绝对路径"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。
+
+回复时可以继续输入。回车排队发送，Ctrl / ⌘ + 回车引导当前任务，Shift + 回车换行。追问沿用当前账号和会话。POST session/{id}/prompt 的 JSON 中 text 为追问正文，delivery 取 steer（引导）或 queue（排队）。如未确认，请先在完整会话里核对。输入「那打开应用名吧」可在本空间打开已安装且有权限的应用，左侧「打开的窗口」显示实际入口，重名时请选定应用。

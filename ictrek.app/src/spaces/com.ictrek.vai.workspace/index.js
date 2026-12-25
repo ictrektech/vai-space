@@ -573,7 +573,8 @@ function mount(ctx) {
         return obj.data??obj
       }
       status.textContent=tr('正在读取此账号可用的模型…','Loading models for your account…')
-      await a.call('plugin')
+      // Warm providers without blocking models already available.
+      a.call('plugin').catch(()=>{})
       for(let i=0;i<12&&agent===a;i++){
         const models=await a.call('model?types=chat')
         a.models=models.filter(m=>m.enabled!==false&&m.status!=='deprecated'&&m.providerID&&m.modelID)
@@ -628,6 +629,20 @@ function mount(ctx) {
       }
       const isVAI=s=>/^ses_[\w-]+$/.test(s.id)&&!s.time?.archived&&!s.parentID&&
         (s.location?.directory===a.project.path||s.title?.startsWith('VAI · '))
+      function transcript(rows){
+        const fragment=document.createDocumentFragment()
+        for(const m of rows.slice().reverse()){
+          if(m.type==='user')text(fragment,m.text?.replace(/^\$vos-platform [\w.-]+: /,''),'ask')
+          if(m.type==='assistant'){
+            const src=(m.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('\n')
+            if(src){
+              formatAnswer(el(fragment,'div','reply'),src)
+              shareReply(fragment,src)
+            }
+          }
+        }
+        return fragment
+      }
       async function resume(id){
         if(a.stage!=='choose')return
         a.stage='loading'
@@ -638,17 +653,7 @@ function mount(ctx) {
           if(s.id!==id||!isVAI(s))throw Error()
           const rows=await a.call(path+'/message?limit=200&order=desc')
           if(agent!==a)return
-          const fragment=document.createDocumentFragment()
-          for(const m of rows.reverse()){
-            if(m.type==='user')text(fragment,m.text?.replace(/^\$vos-platform [\w.-]+: /,''),'ask')
-            if(m.type==='assistant'){
-              const src=(m.content||[]).filter(p=>p.type==='text').map(p=>p.text).join('\n')
-              if(src){
-                formatAnswer(el(fragment,'div','reply'),src)
-                shareReply(fragment,src)
-              }
-            }
-          }
+          const fragment=transcript(rows)
           const i=a.models.findIndex(m=>m.modelID===s.model?.id&&m.providerID===s.model?.providerID)
           a.choice=i<0?'':String(i)
           a.session=id
@@ -707,6 +712,9 @@ function mount(ctx) {
         const m=a.models[a.choice]
         if(!m)return
         a.stage='sending'
+        const followups=[]
+        let pending=false
+        draft=''
         reset.disabled=native.disabled=true
         feedback.textContent=tr('正在连接会话…','Connecting…')
         let sent=false
@@ -721,7 +729,7 @@ function mount(ctx) {
           const path='session/'+a.session
           const check=await a.call(path)
           if(check.model?.id!==m.modelID||check.model?.providerID!==m.providerID)throw Error()
-          const history=()=>a.call(path+'/message?limit=50&order=desc')
+          const history=()=>a.call(path+'/message?limit=200&order=desc')
           const previous=new Set((await history()).map(x=>x.id))
           const signal=AbortSignal.any([a.ctl.signal,turn.signal])
           const events=fetch(base.href+'/api/event',{signal,credentials:'same-origin',redirect:'error',headers:{Accept:'text/event-stream'}}).catch(()=>null)
@@ -777,14 +785,52 @@ function mount(ctx) {
           await a.call(path+'/prompt',{text:task})
           if(agent!==a)return
           if(opening!==prompt)workspaceAction(opening,true)
-          if(draft.trim()===prompt)draft=''
+          a.follow=async delivery=>{
+            const value=draft.trim()
+            if(pending||!value||agent!==a||turn.signal.aborted||workspaceAction(value))return
+            pending=true
+            try{
+              await a.call(path+'/prompt',{text:value,delivery})
+              if(agent!==a)return
+              followups.push(value)
+              if(draft.trim()===value){
+                draft=''
+                const field=root.querySelector('.desk textarea')
+                if(field){field.value='';field.focus({preventScroll:true})}
+              }
+              text(thread,value,'ask')
+              feedback.textContent=delivery==='steer'?tr('已提交引导','Guidance submitted'):tr('已排队，等待当前回复结束','Queued for the next turn')
+              follow()
+            }catch{
+              if(agent===a)feedback.textContent=tr('追问未确认，请在完整会话核对后再重试。','Follow-up unconfirmed. Check the full session before retrying.')
+            }finally{pending=false}
+          }
           repaintChat()
           native.hidden=false
           stop.hidden=stop.disabled=native.disabled=false
           feedback.textContent=tr('正在处理…','Working…')
           for(let i=0;i<600;i++){
             await pause(1500)
+            const count=followups.length
             const rows=await history()
+            if(pending||count!==followups.length)continue
+            if(count){
+              // Delivery order can differ from submission order when steering a queued turn.
+              const waiting=[task,...followups]
+              const recent=rows.filter(x=>!previous.has(x.id))
+              for(const row of recent){
+                if(row.type!=='user')continue
+                const index=waiting.indexOf(row.text)
+                if(index>=0)waiting.splice(index,1)
+              }
+              const lastUser=recent.findIndex(x=>x.type==='user')
+              if(waiting.length||lastUser<1||!recent.slice(0,lastUser).some(x=>x.type==='idle'))continue
+              turn.abort()
+              thread.replaceChildren(transcript(rows))
+              feedback.textContent=''
+              follow()
+              return
+            }
             const start=rows.findIndex(x=>x.type==='user'&&!previous.has(x.id)&&x.text===task)
             if(start<0)continue
             const current=rows.slice(0,start).reverse()
@@ -813,9 +859,11 @@ function mount(ctx) {
           throw Error()
         }catch{
           if(agent!==a)return
-          feedback.textContent=sent?tr('请在完整会话检查执行结果，避免重复提交。','Check the full session before resending.'):tr('未提交，请检查模型和授权或新建会话。','Not sent. Check model and authorization or start a new chat.')
+          if(!sent&&!draft)draft=prompt
+          feedback.textContent=sent?tr('请在完整会话检查执行结果，避免重复提交。','Check the full session before resending.'):tr('会话准备失败，消息未发送。请检查 OpenChamber 工作区状态。','Session setup failed. Message not sent. Check the OpenChamber workspace.')
         }finally{
           turn.abort()
+          a.follow=null
           a.stage='choose'
           stop.hidden=true
           reset.hidden=native.hidden=!a.session
@@ -840,20 +888,40 @@ function mount(ctx) {
   }
   function workspaceAction(prompt,keepChat=false){
     if(/[\r\n]/.test(prompt))return false
-    const match=prompt.match(/^(?:请|帮我|请帮我)?(?:打开|启动|进入|切换到|open\s+|launch\s+)(.+?)[。！!]?$/i)
+    // Only the user's command may navigate, and only to a live catalog entry.
+    const match=prompt.match(/^(?:(?:好的?|那就?|那么|行)[，,\s]*)?(?:能否|可不可以|可以|能不能)?(?:请帮我|帮我|请|给我|麻烦你?)?(?:在(?:当前|这里|VAI\s*空间)(?:里|中)?)?(?:打开|启动|进入|切换到|(?:please\s+)?(?:open|launch|switch to)\s+)(?:一下|下)?\s*(.+?)(?:吧|呀|啊|好吗|吗|please)?[。！!？?，,]*$/i)
     if(!match)return false
-    const norm=v=>String(v).toLowerCase().replace(/[\s_-]/g,'')
-    const targets=match[1].replace(/^(?:分屏|同时)/,'').split(/和|以及|、|\s+and\s+/i)
+    const norm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s_\-「」“”"']/g,'')
+    const name=match[1].replace(/^(?:分屏|同时)/,'')
+    const resolve=target=>{
+      const key=norm(target)
+      if(!key)return []
+      const exact=[],pages=[],partial=[]
+      for(const app of apps){
+        const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
+        const aliases=[app.appId,app.name,app.appId.split('.').pop()].map(norm)
+        if(aliases.includes(key))exact.push(pageKey(app,page))
+        if(key.length>=2&&aliases.slice(1).some(x=>x.includes(key)))partial.push(pageKey(app,page))
+        for(const p of app.pages)if(norm(p.title)===key)pages.push(pageKey(app,p))
+      }
+      return exact.length?exact:pages.length?pages:partial
+    }
+    const whole=resolve(name)
+    const targets=whole.length?[name]:name.split(/以及|和|、|\s+and\s+/i)
     if(targets.length>2)return false
     const keys=[]
     for(const target of targets){
-      const key=norm(target)
-      const matches=apps.flatMap(app=>{
-        const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
-        if([app.appId,app.name,app.appId.split('.').pop()].some(x=>norm(x)===key))return [pageKey(app,page)]
-        return app.pages.filter(p=>norm(p.title)===key).map(p=>pageKey(app,p))
-      })
-      if(matches.length!==1)return false
+      const matches=resolve(target)
+      if(!matches.length)return false
+      if(matches.length>1){
+        if(keepChat)return false
+        const anchor=root.querySelector('.desk textarea')
+        menu(anchor,matches.map(key=>{
+          const {app,page}=lookup(key)
+          return [app.name+' / '+page.title,()=>{draft='';go(key)}]
+        }))
+        return true
+      }
       keys.push(matches[0])
     }
     if(!keepChat){
@@ -1043,6 +1111,20 @@ function mount(ctx) {
         const load=action(tools,a?tr('连接中…','Connecting…'):tr('选择模型','Choose model'),connectAgent,'subtle load-models')
         load.disabled=!!a
       }
+      if(a?.follow){
+        input.placeholder=tr('补充要求或继续提问…','Add guidance or ask a follow-up…')
+        tools.classList.add('following')
+        const steer=action(tools,tr('引导','Steer'),()=>a.follow?.('steer'),'subtle steer')
+        steer.title=tr('将补充要求交给正在执行的任务','Guide the running task')
+        const queue=action(tools,tr('排队发送','Queue'),()=>a.follow?.('queue'),'primary queue')
+        input.onkeydown=e=>{
+          if(e.key!=='Enter'||e.shiftKey||e.isComposing)return
+          e.preventDefault()
+          if(!e.repeat)(e.metaKey||e.ctrlKey?steer:queue).click()
+        }
+        text(box,tr('回车排队 · Ctrl / ⌘ + 回车引导当前任务 · Shift + 回车换行','Enter queues · Ctrl / ⌘ + Enter steers · Shift + Enter adds a line'),'cost-note')
+        return
+      }
       const start=btn(tools,'send',tr('发送','Send'),'send',()=>{
         const prompt=draft.trim()
         if(workspaceAction(prompt))return
@@ -1051,7 +1133,7 @@ function mount(ctx) {
         if(!prompt){input.focus();return}
         a.send(prompt)
       })
-      start.disabled=input.disabled=!!sending
+      start.disabled=!!sending
       if(a?.send)text(box,tr('使用当前账号的工具权限。外部模型可能联网并计费。','Tools use your account permissions. External models may incur charges.'),'cost-note')
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();start.click()}}
       return
@@ -1306,6 +1388,8 @@ function mount(ctx) {
       tr("接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {\"path\":\"目录绝对路径\"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。","API reference · Read-only VOS Bearer requests under /v1000 use GET app/routes (pinned), app/list (page starts at 0) and app-store/catalog/list_apps (page starts at 1). Pages hold 100 records. Manual refresh adds force_refresh=true to the first catalog request. Matches require an installed app with upgradable and caps_compatible both true. In the authorized same-origin OpenChamber runtime under /api, GET fs/home returns the home directory. POST fs/mkdir accepts a JSON path field with the absolute directory. GET config/settings reads projects. PUT config/settings adds the missing project with projectAdditions. GET session?limit=500, GET session/{id} and GET session/{id}/message?limit=200&order=desc restore history for the current account. Check consent and directory permissions before reconnecting. Do not resubmit a task after a load error."),
       tr('例如输入「打开 V-Office 并列出我能看到的文档数量」。空间按当前账号的应用目录打开匹配的页面。涉及应用的请求可附带服务名，由智能体按已接入的工具和权限处理。工具不可用时请到对应应用操作。单独输入「打开 应用名」可直接打开，两个名称用「和」连接可分屏。提交结果不确定时先检查完整会话，避免重复执行。','Try “Open V-Office and then count my accessible documents”. The workspace matches pages against your own catalog. A named app can add a service hint to the prompt. Work depends on the tools and permissions available to the agent. If a tool is missing, use the app directly. Type “Open app name” for direct navigation or join two names with “and” for split view. Check the full session before retrying an uncertain submission.'),
       tr('助手使用当前账号授权的同源 OpenChamber 会话。模型列表、会话创建、提交、事件、历史与中断分别使用 GET model、POST openchamber/sessions、POST session/{id}/prompt、GET event、GET session/{id}/message、POST session/{id}/interrupt，均位于应用的运行时 API 下。断流后读取会话记录，不自动重发。空间不提供新的外部 API。','The assistant uses your authorized same-origin OpenChamber session. Model listing, session creation, prompts, events, history and interrupts use GET model, POST openchamber/sessions, POST session/{id}/prompt, GET event, GET session/{id}/message and POST session/{id}/interrupt under the app runtime API. Stream disconnects fall back to session history without resubmission. The space exposes no new external API.'),
+      tr('输入「那打开应用名吧」即可在这里打开当前账号可见的应用。重名时请选定入口。左侧「打开的窗口」显示空间内的页面。','Type “Open app name” to launch a visible app here. Choose an entry for ambiguous names. Open windows lists pages inside this space.'),
+      tr('回复中可继续输入。回车排队发送，Ctrl / ⌘ + 回车引导当前任务，Shift + 回车换行。追问复用当前会话 POST session/{id}/prompt，JSON 的 text 为追问，delivery 为 steer（引导）或 queue（排队）。请在完整会话核对未确认的提交。','Keep typing during a reply. Enter queues, Ctrl / ⌘ + Enter steers and Shift + Enter adds a line. Follow-ups use POST session/{id}/prompt with JSON text and delivery set to steer or queue. Check unconfirmed submissions in the full session.'),
       tr('使用调度器问答时选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。','For Scheduler chat, choose a model and press Enter to send or Shift + Enter for a new line. Open Assistant with Ctrl / ⌘ + Shift + K. Only your draft and last ten messages are sent. Non-local models prompt before sending. Stopping the wait may not stop inference.'),
       tr('任务中心按应用与状态筛选，点任务查看结果。模型与算力显示有权查看的节点采样。数据约每 45 秒刷新。Meeting 可选只读 Key，退出空间即清除。','Filter Tasks by app and status. Open a task for results. Models & compute shows authorized samples. Data refreshes about every 45 seconds. The optional Meeting read key clears on exit.'),
       tr('文件传递每次最多 20 MiB。选文档或生成图片，确认目标后创建副本、参考图或知识条目。项目只保存本机笔记、模型选择和引用。保存窗口后可恢复页面与分屏。','Send one file up to 20 MiB as a copy, image input or knowledge entry. Projects keep notes, model choices and references locally. Save windows to restore pages and split view.'),

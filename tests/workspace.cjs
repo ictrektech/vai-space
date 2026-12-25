@@ -37,13 +37,19 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  await page.route('**/v1000/app/routes',async r=>r.fulfill({json:{data:{apps:[{app_id:'com.ictrek.vai-space',pinned:await page.evaluate(()=>window.testUser==='one')}]}}}))
  await page.route('**/v1000/app/list?*',r=>r.fulfill({json:{data:{total:1,data:new URL(r.request().url()).searchParams.get('page')==='0'?[{app_id:'com.ictrek.pgv',version:'1.0'}]:[]}}}))
  await page.route('**/v1000/app-store/catalog/list_apps?*',r=>r.fulfill({json:{data:{total:1,items:[{app_id:'com.ictrek.pgv',upgradable:true,caps_compatible:true,latest_version:'1.1'}]}}}))
- await page.goto('https://workspace.test/')
+ const agent=process.argv.includes('--agent')
+ await page.goto('https://workspace.test/'+(agent?'?agent':''))
  await page.addStyleTag({path:root+'style.css'})
  await page.evaluate(async ([code,icon])=>{
    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
    const {default:space}=await import(url)
    const app=(name,i)=>({appId:'com.ictrek.'+name,name,icon,pages:['main','guide'].slice(0,i?1:2).map(id=>({pageId:id,embed:true,title:name+' '+id,iframeSrc:'/app/'+name+'/'+id}))})
    window.rows=['pgv','v-scheduler','hybrag','OpenChamber','v-voice','image-studio','v-office','ZCode'].map(app)
+   if(location.search==='?agent'){
+     rows.push({...app('ai-album',1),name:'AI相册'})
+     rows[3].appId='com.ictrek.openchamber'
+     rows[3].pages[0].iframeSrc='/app/com.ictrek.openchamber/'
+   }
    rows.push({appId:'empty',pages:[]},app('vai-space',0),{appId:'bad',name:'bad',pages:[{pageId:'x',embed:true,iframeSrc:'https://example.org'}]})
    const store=new Map(),handlers={}
    let path='',change
@@ -66,6 +72,50 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
   }
  }
  await page.locator('.desk .task').first().waitFor()
+ if(agent){
+   const received=[],log=[]
+   await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
+   await page.route('**/runtime/test/api/**',r=>{
+     const path=r.request().url().split('/api/')[1].split('?')[0]
+     if(path.endsWith('/prompt')){
+       const body=r.request().postDataJSON()
+       received.push(body)
+       log.unshift({id:String(received.length),type:'user',text:body.text})
+       return r.fulfill({status:204})
+     }
+     const data={
+       plugin:[],model:[{providerID:'local',modelID:'test'}],'fs/home':{home:'/home/test'},
+       'fs/mkdir':{success:true,path:'/home/test/workspace/VAI Space'},
+       'config/settings':{projects:[{path:'/home/test/workspace/VAI Space',id:'project'}]},
+       'openchamber/sessions':{sessionId:'ses_test'},'session/ses_test':{model:{providerID:'local',id:'test'}},
+       'session/ses_test/message':log
+     }[path]
+     return r.fulfill({json:data||{}})
+   })
+   await click('.load-models')
+   await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   await click('.agent-model')
+   const field=page.locator('.desk textarea')
+   await field.fill('first');await field.press('Enter')
+   await page.locator('.steer').waitFor()
+   await field.fill('adjust');await field.press('Control+Enter')
+   await page.getByText('已提交引导',{exact:true}).waitFor()
+   await field.fill('next');await field.press('Enter')
+   await page.getByText('已排队，等待当前回复结束',{exact:true}).waitFor()
+   assert.deepEqual(received,[{text:'first'},{text:'adjust',delivery:'steer'},{text:'next',delivery:'queue'}])
+   await field.fill('draft')
+   log.unshift({type:'idle',id:'5'},{type:'assistant',id:'4',content:[{type:'text',text:'finished'}]})
+   await page.getByText('finished',{exact:true}).waitFor()
+   assert.equal(await field.inputValue(),'draft')
+   assert.deepEqual(errors,[])
+   await field.fill('那打开ai相册吧');await field.press('Enter')
+   await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   await page.locator('.surface:visible iframe[src$="/app/ai-album/main"]').waitFor()
+   assert.equal(received.length,3)
+   assert.equal(await page.locator('aside').getByText('AI相册',{exact:true}).count(),1)
+   console.log('PASS steer, queue, transcript, next draft')
+   return
+ }
  assert.equal(await n('.modelpick option'),2)
  await click('aside [title="项目"]')
  await page.fill('.projects input','Example')
