@@ -18,11 +18,11 @@ Install the stable pull package on a space-aware VOS device. Select the CPU prof
 
 从「工作台」发起对话，或在任意应用上方打开「AI 助手」。进入「任务中心」可读取转写稿并经「传递」加入草稿，回答可另存到 V-Office。项目按浏览器与账号保存引用、笔记和分屏入口。在商店安装 VAI 空间时可一并安装 OpenChamber。已有兼容安装可复用。缺少该应用时，仍可使用已安装应用和 V-Scheduler 快速问答。参见中英文指南中的授权、范围与费用说明。
 
-在「工作台」选「ViviChamber · 智能体」，输入任务并按回车。首次在 VOS 核对权限，可勾选 90 天内不再询问。取消会保留草稿。选择供应商与模型，核对费用后点「发送」。在助手里看流式回答和工具名称，继续追问沿用同一会话。用「完整会话」处理权限请求，用「返回助手」继续。收起不会停止任务。点「新会话」可换模型，原会话仍保存在 OpenChamber。
+在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。
 
 例如输入「打开 V-Office 并列出我能看到的文档数量」。空间按当前账号的应用目录打开匹配的页面。涉及应用的请求可附带服务名，由智能体按已接入的工具和权限处理。工具不可用时请到对应应用操作。单独输入「打开 应用名」可直接打开，两个名称用「和」连接可分屏。提交结果不确定时先检查完整会话，避免重复执行。
 
-In Workspace, choose ViviChamber · Agent, describe a task and press Enter. Review the VOS permissions and optionally remember consent for 90 days. Canceling keeps the draft. Choose a provider and model, check costs and click Send. Watch the streamed answer and tool names, then ask a follow-up in the same session. Review permissions in Full session and choose Back to chat. Minimizing continues the task. New chat lets you switch models and keeps the previous session in OpenChamber.
+Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.
 
 Try “Open V-Office and then count my accessible documents”. The workspace matches pages against your own catalog. A named app can add a service hint to the prompt. Work depends on the tools and permissions available to the agent. If a tool is missing, use the app directly. Type “Open app name” for direct navigation or join two names with “and” for split view. Check the full session before retrying an uncertain submission.
 

@@ -196,24 +196,30 @@
 .vai35 .title{font-size:12px}
 .vai35 .modelpick{max-width:53%}
 }
-.vai35 .composer .modelpick{field-sizing:content;max-width:min(54%,320px);width:auto}
 .vai35 .composer textarea{resize:none}
 .vai35 .preview{display:block;max-width:100%;max-height:68vh;margin:16px auto;border-radius:12px}
 .vai35 .notice{color:var(--accent,#7862ea);font-size:14px}
 .vai35 .notice:empty{display:none}
 .vai35 .composer textarea{box-sizing:border-box;min-width:0;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
-.vai35 .composer .mode{width:auto;max-width:56%;border:none;background:var(--wash);color:var(--blue);border-radius:12px;padding:8px}
-.vai35 .composer .mode:has(+.modelpick){max-width:30%}
-.vai35 .composer .mode+.modelpick{max-width:36%}
-.vai35 .agent{width:min(620px,95vw)}
-.vai35 .agent-form .pick{width:100%;margin:14px 0}
-.vai35 .agent.live{width:96vw;height:94dvh;max-height:96dvh;padding:12px}
-.vai35 .agent.live>.flexrow{margin:0 5px 10px}
-.vai35 .agent.live iframe{width:100%;height:calc(100% - 44px);border:0}
 .vai35 .stream{border-left:2px solid var(--blue);padding-left:12px}
-@media(max-width:540px){.vai35 .composer .flexrow{flex-wrap:wrap}.vai35 .composer .mode:has(+.modelpick){max-width:43%}.vai35 .composer .mode+.modelpick{order:4;max-width:100%}}
-.vai35 .agent .tool{font:12px/1.6 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
-.vai35 .agent .thread{max-height:40dvh}
-.vai35 .agent-form textarea{width:100%;resize:vertical;overflow-x:hidden}
-.vai35 .agent-form .primary{margin-left:auto}
-.vai35 .agent-form .feedback:empty{display:none}
+.vai35 .agent .tool-progress{font:12px/1.6 ui-monospace,monospace;color:var(--sub);overflow-wrap:anywhere}
+.vai35 .agent :is(.tool-progress,.feedback):empty,.vai35 .agent .flexrow:not(:has(button:not([hidden]))),.vai35 .has-chat .lead{display:none}
+.vai35 .desk .thread{max-height:46dvh;overflow:auto;scrollbar-width:thin}
+.vai35 .desk.has-chat{margin-top:12px}
+.vai35 .agent .flexrow{justify-content:flex-end;margin:4px 0 8px}
+.vai35 .agent .feedback{font-size:13px;color:var(--sub)}
+.vai35 .composer .load-models{font-size:14px;color:var(--ink);white-space:nowrap}
+.vai35 .load-models:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 3px 0 1px}
+.vai35 .cost-note{color:var(--sub);font-size:12px;margin:8px 6px 0}
+.vai35 .session-view{position:absolute;inset:0;z-index:50;background:var(--panel);padding:12px}
+.vai35 .session-view iframe{width:100%;height:calc(100% - 44px);border:0}
+.vai35 .composer .load-models{max-width:72%;min-width:0}
+.vai35 .load-models span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vai35 .load-models:after{flex:none}
+.vai35 .model-options{border-top:1px solid var(--line);margin-top:12px;padding:12px 0 0}
+.vai35 .model-options .field{width:100%;padding:9px 12px;background:var(--wash);border-color:transparent}
+.vai35 .choices{max-height:clamp(130px,26dvh,255px);overflow:auto;margin-top:6px;scrollbar-width:thin;overscroll-behavior:contain}
+.vai35 .choices .agent-model{width:100%;padding:10px 12px;justify-content:space-between;text-align:left;gap:16px;border-radius:9px;font-size:14px}
+.vai35 .agent-model span{overflow-wrap:anywhere}
+.vai35 .agent-model small{color:var(--sub);margin-left:auto}
+.vai35 .choices .agent-model:is(:hover,[aria-pressed=true]){color:var(--blue);background:var(--wash)}

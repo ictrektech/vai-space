@@ -498,39 +498,32 @@ function mount(ctx) {
     const a=agent
     agent=null
     if(!a)return
-    a.ctl.abort();a.detach?.();a.panel.remove()
+    a.ctl.abort();a.detach?.();a.view.remove();a.panel.remove()
     if(!windows.size)releaseShell()
-  }
-  function showAgent(a){
-    if(!a.panel.open)a.panel.showModal()
   }
   // Authorize a separate view. Never navigate or read another open editor.
   async function connectAgent(){
     const app=chamber()
     if(!app||!user)return
-    root.querySelector('.chatbox[open]')?.close()
-    if(agent){
-      if(agent.stage==='choose')agent.form.querySelector('textarea').value=draft
-      showAgent(agent);return
-    }
+    if(agent)return
     const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
     const entry=new URL(page.iframeSrc,location.origin)
     if(entry.origin!==location.origin||entry.pathname!=='/app/com.ictrek.openchamber/')return message(tr('请在应用中心打开 OpenChamber','Open OpenChamber in the app library'))
-    const panel=el(root,'dialog','sheet agent')
-    const a=agent={panel,entry,ctl:new AbortController(),stage:'connect'}
-    const head=row(panel)
-    el(head,'h2','',tr('AI 助手 · ViviChamber','Assistant · ViviChamber'))
-    btn(head,'tiny',tr('收起','Minimize'),'close',()=>panel.close())
+    const panel=document.createElement('div')
+    panel.className='agent'
+    const view=el(root,'div','session-view')
+    view.hidden=true
+    const a=agent={panel,view,entry,ctl:new AbortController(),stage:'connect',choice:''}
+    action(view,tr('返回助手','Back to chat'),()=>view.hidden=true)
+    repaintChat()
     const status=text(panel,tr('正在连接本机的 OpenChamber，请在 VOS 弹窗中核对授权。','Connecting to OpenChamber. Review permissions in the VOS dialog.'))
     const retry=action(panel,tr('重新连接','Reconnect'),()=>{disposeAgent();connectAgent()})
     retry.hidden=true
-    panel.oncancel=()=>{if(a.stage==='connect')disposeAgent()}
-    panel.onclose=()=>{if(a.stage==='connect'&&agent===a)disposeAgent()}
-    showAgent(a)
+    const cancel=action(panel,tr('取消连接','Cancel connection'),()=>{disposeAgent();repaintChat()})
     try{
       const api=await nativeBridge()
       if(agent!==a)return
-      const f=a.frame=el(panel,'iframe')
+      const f=a.frame=el(view,'iframe')
       f.title='ViviChamber';f.src=entry.href;f.hidden=true
       a.detach=api.attachIframe(f,{appId:app.appId,pageId:page.pageId})
       if(!['attached','already-attached'].includes(a.detach?.status))throw Error()
@@ -573,58 +566,38 @@ function mount(ctx) {
       if(agent!==a)return
       if(!a.models.length)throw Error()
       a.stage='choose'
-      status.remove();retry.remove()
-      const thread=el(panel,'div','thread')
-      const form=a.form=el(panel,'div','agent-form')
-      const input=el(form,'textarea','field')
-      input.rows=3;input.maxLength=12000;input.value=draft
-      input.placeholder=tr('描述要完成的任务','Describe the work to do')
-      input.oninput=()=>{draft=input.value;root.querySelectorAll('.composer textarea').forEach(t=>t.value=draft)}
-      const pick=choose(form,tr('智能体模型','Agent model'))
-      option(pick,'',tr('选择供应商和模型','Choose provider and model'))
-      for(const [i,m] of a.models.entries()){
-        const opt=option(pick,String(i),m.modelID.startsWith(m.providerID+'/')?m.modelID:m.providerID+' / '+m.modelID)
-        if(m.providerID==='v-scheduler'&&m.modelID===model)opt.selected=true
-      }
-      const note=text(form,tr('提到应用时会附加对应服务名。模型可能联网并计费。工具使用当前账号的应用权限，需确认的操作请在完整会话中核对。','Named apps add a service hint. Models may use external services and incur charges. Review tool permissions in the full session.'))
-      const actions=row(form)
-      const feedback=text(form,'','feedback')
+      status.remove();retry.remove();cancel.remove()
+      const thread=a.thread=el(panel,'div','thread')
+      const feedback=text(panel,'','feedback')
+      const actions=row(panel)
       const native=action(actions,tr('完整会话','Full session'),()=>{
         if(a.session){
           const url=new URL(entry);url.searchParams.set('session',a.session)
           if(f.src!==url.href)f.src=url.href
         }
-        full(true)
+        view.hidden=false;f.hidden=false
       })
-      const back=action(head,tr('返回助手','Back to chat'),()=>full(false))
-      function full(on){
-        panel.classList.toggle('live',on)
-        thread.hidden=form.hidden=on
-        f.hidden=back.hidden=!on
-      }
-      full(false)
-      const reset=action(actions,tr('新会话','New chat'),()=>{
+      const reset=a.reset=action(actions,tr('新会话','New chat'),()=>{
         if(a.stage!=='choose')return
-        a.session=null;pick.disabled=false;thread.replaceChildren();feedback.textContent=''
-        note.hidden=false;reset.hidden=true
+        a.session=null;thread.replaceChildren();feedback.textContent=''
+        reset.hidden=native.hidden=true;repaintChat()
       })
-      reset.hidden=true
+      reset.hidden=native.hidden=true
       const stop=action(actions,tr('停止','Stop'),async()=>{
         stop.disabled=true
         try{await a.call('session/'+a.session+'/interrupt',{})}
         catch{feedback.textContent=tr('请进入完整会话检查任务状态','Check task status in the full session')}
       })
       stop.hidden=true
-      const submit=action(actions,tr('发送','Send'),async()=>{
-        const prompt=input.value.trim()
-        if(!prompt||a.stage!=='choose'){input.focus();return}
-        if(workspaceAction(prompt)){input.value='';return}
-        const m=a.models[pick.value]
-        if(!m){pick.focus();return}
+      a.send=async prompt=>{
+        if(!prompt||a.stage!=='choose')return
+        const m=a.models[a.choice]
+        if(!m)return
         a.stage='sending'
-        submit.disabled=input.disabled=pick.disabled=reset.disabled=native.disabled=true
+        reset.disabled=native.disabled=true
         feedback.textContent=tr('正在连接会话…','Connecting…')
         let sent=false
+        repaintChat()
         const turn=new AbortController()
         try{
           if(!a.session){
@@ -642,7 +615,8 @@ function mount(ctx) {
           await Promise.race([events,pause(2000)])
           if(agent!==a)return
           text(thread,prompt,'ask')
-          const tool=el(thread,'div','tool')
+          thread.closest('.desk')?.classList.add('has-chat')
+          const tool=el(thread,'div','tool-progress')
           const answer=text(thread,'','reply stream')
           const parts=new Map(),tools=new Map()
           const follow=()=>{thread.scrollTop=thread.scrollHeight}
@@ -686,12 +660,11 @@ function mount(ctx) {
           await a.call(path+'/prompt',{text:task})
           if(agent!==a)return
           if(opening!==prompt)workspaceAction(opening,true)
-          input.value=''
           if(draft.trim()===prompt)draft=''
           repaintChat()
-          note.hidden=true
+          native.hidden=false
           stop.hidden=stop.disabled=native.disabled=false
-          feedback.textContent=tr('执行中，可收起助手。需要授权时请打开完整会话。','Working. Minimize or open the full session to review requests.')
+          feedback.textContent=tr('正在处理…','Working…')
           for(let i=0;i<600;i++){
             await pause(1500)
             const rows=await history()
@@ -708,13 +681,14 @@ function mount(ctx) {
             answer.classList.remove('stream')
             answer.textContent=final||answer.textContent||tr('未返回正文，请查看完整会话。','No text returned. Check the full session.')
             feedback.textContent=''
+            formatAnswer(answer)
             if(final)action(thread,tr('传递回答','Send answer'),()=>transfer(localFile(new File([final],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
             const norm=v=>v.toLowerCase().replace(/[\s_-]/g,'')
             for(const app of apps){
               const name=app.name||app.appId
               if(![name,app.appId.split('.').pop()].some(v=>v.length>=3&&norm(prompt+' '+final).includes(norm(v))))continue
               const page=app.pages.find(p=>p.pageId===app.defaultPageId)||app.pages[0]
-              action(thread,tr('打开 ','Open ')+name,()=>{panel.close();go(pageKey(app,page))})
+              action(thread,tr('打开 ','Open ')+name,()=>go(pageKey(app,page)))
             }
             follow()
             return
@@ -727,18 +701,23 @@ function mount(ctx) {
           turn.abort()
           a.stage='choose'
           stop.hidden=true
-          reset.hidden=!a.session
-          pick.disabled=!!a.session
-          submit.disabled=input.disabled=reset.disabled=native.disabled=false
+          reset.hidden=native.hidden=!a.session
+          reset.disabled=native.disabled=false
+          if(agent===a){
+            repaintChat()
+            if(!selected&&section==='desk'&&!quick)root.querySelector('.desk textarea')?.focus({preventScroll:true})
+          }
         }
-      },'primary','send')
-      input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit.click()}}
-      input.focus()
+      }
+      repaintChat()
+      const selector=root.querySelector('.model-options input')
+      selector?.focus({preventScroll:true})
     }catch{
       if(agent!==a)return
       status.textContent=tr('未连接或没有可用模型。草稿已保留，请重新授权或检查 OpenChamber 设置。','Not connected or no models available. Draft kept. Reconnect or check OpenChamber settings.')
       retry.hidden=false
-      if(a.frame)action(panel,tr('查看应用','View app'),()=>{a.frame.hidden=false;panel.classList.add('live')})
+      if(modelList().length)action(panel,tr('使用本机问答模型','Use local chat models'),()=>{disposeAgent();quick=true;repaintChat()})
+      if(a.frame)action(panel,tr('查看应用','View app'),()=>{a.frame.hidden=false;view.hidden=false})
     }
   }
   function workspaceAction(prompt,keepChat=false){
@@ -760,7 +739,7 @@ function mount(ctx) {
       keys.push(matches[0])
     }
     if(!keepChat){
-      draft='';agent?.panel.close();root.querySelector('.chatbox[open]')?.close()
+      draft=''
     }
     if(keys[1]&&keys[1]!==keys[0]){launch(keys[1]);companion=keys[1]}
     go(keys[0]);return true
@@ -780,7 +759,7 @@ function mount(ctx) {
       const part=c?.delta?.content
       if(typeof part!=='string'||!part||job!==chatJob)return
       job.output+=part
-      const box=root.querySelector('.chatbox[open] .thread')
+      const box=root.querySelector('.desk .thread')
       if(!box)return
       const follow=box.scrollHeight-box.clientHeight-box.scrollTop<60
       box.querySelector('.stream').textContent=job.output
@@ -800,17 +779,23 @@ function mount(ctx) {
     }finally{reader.cancel().catch(()=>{})}
   }
   function assistant(){
-    if(chamber()&&!quick&&!chatJob)return connectAgent()
-    if(root.querySelector('.chatbox[open]'))return
-    const d=dialog(tr('AI 助手','Assistant'),true)
-    d.classList.add('chatbox');conversation(d);composer(d)
-    d.querySelector('textarea').focus()
+    home('desk')
+    ctx.setTimeout(()=>root.querySelector('.desk textarea')?.focus(),80)
+  }
+  function formatAnswer(node){
+    const content=node.textContent
+    node.replaceChildren()
+    for(const part of content.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)){
+      if(part.startsWith('**')&&part.endsWith('**')&&part.length>4)el(node,'strong','',part.slice(2,-2))
+      else if(part.startsWith('`')&&part.endsWith('`')&&part.length>2)el(node,'code','',part.slice(1,-1))
+      else node.append(part)
+    }
   }
   function conversation(p){
     const box=el(p,'div','thread')
-    if(chamber()&&!quick&&!chatJob)return
     for(const m of messages){
-      text(box,m.content,m.role==='user'?'ask':'reply')
+      const line=text(box,m.content,m.role==='user'?'ask':'reply')
+      if(m.role==='assistant')formatAnswer(line)
       if(m.role==='assistant')action(box,tr('传递回答','Send answer'),()=>transfer(localFile(new File([m.content],'VAI-'+Date.now()+'.md',{type:'text/markdown'}))),'subtle','file')
     }
     if(chatJob){
@@ -820,8 +805,6 @@ function mount(ctx) {
     box.scrollTop=box.scrollHeight
   }
   function repaintChat(){
-    const d=root.querySelector('.chatbox[open]')
-    if(d){d.querySelector('.thread')?.remove();d.querySelector('.composer')?.remove();conversation(d);composer(d)}
     if(!selected&&section==='desk')grid()
   }
   function composer(p){
@@ -839,25 +822,78 @@ function mount(ctx) {
       file.onchange=async()=>{const f=file.files[0];if(f)await toDraft(localFile(f))}
       file.click()
     })
-    if(chamber()&&!chatJob){
-      const mode=choose(tools,tr('执行方式','Mode'));mode.classList.add('mode')
-      option(mode,'agent',tr('ViviChamber · 智能体','ViviChamber · Agent'))
-      option(mode,'quick',tr('快速问答','Quick chat'))
-      mode.value=quick?'quick':'agent'
-      mode.onchange=()=>{quick=mode.value==='quick';repaintChat()}
-    }
     if(useAgent){
-      const start=btn(tools,'send',tr('继续到智能体','Continue to agent'),'send',()=>{
-        if(workspaceAction(draft.trim()))return
-        connectAgent()
+      const a=agent
+      const sending=a?.stage==='sending'
+      if(a?.send){
+        const selectedModel=a.models[a.choice]
+        const label=m=>m.modelID.startsWith(m.providerID+'/')?m.modelID.slice(m.providerID.length+1):m.modelID
+        const pick=action(tools,selectedModel?label(selectedModel):tr('选择模型','Choose model'),toggle,'subtle load-models')
+        pick.disabled=sending
+        const list=el(box,'div','model-options')
+        const search=el(list,'input','field')
+        search.type='search';search.placeholder=tr('搜索模型或供应商','Search models or providers')
+        search.setAttribute('aria-label',search.placeholder)
+        const choices=el(list,'div','choices')
+        function toggle(){
+          list.hidden=!list.hidden
+          pick.setAttribute('aria-expanded',String(!list.hidden))
+          if(!list.hidden)search.focus()
+        }
+        list.hidden=!!selectedModel
+        pick.setAttribute('aria-expanded',String(!list.hidden))
+        function filterModels(){
+          const term=search.value.trim().toLowerCase()
+          choices.replaceChildren()
+          for(const [i,m] of a.models.entries()){
+            if(!(m.providerID+' '+m.modelID).toLowerCase().includes(term))continue
+            const b=action(choices,label(m),()=>{
+              if(a.stage!=='choose')return
+              const change=a.choice!==String(i)
+              if(change&&a.session&&!window.confirm(tr('换模型会新建会话，原会话保存在 OpenChamber。继续吗？','Switch models in a new chat? The existing session stays in OpenChamber.')))return
+              a.choice=String(i)
+              if(change&&a.session)a.reset.click()
+              else repaintChat()
+              root.querySelector('.desk textarea')?.focus()
+            },'agent-model')
+            b.setAttribute('aria-pressed',String(m===selectedModel))
+            b.title=m.providerID+' / '+m.modelID
+            el(b,'small','',m.providerID)
+          }
+          if(!choices.childElementCount)text(choices,tr('没有匹配的模型','No matching models'))
+        }
+        filterModels()
+        search.oninput=filterModels
+        search.onkeydown=e=>{
+          if(e.key==='Enter'&&!e.isComposing){e.preventDefault();choices.querySelector('button')?.click()}
+          if(e.key==='Escape'){e.preventDefault();toggle();pick.focus()}
+        }
+      }else{
+        const load=action(tools,a?tr('连接中…','Connecting…'):tr('选择模型','Choose model'),connectAgent,'subtle load-models')
+        load.disabled=!!a
+      }
+      const start=btn(tools,'send',tr('发送','Send'),'send',()=>{
+        const prompt=draft.trim()
+        if(workspaceAction(prompt))return
+        if(!a)return connectAgent()
+        if(!a.choice){const list=box.querySelector('.model-options');if(list?.hidden)box.querySelector('.load-models').click();list?.querySelector('input')?.focus();return}
+        if(!prompt){input.focus();return}
+        a.send(prompt)
       })
+      start.disabled=input.disabled=!!sending
+      if(a?.send)text(box,tr('使用当前账号的工具权限。外部模型可能联网并计费。','Tools use your account permissions. External models may incur charges.'),'cost-note')
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();start.click()}}
       return
     }
     const s=choose(tools,tr('对话模型','Chat model'));s.classList.add('modelpick')
     option(s,'',tr('选择模型','Choose a model'))
     for(const m of modelList())option(s,m.qualified,m.qualified+' · '+m.upstream_kind)
-    s.value=modelList().some(m=>m.qualified===model)?model:'';s.onchange=()=>rememberModel(s.value)
+    if(chamber())option(s,'@more',tr('更多模型…','More models…'))
+    s.value=modelList().some(m=>m.qualified===model)?model:''
+    s.onchange=()=>{
+      if(s.value==='@more'){quick=false;repaintChat();if(!agent)connectAgent();return}
+      rememberModel(s.value)
+    }
     if(messages.length)btn(tools,'tiny',tr('清空本次对话','Clear chat'), 'close',()=>{if(!chatJob){messages=[];repaintChat()}})
     const send=btn(tools,'send',chatJob?tr('停止等待','Stop waiting'):tr('发送','Send'),chatJob?'close':'send',async()=>{
       if(chatJob){chatJob.abort();return}
@@ -869,7 +905,6 @@ function mount(ctx) {
       const prompt=draft.trim(),stamp=generation
       const payload=[...messages.slice(-10),{role:'user',content:prompt}]
       const job=new AbortController();job.prompt=prompt;job.output='';chatJob=job;draft='';repaintChat()
-      if(!root.querySelector('.chatbox[open]'))assistant()
       try{
         const answer=await request(vs+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m.qualified,messages:payload,stream:true,max_tokens:2048,
           reasoning_effort:m.reasoning_control?.format==='openai'&&typeof m.reasoning_control.efforts?.off==='string'?m.reasoning_control.efforts.off:undefined}),signal:job.signal},false,job)
@@ -906,7 +941,7 @@ function mount(ctx) {
       if(chatJob||!data.trim()||data.length+draft.length+f.name.length>11990)return message(tr('请等待回答，材料与输入合计不超过 12000 字符','Wait for chat. Text must fit the 12,000 character input.'))
       draft+=(draft?'\n':'')+f.name+'\n'+data
       root.querySelectorAll('.composer textarea').forEach(v=>v.value=draft)
-      root.querySelectorAll('.sheet[open]:not(.chatbox)').forEach(d=>d.close())
+      root.querySelectorAll('.sheet[open]').forEach(d=>d.close())
       assistant()
     }catch(e){if(gen===generation)message(failure(e))}
   }
@@ -1051,6 +1086,7 @@ function mount(ctx) {
     for(const s of root.querySelectorAll('.modelpick')){
       s.length=1
       for(const m of modelList())option(s,m.qualified,m.qualified+' · '+m.upstream_kind)
+      if(chamber())option(s,'@more',tr('更多模型…','More models…'))
       s.value=modelList().some(m=>m.qualified===model)?model:''
     }
   }
@@ -1060,6 +1096,10 @@ function mount(ctx) {
       const lead=el(p,'div','lead')
       const img=el(lead,'img');img.src=ctx.assets.url('prism.png');img.alt=''
       el(lead,'h1','',current()?.name||tr('今天想做什么？','What would you like to do?'))
+      if(chamber()&&!quick&&!chatJob){
+        if(agent){p.append(agent.panel);if(agent.thread)agent.thread.scrollTop=agent.thread.scrollHeight}
+      }else conversation(p)
+      p.classList.toggle('has-chat',!!p.querySelector('.thread:not(:empty)'))
       composer(p)
       const links=row(p)
       for(const [a,b,t] of [['voice','kb',tr('转写与知识库','Transcribe & index')],['mt','of',tr('会议与文档','Meeting & documents')],['im','of',tr('图像与排版','Images & layout')]]){
@@ -1089,10 +1129,10 @@ function mount(ctx) {
   }
   function help(d){
     for(const line of [
-      tr('在「工作台」选「ViviChamber · 智能体」，输入任务并按回车。首次在 VOS 核对权限，可勾选 90 天内不再询问。取消会保留草稿。选择供应商与模型，核对费用后点「发送」。在助手里看流式回答和工具名称，继续追问沿用同一会话。用「完整会话」处理权限请求，用「返回助手」继续。收起不会停止任务。点「新会话」可换模型，原会话仍保存在 OpenChamber。','In Workspace, choose ViviChamber · Agent, describe a task and press Enter. Review the VOS permissions and optionally remember consent for 90 days. Canceling keeps the draft. Choose a provider and model, check costs and click Send. Watch the streamed answer and tool names, then ask a follow-up in the same session. Review permissions in Full session and choose Back to chat. Minimizing continues the task. New chat lets you switch models and keeps the previous session in OpenChamber.'),
+      tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
       tr('例如输入「打开 V-Office 并列出我能看到的文档数量」。空间按当前账号的应用目录打开匹配的页面。涉及应用的请求可附带服务名，由智能体按已接入的工具和权限处理。工具不可用时请到对应应用操作。单独输入「打开 应用名」可直接打开，两个名称用「和」连接可分屏。提交结果不确定时先检查完整会话，避免重复执行。','Try “Open V-Office and then count my accessible documents”. The workspace matches pages against your own catalog. A named app can add a service hint to the prompt. Work depends on the tools and permissions available to the agent. If a tool is missing, use the app directly. Type “Open app name” for direct navigation or join two names with “and” for split view. Check the full session before retrying an uncertain submission.'),
       tr('助手使用当前账号授权的同源 OpenChamber 会话。模型列表、会话创建、提交、事件、历史与中断分别使用 GET model、POST openchamber/sessions、POST session/{id}/prompt、GET event、GET session/{id}/message、POST session/{id}/interrupt，均位于应用的运行时 API 下。断流后读取会话记录，不自动重发。空间不提供新的外部 API。','The assistant uses your authorized same-origin OpenChamber session. Model listing, session creation, prompts, events, history and interrupts use GET model, POST openchamber/sessions, POST session/{id}/prompt, GET event, GET session/{id}/message and POST session/{id}/interrupt under the app runtime API. Stream disconnects fall back to session history without resubmission. The space exposes no new external API.'),
-      tr('在快速问答中选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。','In Quick chat, choose a model and press Enter to send or Shift + Enter for a new line. Open Assistant with Ctrl / ⌘ + Shift + K. Only your draft and last ten messages are sent. Non-local models prompt before sending. Stopping the wait may not stop inference.'),
+      tr('使用调度器问答时选模型，输入问题，回车发送，Shift + 回车换行。助手也可用 Ctrl / ⌘ + Shift + K 打开。只发送草稿和最近十条消息，不读取应用画面。非本地模型会再次确认，停止等待不保证停止推理。','For Scheduler chat, choose a model and press Enter to send or Shift + Enter for a new line. Open Assistant with Ctrl / ⌘ + Shift + K. Only your draft and last ten messages are sent. Non-local models prompt before sending. Stopping the wait may not stop inference.'),
       tr('任务中心按应用与状态筛选，点任务查看结果。模型与算力显示有权查看的节点采样。数据约每 45 秒刷新。Meeting 可选只读 Key，退出空间即清除。','Filter Tasks by app and status. Open a task for results. Models & compute shows authorized samples. Data refreshes about every 45 seconds. The optional Meeting read key clears on exit.'),
       tr('文件传递每次最多 20 MiB。选文档或生成图片，确认目标后创建副本、参考图或知识条目。项目只保存本机笔记、模型选择和引用。保存窗口后可恢复页面与分屏。','Send one file up to 20 MiB as a copy, image input or knowledge entry. Projects keep notes, model choices and references locally. Save windows to restore pages and split view.'),
       tr('任务详情可预览图片、读取转写稿或纪要。传递到助手后请核对草稿再发送。导入 HybRAG 会向知识库成员共享内容，处理可能产生费用。','Preview images or read transcripts and minutes in task details. Review drafts before sending. HybRAG imports may share content with library members and incur processing charges.'),
