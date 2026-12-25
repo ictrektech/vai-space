@@ -34,6 +34,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await r.fulfill({json:data})
  })
  await page.route('**/studio-api/call',r=>r.fulfill({json:{result:{state:{transcripts:[{id:'sample',name:'Test transcript'}]},text:'Test passage'}}}))
+ await page.route('**/v1000/app/routes',r=>r.fulfill({json:{data:{apps:[{app_id:'com.ictrek.vai-space',pinned:true}]}}}))
  await page.goto('https://workspace.test/')
  await page.addStyleTag({path:root+'style.css'})
  await page.evaluate(async ([code,icon])=>{
@@ -57,6 +58,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
   await page.locator(sel).first().click()
   if(sel==='.launch'){
    await page.locator('.auth-host[open]').waitFor()
+   assert.equal(await page.locator('.auth-host iframe').getAttribute('src'),'/#/app/com.ictrek.vai-space/workspace')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
    await page.locator('.auth-host[open]').waitFor({state:'hidden'})
   }

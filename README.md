@@ -50,3 +50,5 @@ The current VOS web shell mounts its authorization renderer only in the system l
 ### 空间图标
 
 侧栏使用空间目录下的 `prism.png`。更换水晶 V 时，在构建机运行 `python3 ictrek.app/scripts/icon.py`（需 Pillow），将 `~/dev/build/vai-space/icon.png` 同步到 `ictrek.app/src/icon.png` 和 `ictrek.app/src/spaces/com.ictrek.vai.workspace/icon.png`，分别供应用商店和 VOS 顶栏使用。打包时校验两份图标一致。此变更不涉及 API。
+
+VOS 固定或取消固定应用后会切换系统入口地址。空间用当前账号只读查询 `GET /v1000/app/routes` 的 `data.apps[].pinned` 来连接授权页。旧书签出现 404 时，请使用稳定入口 `/#/space/com.ictrek.vai.workspace`。旧安装的 v-harness 在空间显示为 ViviHarness，应用 ID 不变。

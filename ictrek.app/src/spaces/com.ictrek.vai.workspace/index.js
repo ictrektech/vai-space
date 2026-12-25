@@ -33,7 +33,7 @@ function safeURL(raw) {
 }
 function catalog(rows) {
   return rows.filter(a=>a.appId && a.appId!=='com.ictrek.vai-space' && Array.isArray(a.pages))
-    .map(a=>({...a,group:groups.findIndex(g=>g[0].test(a.appId)),
+    .map(a=>({...a,name:a.appId==='com.ictrek.v-harness'&&a.name==='v-harness'?'ViviHarness':a.name,group:groups.findIndex(g=>g[0].test(a.appId)),
       pages:a.pages.filter(p=>p.pageId && p.iframeSrc && p.embed && safeURL(p.iframeSrc))}))
     .filter(a=>a.pages.length)
 }
@@ -128,7 +128,14 @@ function mount(ctx) {
   // This VOS generation mounts its consent renderer only in BasicLayout.
   // Keep one same-origin VOS document on our own inert drawer entry. Its SDK
   // owns the queue, account, authorization UI and consent lifetime.
-  let shell
+  let shell,routePins
+  function systemPath(id,parts,pinned=routePins?.has(id)){
+    return (pinned?'/#/app/':'/#/app/app-drawer/')+[id,...parts].map(encodeURIComponent).join('/')
+  }
+  async function readPins(){
+    const {data}=await request('/v1000/app/routes',{signal:AbortSignal.timeout(4500)})
+    return new Set(data.apps.filter(a=>a.pinned).map(a=>a.app_id))
+  }
   function releaseShell(){
     if(agent||!shell)return
     shell.dispose()
@@ -141,12 +148,12 @@ function mount(ctx) {
     dialog.oncancel=e=>e.preventDefault()
     const host=el(dialog,'iframe')
     host.title=dialog.getAttribute('aria-label')
-    const path='/#/app/app-drawer/com.ictrek.vai-space/workspace'
+    const self='com.ictrek.vai-space'
     const account=user
     let observer,check,disposed=false,abort
     const ready=new Promise((resolve,reject)=>{
       abort=reject
-      const until=Date.now()+30000
+      let until,alternate
       async function connect(){
         if(disposed)return
         try{
@@ -154,7 +161,10 @@ function mount(ctx) {
           const api=win.vosPlatform
           if(!api?.apps||!doc.body||!win.location.hash.startsWith('#/app/')||
              !doc.querySelector('iframe[src*="/app/com.ictrek.vai-space/"]')){
-            if(Date.now()>until)throw Error()
+            if(Date.now()>until){
+              if(!alternate)throw Error()
+              host.src=alternate;alternate=null;until=Date.now()+8500
+            }
             check=ctx.setTimeout(connect,120)
             return
           }
@@ -174,14 +184,21 @@ function mount(ctx) {
           resolve(api.apps)
         }catch{reject(Error())}
       }
-      host.src=path
-      connect()
+      readPins().catch(()=>new Set()).then(pins=>{
+        if(disposed)return
+        routePins=pins
+        until=Date.now()+6500
+        alternate=systemPath(self,['workspace'],!pins.has(self))
+        host.src=systemPath(self,['workspace'])
+        connect()
+      }).catch(reject)
     })
     shell={ready,dispose(){
       disposed=true;ctx.clearTimeout(check);observer?.disconnect();abort(Error())
       if(dialog.open)dialog.close()
       dialog.remove()
     }}
+    ready.catch(()=>{if(shell?.ready===ready){shell.dispose();shell=null}})
     return ready
   }
   async function connectWindow(w){
@@ -284,7 +301,7 @@ function mount(ctx) {
     controllers.add(ctl)
     try{
       const meeting=path===mt||path.startsWith(mt+'/')
-      if(![vs,im,of,kb,mt,voice].some(base=>path===base||path.startsWith(base+'/')))throw Error()
+      if(path!=='/v1000/app/routes'&&![vs,im,of,kb,mt,voice].some(base=>path===base||path.startsWith(base+'/')))throw Error()
       const token=meeting?meetingKey:await ctx.platform.auth.getAccessToken()
       if(!token||stamp!==generation||dead)throw Error('401')
       const r=await fetch(path,{...opts,credentials:'omit',redirect:'error',cache:'no-store',signal:opts.signal?AbortSignal.any([ctl.signal,opts.signal]):ctl.signal,
@@ -1193,7 +1210,10 @@ function mount(ctx) {
       const parts=w.page.path?.startsWith(prefix)?w.page.path.slice(prefix.length).split('/'):[w.page.pageId]
       if(parts.at(-1)===w.page.pageId && [w.app.appId,...parts].every(x=>x && x!=='.' && x!=='..')){
         const link=el(top,'a','tool system-link')
-        link.href='/#/app/app-drawer/'+[w.app.appId,...parts].map(encodeURIComponent).join('/')
+        link.href=systemPath(w.app.appId,parts)
+        readPins().then(pins=>{
+          if(link.isConnected)link.href=systemPath(w.app.appId,parts,pins.has(w.app.appId))
+        }).catch(()=>{})
         link.target='_blank'
         link.rel='noopener noreferrer'
         link.title=tr('在系统空间打开','Open in System space')
@@ -1325,7 +1345,7 @@ function mount(ctx) {
     }finally{if(seq===sequence)refreshing=false}
   }
   function reset(){
-    clearWork();loadProjects()
+    routePins=null;clearWork();loadProjects()
     sequence++;refreshing=false;ready=false;apps=[];selected=companion=query='';section='desk';filter=-1
     for(const path of windows.keys())remove(path)
     root.querySelectorAll('dialog').forEach(d=>d.remove())
