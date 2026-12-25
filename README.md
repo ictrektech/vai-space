@@ -26,3 +26,5 @@ On a synchronized build host with Node, Playwright and Chromium run `node tests/
 - ARM64 / arm-cpu — `bash build_image.sh --sheet ARM_without_cuda --images vai-space`
 
 Run `bash ictrek.app/scripts/update_version.sh X.Y.Z` on clean main after both images are verified. CI packages the static space, sets the entry digest, verifies the pull archive and requests stable distribution. Do not replace historical tags or packages.
+
+若首次打开一直加载，点「在系统空间打开」，在新标签页核对授权请求。授权后可留在该页使用，或保存编辑后返回工作台重新加载当前页面。

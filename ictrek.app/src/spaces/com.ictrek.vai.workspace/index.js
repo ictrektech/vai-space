@@ -182,6 +182,7 @@ function mount(ctx) {
       tr('搜索已安装应用或页面。点星标收藏，点多页应用的下拉箭头选择入口。','Search installed apps and pages. Star a favorite or select a page from its menu.'),
       tr('从应用中心再打开一个页面，点击分屏并选择另一窗口。返回应用中心不会关闭窗口。','Open another page from the library. Click Split and choose a second window. Returning to the library keeps windows open.'),
       tr('收藏与最近使用仅保存在本浏览器，按账号区分。应用独立授权，退出空间或关闭页面前请保存编辑。','Favorites and history stay in this browser per account. Each app authorizes separately. Save edits before leaving or closing.'),
+      tr('若首次打开一直加载，点「在系统空间打开」，在新标签页核对授权请求。授权后可留在该页使用，或保存编辑后返回工作台重新加载当前页面。','If an app keeps loading, choose Open in System space and review the request in the new tab. After authorization, continue there or save your edits and reload the page in the workspace.'),
       tr('应用管理与安装请在系统空间操作。此工作台没有独立业务 API。','Install or manage apps in System space. This workspace exposes no separate business API.')
     ])el(d,'p','',line)
     d.onclose=()=>d.remove();d.showModal()
@@ -193,6 +194,21 @@ function mount(ctx) {
       btn(top,'tool',tr('应用中心','Library'),'home',()=>home('home'),true)
       const w=windows.get(selected)
       el(top,'strong','title',w.app.name+(w.app.pages.length>1?' / '+w.page.title:''))
+      const prefix='/app/'+w.app.appId+'/'
+      const parts=w.page.path?.startsWith(prefix)?w.page.path.slice(prefix.length).split('/'):[w.page.pageId]
+      if(parts.at(-1)===w.page.pageId && [w.app.appId,...parts].every(x=>x && x!=='.' && x!=='..')){
+        const link=el(top,'a','tool system-link')
+        link.href='/#/app/app-drawer/'+[w.app.appId,...parts].map(encodeURIComponent).join('/')
+        link.target='_blank'
+        link.rel='noopener noreferrer'
+        link.title=tr('在系统空间打开','Open in System space')
+        link.setAttribute('aria-label',link.title)
+        link.innerHTML=svg('open')
+        el(link,'span','',link.title)
+      }
+      btn(top,'tiny reload',tr('重新加载当前页面，未保存的编辑会丢失','Reload page and discard unsaved edits'),'refresh',()=>{
+        w.node.querySelector('iframe').src=safeURL(w.page.iframeSrc)
+      })
       if(windows.size>1){
         const b=btn(top,'tool split',companion?tr('退出分屏','Single view'):tr('分屏','Split'),'split',()=>{
           if(companion){companion='';render();return}

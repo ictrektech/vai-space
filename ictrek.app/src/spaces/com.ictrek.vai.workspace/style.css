@@ -84,3 +84,5 @@
 .vai35 .launch{height:90px}
 .vai35 .dot{top:56px}
 }
+
+.vai35 a.system-link{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none}
