@@ -23,12 +23,8 @@ def compatible_range(release):
 
 
 def resolve():
-    headers = {"Accept": "application/vnd.github+json"}
-    if os.environ.get("GH_TOKEN"):
-        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    req = urllib.request.Request(f"https://api.github.com/repos/{REPOSITORY}/releases/latest", headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as response:
-        release = json.load(response)
+    from verified_release import verified_release
+    release = verified_release(APP, REPOSITORY)
     requirement = compatible_range(release)
     print("Dependency", APP, REPOSITORY, release["tag_name"], requirement)
     return requirement
