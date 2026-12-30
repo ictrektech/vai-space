@@ -1,6 +1,6 @@
 # VAI Space
 
-On a VOS device with spaces, choose VAI Space in the top space menu. Alternatively, open VAI Space in the app drawer and click Open workspace. The store can include OpenChamber when installing VAI Space. Compatible installations are reused. Without it, installed apps and V-Scheduler Quick chat remain available.
+On a VOS device with spaces, choose VAI Space in the top space menu. Alternatively, open VAI Space in the app drawer and click Open workspace. OpenChamber and ViviBot are required.
 
 ## App library
 
@@ -58,6 +58,10 @@ Change the language in the VOS header. The workspace switches immediately and ke
 
 In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection.
 
-The store installs ViviBot with VAI Space or reuses a compatible installation. OpenChamber remains optional. Authorize ViviBot on first use, then select a service and model above the chat. Public APIs are unchanged.
+## VAI Space · ViviBot
 
-Select ViviBot in the sidebar to authorize and chat on the right. Workspace keeps agent tasks and drafts separate. This entry adds no public API.
+VAI Space requires OpenChamber and ViviBot. The store installs them or reuses compatible installations. V-Scheduler is optional. Once authorized, choose an available model under Models and compute.
+
+Click the seal to open ViviBot alongside your work. Drag it to reposition it. Drop a task, selected text or text files on it and review the draft before sending. Tasks include only the title, source, status and time. Quote project adds the project name, notes and reference titles. The attachment button also accepts files. Non-text attachments use OpenChamber, up to eight files totaling 8 MiB. Click × to remove one. File support depends on the model and tools. Use file transfer for unsupported items. Hiding the panel keeps the draft on this page. Save your work before switching accounts or projects.
+
+Click Send to VAI Space below an answer, edit it and append it to the current project notes (4,000 characters total) or transfer a Markdown file. OpenChamber and V-Scheduler render Markdown and display partial replies when available. Otherwise the final reply appears on completion. The workspace adds no public API.

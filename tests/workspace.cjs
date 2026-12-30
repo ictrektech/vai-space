@@ -40,7 +40,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  const agent=process.argv.includes('--agent')
  await page.goto('https://workspace.test/'+(agent?'?agent':''))
  await page.addStyleTag({path:root+'style.css'})
- await page.evaluate(async ([code,icon])=>{
+ await page.evaluate(async ([code,icon,seal])=>{
    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
    const {default:space}=await import(url)
    const app=(name,i)=>({appId:'com.ictrek.'+name,name,icon,pages:['main','guide'].slice(0,i?1:2).map(id=>({pageId:id,embed:true,title:name+' '+id,iframeSrc:'/app/'+name+'/'+id}))})
@@ -57,11 +57,11 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    window.testUser='one';window.count=0;window.fire=(event,v)=>handlers[event](v)
    window.instance=space.mount({container:document.querySelector('#app'),host:{locale:'zh-CN',theme:'light'},initialState:{user:{sub:'one'}},
     route:{get:()=>({path}),onChange:f=>{change=f;return ()=>{}},push:async v=>change({path:path=v}),replace:async v=>change({path:path=v})},
-    assets:{url:()=>icon},storage:{get:k=>store.get(k),set:(k,v)=>store.set(k,v)},
+    assets:{url:name=>name==='companion.png'?seal:icon},storage:{get:k=>store.get(k),set:(k,v)=>store.set(k,v)},
     events:{subscribe:(name,fn)=>{handlers[name]=fn;return ()=>delete handlers[name]}},
     setInterval:setInterval.bind(window),clearInterval:clearInterval.bind(window),setTimeout:setTimeout.bind(window),clearTimeout:clearTimeout.bind(window),on:(t,k,f)=>{t.addEventListener(k,f);return ()=>t.removeEventListener(k,f)},
     platform:{auth:{getAccessToken:async()=>'fixture'},apps:{list:async()=>rows,attachIframe(){window.count++;return ()=>window.count--}}}})
- },[require('child_process').execFileSync('python3',['-B','ictrek.app/scripts/entry.py'],{encoding:'utf8'}),'data:image/png;base64,'+fs.readFileSync(root+'icon.png','base64')])
+ },[require('child_process').execFileSync('python3',['-B','ictrek.app/scripts/entry.py'],{encoding:'utf8'}),'data:image/png;base64,'+fs.readFileSync(root+'icon.png','base64'),'data:image/png;base64,'+fs.readFileSync(root+'companion.png','base64')])
  const n=sel=>page.locator(sel==='iframe'?'.surface iframe':sel).count()
  const click=async sel=>{
   await page.locator(sel).first().click()
@@ -75,15 +75,43 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  await page.locator('.desk .task').first().waitFor()
  if(agent){
    assert.notEqual(await page.locator('.lead h1').textContent(),'ViviBot')
-   await click('aside .bot-entry')
+   await page.route('**/app/com.ictrek.vivibot/',r=>r.fulfill({contentType:'text/html',body:`<textarea></textarea><script>
+     frameElement.addEventListener('vai:bot-open',e=>{e.preventDefault();document.querySelector('textarea').value=e.detail.text})
+     frameElement.dispatchEvent(new Event('vai:bot-ready'))
+   </script>`}))
+   await page.fill('.desk textarea','Keep this draft')
+   await click('.bot-transfer')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
    await page.locator('.surface:visible iframe[src$="/app/com.ictrek.vivibot/"]').waitFor()
-   assert.equal(await n('aside .bot-entry[aria-current=page]'),1)
+   assert.equal(await n('aside .bot-entry[aria-expanded=true]'),1)
    assert.equal(await n('aside .windowrow'),0)
-   await click('aside .navitem')
+   const dock=page.frameLocator('.bot-dock iframe').locator('textarea')
+   await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentDocument.querySelector('textarea')?.value==='Keep this draft')
+   assert.equal(await page.inputValue('.desk textarea'),'Keep this draft')
+   await click('.bot-heading button')
    await click('aside .bot-entry')
    assert.equal(await n('.surface iframe[src$="/app/com.ictrek.vivibot/"]'),1)
-   await click('header [title="关闭窗口"]')
+   assert.equal(await dock.inputValue(),'Keep this draft')
+   await click('.bot-heading button')
+   await page.fill('.desk textarea','')
+   const seal=page.locator('.seal-pet')
+   await seal.waitFor()
+   await page.locator('.desk .task').first().dragTo(seal)
+   await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentDocument.querySelector('textarea').value.includes('Test transcript'))
+   await click('.bot-heading button')
+   await seal.evaluate(b=>{
+     const dt=new DataTransfer()
+     dt.items.add(new File(['one'],'one.md',{type:'text/markdown'}))
+     dt.items.add(new File(['two'],'two.csv',{type:'text/csv'}))
+     b.dispatchEvent(new DragEvent('drop',{dataTransfer:dt}))
+   })
+   await dock.waitFor()
+   assert.equal(await dock.inputValue(),'one.md\none\n\ntwo.csv\ntwo')
+   await click('.bot-heading button')
+   await seal.click()
+   assert.equal(await n('.bot-dock:visible'),1)
+   await click('.bot-heading button')
+   console.log('PASS seal task drag, multi-file drop, persistent draft and click')
    const received=[],log=[]
    await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
    await page.route('**/runtime/test/api/**',r=>{
@@ -133,7 +161,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await field.fill('那打开ai相册吧');await field.press('Enter')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
    await page.locator('.surface:visible iframe[src$="/app/ai-album/main"]').waitFor()
-   const mounted=await page.locator('.surface iframe').elementHandle()
+   const mounted=await page.locator('.panes .surface iframe').elementHandle()
    await page.evaluate(()=>fire('locale-change',{locale:'ru-RU'}))
    await page.locator('aside button[title="Справка"]').click()
    assert.match(await page.locator('.guide').innerText(),/Работа в VAI Space/)

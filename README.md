@@ -1,6 +1,6 @@
 # VAI Space
 
-VOS 工作台，只发现当前用户可见的应用页面。商店可选配 OpenChamber，无 GPU、主机端口或共享业务存储。工作台由 VOS 静态托管，应用抽屉入口提供本地使用说明。
+VOS 工作台，只发现当前用户可见的应用页面。商店随附 OpenChamber 和 ViviBot，无 GPU、主机端口或共享业务存储。工作台由 VOS 静态托管，应用抽屉入口提供本地使用说明。
 
 ### VAI build notifications
 
@@ -16,7 +16,7 @@ Install the stable pull package on a space-aware VOS device. Select the CPU prof
 
 ## AI 工作台
 
-从「工作台」发起对话，或在任意应用上方打开「AI 助手」。进入「任务中心」可读取转写稿并经「传递」加入草稿，回答可另存到 V-Office。项目按浏览器与账号保存引用、笔记和分屏入口。在商店安装 VAI 空间时可一并安装 OpenChamber。已有兼容安装可复用。缺少该应用时，仍可使用已安装应用和 V-Scheduler 快速问答。参见中英文指南中的授权、范围与费用说明。
+从「工作台」发起对话，或在任意应用上方打开「AI 助手」。进入「任务中心」可读取转写稿并经「传递」加入草稿，回答可另存到 V-Office。项目按浏览器与账号保存引用、笔记和分屏入口。安装时需要 OpenChamber 和 ViviBot。参见中英文指南中的授权、范围与费用说明。
 
 在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。
 
@@ -77,10 +77,14 @@ In a multi-page app, select the window title to choose a page. Other open pages 
 
 ## ViviBot
 
-在侧栏选择 ViviBot，在右侧授权并对话。工作台保留独立的智能体任务和草稿。此入口不增加公共 API。
+安装 VAI 空间时，商店会一并安装 OpenChamber 和 ViviBot，或复用兼容版本。V-Scheduler 可选，安装并授权后可在「模型与算力」选择可用模型。
 
-Select ViviBot in the sidebar to authorize and chat on the right. Workspace keeps agent tasks and drafts separate. This entry adds no public API.
+点海豹在当前页面旁打开 ViviBot，拖动海豹可移位。将任务、选中文字或文本文件拖到海豹上，先核对草稿再发送。任务仅引用标题、来源、状态和时间。「引用项目」加入项目名、笔记和引用标题。附件按钮也可选文件，非文本附件使用 OpenChamber，最多 8 个、合计 8 MiB，点 × 可移除。文件解析取决于模型与工具。无法添加时可选择文件传递。收起后本页保留输入，切换项目或账号前请自行保存。
 
-安装 VAI 空间时，商店会一并安装必需的 ViviBot 或复用满足版本要求的安装。OpenChamber 仍为可选项。首次打开 ViviBot 时请授权，随后在对话顶部选择服务和模型。公共 API 不变。
+在回答下点「传递到空间」，可编辑后追加到当前项目笔记（合计最多 4000 字符），或作为 Markdown 文件传递。V-Scheduler 和 OpenChamber 支持增量显示及 Markdown 排版，上游未提供增量时显示最终回答。空间交互未新增公共 API。
 
-The store installs ViviBot with VAI Space or reuses a compatible installation. OpenChamber remains optional. Authorize ViviBot on first use, then select a service and model above the chat. Public APIs are unchanged.
+VAI Space requires OpenChamber and ViviBot. The store installs them or reuses compatible installations. V-Scheduler is optional. Once authorized, choose an available model under Models and compute.
+
+Click the seal to open ViviBot alongside your work. Drag it to reposition it. Drop a task, selected text or text files on it and review the draft before sending. Tasks include only the title, source, status and time. Quote project adds the project name, notes and reference titles. The attachment button also accepts files. Non-text attachments use OpenChamber, up to eight files totaling 8 MiB. Click × to remove one. File support depends on the model and tools. Use file transfer for unsupported items. Hiding the panel keeps the draft on this page. Save your work before switching accounts or projects.
+
+Click Send to VAI Space below an answer, edit it and append it to the current project notes (4,000 characters total) or transfer a Markdown file. OpenChamber and V-Scheduler render Markdown and display partial replies when available. Otherwise the final reply appears on completion. The workspace adds no public API.

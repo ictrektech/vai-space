@@ -155,7 +155,7 @@ function mount(ctx) {
     const w=windows.get(path)
     if(!w)return
     w.detach?.();w.node.remove();windows.delete(path)
-    if(!windows.size)releaseShell()
+    if(!windows.size&&!dock)releaseShell()
     if(companion===path)companion=''
   }
   function close(path){
@@ -242,7 +242,7 @@ function mount(ctx) {
   async function connectWindow(w){
     const {app,page,node,path}=w
     const loading=el(node,'p','empty',tr('正在连接 VOS…','Connecting to VOS…'))
-    const current=()=>!dead && windows.get(path)===w
+    const current=()=>!dead && (w===dock||windows.get(path)===w)
     try{
       const api=await nativeBridge()
       if(!current())return
@@ -256,6 +256,13 @@ function mount(ctx) {
         go(pageKey(app,dest))
       })
       frame.title=app.name+' · '+page.title
+      if(w===dock){
+        frame.dataset.vaiWorkspace='1'
+        frame.addEventListener('vai:bot-ready',()=>{if(current()){w.ready=true;deliverBot(w)}})
+        frame.addEventListener('vai:bot-answer',e=>{
+          if(current()&&!rail.hidden&&typeof e.detail==='string'&&e.detail.trim())returnAnswer(e.detail)
+        })
+      }
       frame.src=safeURL(page.iframeSrc)
       w.detach=api.attachIframe(frame,{appId:app.appId,pageId:page.pageId})
       if(!['attached','already-attached'].includes(w.detach?.status))throw Error()
@@ -439,6 +446,7 @@ function mount(ctx) {
     if(brief)items.sort((a,b)=>Number(['active','queue'].includes(b.phase))-Number(['active','queue'].includes(a.phase)))
     for(const t of items.slice(0,brief?4:limit)){
       const b=btn(parent,'task',t.title,null,()=>details(t))
+      offer(b,{text:[appFor(t.type)?.name,t.title,t.status,when(t.date)].filter(Boolean).join(' · ')})
       if(appFor(t.type))mark(b,appFor(t.type))
       const name=el(b,'span','grow')
       el(name,'strong','cut',t.title)
@@ -460,6 +468,9 @@ function mount(ctx) {
     const d=dialog(t.title)
     text(d,(appFor(t.type)?.name||'')+' · '+t.status+' · '+when(t.date))
     text(d,t.id,'mono')
+    if(viviBot())action(d,'ViviBot · '+tr('引用任务','Quote task'),()=>{
+      d.close();openBot({text:[appFor(t.type)?.name,t.title,t.status,when(t.date)].filter(Boolean).join(' · ')})
+    },'subtle','spark')
     if(t.progress!=null){const pb=el(d,'progress');pb.max=100;pb.value=t.progress}
     const r=row(d)
     action(r,tr('打开应用','Open app'),()=>{d.close();openApp(t.type)},'primary','open')
@@ -552,19 +563,190 @@ function mount(ctx) {
     for(const m of state.models||[]){
       const r=row(p);r.classList.add('line')
       el(r,'strong','grow cut',m.qualified);el(r,'small','',m.upstream_kind+' · '+m.kind)
-      if(modelList().includes(m))action(r,model===m.qualified?tr('已选','Selected'):tr('用于助手','Use in chat'),()=>{rememberModel(m.qualified);grid()})
+      if(modelList().includes(m))action(r,model===m.qualified?tr('已选','Selected'):tr('用于助手','Use in chat'),()=>{rememberModel(m.qualified);if(viviBot())openBot({model:m.qualified});else grid()})
     }
   }
   const viviBot=()=>findApp('com.ictrek.vivibot')
-  function openBot(){
+  // Keep the companion outside routed pages and the iframe lifecycle.
+  const pet=btn(root,'seal-pet','ViviBot',null,()=>openBot())
+  const portrait=el(pet,'img')
+  portrait.src=ctx.assets.url('companion.png');portrait.alt='';portrait.draggable=false
+  const hint=el(pet,'span')
+  let dragging=null,move=null
+  function labelPet(){
+    const label=tr('把任务、文件或文字拖给我','Drop tasks, files or text here')
+    pet.title='ViviBot · '+label
+    pet.setAttribute('aria-label',pet.title)
+    hint.textContent=label
+    pet.hidden=!rail.hidden||!viviBot()||windows.get(selected)?.app.appId==='com.ictrek.vivibot'
+  }
+  function place(x,y){
+    const box=root.getBoundingClientRect()
+    pet.style.left=Math.max(0,Math.min(x,box.width-pet.offsetWidth))+'px'
+    pet.style.top=Math.max(0,Math.min(y,box.height-pet.offsetHeight))+'px'
+    pet.style.right=pet.style.bottom='auto'
+    pet.classList.toggle('left',x<box.width/2)
+  }
+  pet.onpointerdown=e=>{
+    if(e.button!==0)return
+    const b=pet.getBoundingClientRect()
+    move={x:e.clientX,y:e.clientY,dx:e.clientX-b.left,dy:e.clientY-b.top}
+    pet.setPointerCapture(e.pointerId)
+  }
+  pet.onpointermove=e=>{
+    if(!move||move.done||(!move.moved&&Math.hypot(e.clientX-move.x,e.clientY-move.y)<6))return
+    move.moved=true
+    const b=root.getBoundingClientRect()
+    place(e.clientX-b.left-move.dx,e.clientY-b.top-move.dy)
+  }
+  pet.onpointercancel=()=>{move=null}
+  pet.onclick=e=>{const moved=move?.moved;move=null;if(!e.detail||!moved)openBot()}
+  pet.onpointerup=()=>{if(move)move.done=true}
+  const resizePet=new ResizeObserver(()=>{if(!pet.hidden&&pet.style.left)place(pet.offsetLeft,pet.offsetTop)})
+  resizePet.observe(root)
+  function offer(node,material){
+    if(!viviBot())return
+    node.draggable=true
+    node.ondragstart=e=>{
+      dragging=material
+      e.dataTransfer.effectAllowed='copy'
+      e.dataTransfer.setData('application/x-vai-item','1')
+      pet.classList.add('waiting')
+    }
+    node.ondragend=()=>{dragging=null;pet.classList.remove('waiting','over')}
+  }
+  async function receive(files){
+    const owner=dock,gen=generation,project=active
+    const pieces=[],other=[],attachments=[]
+    let size=0,total=0
+    for(const f of files){
+      if(!/\.(txt|md|csv|tsv|log|json|yaml|yml|xml|py|js|ts|css|html|sql|sh|toml|ini|go|rs|java|swift)$/i.test(f.name)&&!f.blob?.type.startsWith('text/')){
+        try{
+          if(total+f.size>8388608||attachments.length>=8)throw Error()
+          const blob=await contents(f)
+          if(total+blob.size>8388608)throw Error()
+          total+=blob.size
+          attachments.push(new File([blob],f.name,{type:blob.type||'application/octet-stream'}))
+        }catch{other.push(f)}
+        continue
+      }
+      try{
+        if(f.size>65536||size+f.size>65536)throw Error()
+        const data=await (await contents(f)).text()
+        if(gen!==generation||project!==active||dock!==owner)return
+        if(!data.trim()||data.includes('\0')||pieces.join('\n\n').length+data.length+f.name.length>11990)throw Error()
+        size+=f.size;pieces.push(f.name+'\n'+data)
+      }catch{other.push(f)}
+    }
+    if(gen!==generation||project!==active||dock!==owner)return
+    if(pieces.length||attachments.length)openBot({text:pieces.join('\n\n'),files:attachments})
+    if(other.length){
+      const d=dialog('ViviBot · '+tr('传递文件','Send file'))
+      text(d,tr('以下文件未加入草稿。请选择处理方式。','These files were not added to the draft. Choose an action.'))
+      for(const f of other)fileRow(d,f)
+    }
+  }
+  function take(e){
+    e.preventDefault()
+    pet.classList.remove('waiting','over')
+    const item=dragging
+    dragging=null
+    const files=Array.from(e.dataTransfer.files,localFile)
+    if(item?.file)return receive([item.file])
+    if(files.length)return receive(files)
+    const value=item?.text||e.dataTransfer.getData('text/plain')||e.dataTransfer.getData('text/uri-list')
+    if(value?.trim())openBot({text:value})
+  }
+  pet.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';pet.classList.add('over')}
+  pet.ondragleave=()=>pet.classList.remove('over')
+  pet.ondrop=take
+  const rail=el(root,'section','bot-dock')
+  rail.hidden=true
+  const bar=el(rail,'div','bot-heading'),tools=el(rail,'div','bot-tools')
+  let dock=null,botIntent=null
+  function closeBot(){
+    botIntent=null
+    rail.hidden=true
+    sidebar()
+  }
+  function detachBot(){
+    botIntent=null
+    rail.hidden=true
+    dock?.detach?.()
+    dock?.node.remove()
+    dock=null
+    if(!windows.size)releaseShell()
+  }
+  function returnAnswer(answer){
+    const project=current()
+    const d=dialog(tr('传递回答','Send answer'))
+    const preview=el(d,'textarea','field')
+    preview.rows=8;preview.value=answer
+    const options=row(d)
+    if(project)action(options,tr('追加到项目笔记','Append to project notes')+' · '+project.name,()=>{
+      const next=[project.note,preview.value].filter(Boolean).join('\n\n')
+      if(next.length>4000||current()!==project){preview.setCustomValidity(tr('请先缩短内容','Shorten the text first'));preview.reportValidity();return}
+      project.note=next;storeProjects();d.close()
+      if(!selected&&section==='projects')grid()
+    },'primary','folder')
+    action(options,tr('传递文件','Send file'),()=>{
+      d.close();transfer(localFile(new File([preview.value],'ViviBot-'+Date.now()+'.md',{type:'text/markdown'})))
+    },'subtle','file')
+  }
+  function dockControls(){
+    if(!dock||rail.hidden)return
+    bar.ondragover=e=>e.preventDefault();bar.ondrop=take
+    bar.replaceChildren();tools.replaceChildren()
+    const seal=el(bar,'img')
+    seal.src=ctx.assets.url('seal.png');seal.alt=''
+    el(bar,'strong','','ViviBot')
+    el(bar,'span','',current()?.name||tr('个人工作区','Personal workspace'))
+    btn(bar,'tiny',tr('收起助手','Hide assistant'),'close',closeBot)
+    for(const [key,label,icon] of [['chats',tr('对话','Chats'),'clock'],['services',tr('服务','Services'),'spark'],['apps',tr('连接器','Connectors'),'home'],['cloud',tr('云电脑','Cloud PC'),'open'],['devices',tr('设备','Devices'),'menu']]){
+      btn(tools,'bot-section',label,icon,()=>{
+        dock.node.querySelector('iframe')?.dispatchEvent(new CustomEvent('vai:bot-section',{detail:key}))
+      },true)
+    }
+    const upload=el(tools,'input')
+    upload.type='file';upload.multiple=true;upload.hidden=true
+    upload.onchange=()=>receive(Array.from(upload.files,localFile))
+    btn(tools,'bot-section',tr('添加附件','Attach files'),'plus',()=>upload.click())
+    if(current())action(tools,tr('引用项目','Quote project'),quoteProject,'bot-section','plus')
+  }
+  function quoteProject(){
+    const x=current()
+    if(!x)return
+    openBot({text:[x.name,x.note,...x.refs.map(ref=>ref.title)].filter(Boolean).join('\n')})
+  }
+  function deliverBot(w){
+    const frame=w.node.querySelector('iframe')
+    if(!botIntent||w!==dock||!w.ready||!frame?.contentWindow||rail.hidden)return
+    try{
+      if(frame.contentWindow.location.pathname!=='/app/com.ictrek.vivibot/')return
+      const accepted=!frame.dispatchEvent(new CustomEvent('vai:bot-open',{detail:botIntent,cancelable:true}))
+      if(!accepted)message(tr('请等待回答或缩短草稿后重试','Wait for the reply or shorten the draft and retry'))
+      botIntent=null
+    }catch{message(tr('页面不可用，请检查安装状态和权限','Page unavailable. Check installation and access.'))}
+  }
+  function openBot(options={}){
     const app=viviBot(),page=app?.pages.find(p=>p.pageId==='vivibot')
     if(!page){
       message('ViviBot · '+tr('页面不可用，请检查安装状态和权限','Page unavailable. Check installation and access.'))
       refresh()
       return
     }
-    companion=''
-    go(pageKey(app,page))
+    root.classList.remove('expanded')
+    rail.hidden=false
+    if(!dock){
+      dock={app,page,node:el(rail,'section','surface'),path:pageKey(app,page),ready:false}
+      connectWindow(dock)
+    }
+    dockControls();sidebar()
+    if(options.transfer||options.text||options.model||options.files?.length){
+      const value=options.transfer?draft:options.text||''
+      botIntent={model:options.model||botIntent?.model||'',text:[botIntent?.text,value].filter(Boolean).join('\n\n'),files:[...(botIntent?.files||[]),...(options.files||[])]}
+      deliverBot(dock)
+    }
   }
   const chamber=()=>findApp('com.ictrek.openchamber')
   let agent=null,quick=false
@@ -573,7 +755,7 @@ function mount(ctx) {
     agent=null
     if(!a)return
     a.ctl.abort();a.detach?.();a.view.remove();a.panel.remove()
-    if(!windows.size)releaseShell()
+    if(!windows.size&&!dock)releaseShell()
   }
   // Authorize a separate view. Never navigate or read another open editor.
   async function connectAgent(showHistory=false){
@@ -1024,6 +1206,7 @@ function mount(ctx) {
     }finally{reader.cancel().catch(()=>{})}
   }
   function assistant(){
+    if(viviBot())return openBot()
     home('desk')
     ctx.setTimeout(()=>root.querySelector('.desk textarea')?.focus(),80)
   }
@@ -1111,6 +1294,7 @@ function mount(ctx) {
     input.value=draft
     input.oninput=()=>{draft=input.value}
     const tools=row(box)
+    if(viviBot())action(tools,'ViviBot',()=>openBot({transfer:true,model:quick?model:''}),'subtle bot-transfer','spark')
     btn(tools,'tiny',tr('添加文本材料','Attach text'),'plus',()=>{
       const file=document.createElement('input')
       file.type='file';file.accept='.txt,.md,.csv'
@@ -1254,7 +1438,7 @@ function mount(ctx) {
       draft+=(draft?'\n':'')+f.name+'\n'+data
       root.querySelectorAll('.composer textarea').forEach(v=>v.value=draft)
       root.querySelectorAll('.sheet[open]').forEach(d=>d.close())
-      assistant()
+      if(viviBot())openBot({text:f.name+'\n'+data});else assistant()
     }catch(e){if(gen===generation)message(failure(e))}
   }
   function transfer(f){
@@ -1302,6 +1486,8 @@ function mount(ctx) {
   }
   function fileRow(p,f){
     const r=row(p);r.classList.add('line')
+    offer(r,{file:f})
+    if(viviBot()&&!p.closest('.sheet'))action(r,'ViviBot',()=>receive([f]),'subtle','spark')
     const name=el(r,'div','grow')
     el(name,'strong','cut',f.name)
     el(name,'small','',(appFor(f.type)?.name||tr('材料','Material'))+' · '+Math.ceil(f.size/1024)+' KB')
@@ -1356,7 +1542,7 @@ function mount(ctx) {
       if(agent?.stage==='sending')return message(tr('正在提交任务','Submitting task'))
       disposeAgent()
       if(name)projects.push({name,id,refs:[],paths:[],model})
-      active=id;model=current()?.model||'';draft='';messages=[];storeProjects();render()
+      detachBot();active=id;model=current()?.model||'';draft='';messages=[];storeProjects();render()
     }
     const tabs=row(p)
     for(const x of [{id:'',name:tr('个人工作区','Personal workspace')},...projects])
@@ -1379,7 +1565,7 @@ function mount(ctx) {
     },'primary','open')
     action(tools,tr('移除项目','Remove project'),()=>{
       if(chatJob||!window.confirm(tr('移除此项目的本地引用？不会删除原文件或任务。','Remove these local references? Original files and tasks will remain.')))return
-      projects=projects.filter(y=>x!==y);active='';messages=[];draft='';storeProjects();render()
+      detachBot();projects=projects.filter(y=>x!==y);active='';messages=[];draft='';storeProjects();render()
     })
     for(const path of x.paths)text(box,lookup(path)?.page.title||path)
     const all=[...groupsOfWork(),...dataFiles()]
@@ -1390,6 +1576,7 @@ function mount(ctx) {
     }
     const note=el(box,'textarea','field');note.placeholder=tr('项目笔记','Project notes');note.maxLength=4000;note.value=x.note||''
     note.oninput=()=>{x.note=note.value;storeProjects()}
+    if(viviBot())action(box,tr('引用项目','Quote project')+' · ViviBot',quoteProject,'subtle','spark')
   }
   let lastFocus='',lastPair=''
   function updatePanels(){
@@ -1441,7 +1628,7 @@ function mount(ctx) {
   }
   function help(d){
     for(const line of [
-      tr('在侧栏选择 ViviBot，在右侧授权并对话。工作台保留独立的智能体任务和草稿。此入口不增加公共 API。','Select ViviBot in the sidebar to authorize and chat on the right. Workspace keeps agent tasks and drafts separate. This entry adds no public API.'),
+      tr('在当前页面打开 ViviBot，引用任务或项目后检查草稿再发送。可将回答追加到项目笔记或传递为文件。公共 API 不变。','Open ViviBot alongside your work, quote a task or project and review the draft before sending. Append the answer to project notes or transfer it as a file. The public API is unchanged.'),
       tr("打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。","In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection."),
       tr("在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。","Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language."),
       tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
@@ -1462,6 +1649,7 @@ function mount(ctx) {
   }
 
   function sidebar(){
+    labelPet()
     nav.replaceChildren()
     const logo=el(nav,'div','brand')
     el(logo,'img').src=ctx.assets.url('prism.png')
@@ -1470,12 +1658,11 @@ function mount(ctx) {
       const b=btn(nav,'navitem'+(!selected&&section===id?' active':''),label(),'home',()=>home(id),true)
       b.querySelector('svg').outerHTML=svg(icon)
       if(id==='desk'){
-        const active=windows.get(selected)?.app.appId==='com.ictrek.vivibot'
-        const bot=btn(nav,'navitem bot-entry'+(active?' active':''),'ViviBot',null,openBot)
+        const bot=btn(nav,'navitem bot-entry'+(!rail.hidden?' active':''),'ViviBot',null,()=>rail.hidden?openBot():closeBot())
         const seal=el(bot,'img')
         seal.src=ctx.assets.url('seal.png');seal.alt=''
         el(bot,'span','','ViviBot')
-        if(active)bot.setAttribute('aria-current','page')
+        bot.setAttribute('aria-expanded',String(!rail.hidden))
       }
     }
     for(const [mode,title] of [['home',tr('应用中心','App library')],['star',tr('我的收藏','Favorites')],['clock',tr('最近使用','Recent')]]){
@@ -1677,7 +1864,7 @@ function mount(ctx) {
   }
   function render(){
     if(selected){lastFocus=selected;lastPair=companion}
-    sidebar();header()
+    sidebar();header();dockControls()
     body.hidden=!!selected;panes.hidden=!selected
     if(!selected)grid()
     for(const [path,w] of windows){
@@ -1694,6 +1881,7 @@ function mount(ctx) {
       if(dead || seq!==sequence)return
       apps=next
       if(!chamber())disposeAgent()
+      if(dock&&lookup(dock.path)?.page.iframeSrc!==dock.page.iframeSrc)detachBot()
       for(const [path,w] of windows){
         const updated=lookup(path)
         if(updated?.page.iframeSrc!==w.page.iframeSrc)remove(path)
@@ -1717,7 +1905,7 @@ function mount(ctx) {
     }finally{if(seq===sequence)refreshing=false}
   }
   function reset(){
-    updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
+    dragging=move=null;detachBot();updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
     sequence++;refreshing=false;ready=false;apps=[];selected=companion=query='';section='desk';filter=-1
     for(const path of windows.keys())remove(path)
     root.querySelectorAll('dialog').forEach(d=>d.remove())
@@ -1741,7 +1929,7 @@ function mount(ctx) {
   const ticker=ctx.setInterval(()=>{if(!document.hidden&&!selected&&isWork())loadData()},45000)
   loadProjects();read();render();refresh()
   return {beforeLeave:save,unmount(){
-    clearWork();ctx.clearInterval(ticker);dead=true;sequence++;ctx.clearInterval(poll);ctx.clearTimeout(timer)
+    resizePet.disconnect();detachBot();clearWork();ctx.clearInterval(ticker);dead=true;sequence++;ctx.clearInterval(poll);ctx.clearTimeout(timer)
     off.forEach(fn=>fn())
     for(const path of windows.keys())remove(path)
     root.remove()

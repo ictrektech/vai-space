@@ -42,7 +42,7 @@ for p in Path('src').rglob('*'):
  dest.write_bytes(module if str(p.relative_to("src"))==entry else content)
 load=lambda p:yaml.safe_load((root/p).read_text())
 m=load('manifest.yml')
-assert m['dependencies']['apps']==[dict(id=chamber_dependency.BOT,version=bot,optional=False),dict(id=chamber_dependency.APP,version=requirement,optional=True)]
+assert m['dependencies']['apps']==[dict(id=chamber_dependency.BOT,version=bot,optional=False),dict(id=chamber_dependency.APP,version=requirement,optional=False)]
 sp,=m['spaces']
 assert sp['entry']==entry and sp['entry-sha256']==sha(root/entry)
 assert all((root/f).is_file() for f in [*sp['styles'],sp['icon'],m['icon'],'README.en.md','README.zh-CN.md','configs.yml','.env'])
