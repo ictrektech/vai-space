@@ -22,6 +22,7 @@ import hashlib,sys,yaml,re
 sys.path.insert(0,'scripts')
 import chamber_dependency
 requirement=chamber_dependency.resolve()
+bot=chamber_dependency.resolve_bot()
 root=Path(sys.argv[1])
 env=dict(l.split('=',1) for l in (root/'.env').read_text().splitlines())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -33,7 +34,7 @@ for p in Path('src').rglob('*'):
  dest.parent.mkdir(parents=True,exist_ok=True)
  content=p.read_bytes()
  if p.suffix!='.png':
-  s=content.decode().replace('__CHAMBER_RANGE__',requirement).replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',hashlib.sha256(module).hexdigest())
+  s=content.decode().replace('__VIVIBOT_RANGE__',bot).replace('__CHAMBER_RANGE__',requirement).replace('__APP_VERSION__',sys.argv[2]).replace('__SHA256__',hashlib.sha256(module).hexdigest())
   for k,v in env.items():s=s.replace('${'+k+'}',v)
   checked=s.replace('__OPENCHAMBER_API_BASE_URL__','') if str(p.relative_to('src'))==entry else s
   assert not re.search(r'__[A-Z_]+__|\$\{\w+_IMAGE\}',checked),p
@@ -41,7 +42,7 @@ for p in Path('src').rglob('*'):
  dest.write_bytes(module if str(p.relative_to("src"))==entry else content)
 load=lambda p:yaml.safe_load((root/p).read_text())
 m=load('manifest.yml')
-assert m['dependencies']['apps']==[dict(id=chamber_dependency.APP,version=requirement,optional=True)]
+assert m['dependencies']['apps']==[dict(id=chamber_dependency.BOT,version=bot,optional=False),dict(id=chamber_dependency.APP,version=requirement,optional=True)]
 sp,=m['spaces']
 assert sp['entry']==entry and sp['entry-sha256']==sha(root/entry)
 assert all((root/f).is_file() for f in [*sp['styles'],sp['icon'],m['icon'],'README.en.md','README.zh-CN.md','configs.yml','.env'])

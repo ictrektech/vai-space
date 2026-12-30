@@ -26,6 +26,9 @@ profiles:
     conflicts: [amd-cpu]
 dependencies:
   apps:
+    - id: com.ictrek.vivibot
+      version: '__VIVIBOT_RANGE__'
+      optional: false
     - id: com.ictrek.openchamber
       version: '__CHAMBER_RANGE__'
       optional: true

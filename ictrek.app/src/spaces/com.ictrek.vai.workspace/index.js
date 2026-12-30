@@ -1408,7 +1408,7 @@ function mount(ctx) {
       p.classList.toggle('has-chat',!!p.querySelector('.thread:not(:empty)'))
       composer(p)
       const links=row(p)
-      if(viviBot())action(links,'ViviBot · OpenBot',openBot,'pill','spark')
+      if(viviBot())action(links,'ViviBot',openBot,'pill','spark')
       for(const [a,b,t] of [['voice','kb',tr('转写与知识库','Transcribe & index')],['mt','of',tr('会议与文档','Meeting & documents')],['im','of',tr('图像与排版','Images & layout')]]){
         if(appFor(a)&&appFor(b))action(links,t,()=>splitApps(a,b),'pill','split')
       }
@@ -1535,14 +1535,14 @@ function mount(ctx) {
           menu(b,[...windows.values()].filter(x=>x.path!==selected).map(x=>[x.app.name+' / '+x.page.title,()=>{companion=x.path;render()}]))
         },true)
       }
-      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',assistant,true)
+      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',viviBot()?openBot:assistant,true)
       btn(top,'tiny',tr('关闭窗口','Close window'),'close',()=>close(selected))
     }else{
       if(isWork()){
         const project=btn(top,'project-head',current()?.name||tr('个人工作区','Personal workspace'),'folder',()=>home('projects'),true)
         project.title=tr('切换项目','Switch project')
         btn(top,'tiny',tr('刷新数据','Refresh data'),'refresh',()=>loadData(true))
-        btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',assistant,true)
+        btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',viviBot()?openBot:assistant,true)
         return
       }
       const search=el(top,'label','search')
@@ -1553,7 +1553,7 @@ function mount(ctx) {
       input.onkeydown=e=>{if(e.key==='Enter')body.querySelector('.launch')?.click()}
       el(search,'kbd','','⌘ K')
       btn(top,'tool',tr('刷新列表','Refresh'),'refresh',()=>refresh(true),true)
-      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',assistant,true)
+      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',viviBot()?openBot:assistant,true)
     }
   }
   function menu(b,items){

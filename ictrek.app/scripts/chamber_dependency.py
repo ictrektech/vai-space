@@ -28,3 +28,17 @@ def resolve():
     requirement = compatible_range(release)
     print("Dependency", APP, REPOSITORY, release["tag_name"], requirement)
     return requirement
+
+BOT = "com.ictrek.vivibot"
+
+
+def resolve_bot():
+    from verified_release import verified_release
+    repo = "ictrektech/ViviBot"
+    release = verified_release(BOT, repo)
+    tag = release["tag_name"]
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        raise ValueError("Invalid ViviBot version")
+    requirement = ">=" + tag[1:]
+    print("Dependency", BOT, repo, tag, requirement)
+    return requirement

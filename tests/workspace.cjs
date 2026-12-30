@@ -74,7 +74,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  }
  await page.locator('.desk .task').first().waitFor()
  if(agent){
-   await page.getByText('ViviBot · OpenBot',{exact:true}).waitFor()
+   await page.locator('.pill').getByText('ViviBot',{exact:true}).or(page.locator('.pill').filter({hasText:'ViviBot'})).first().waitFor()
    assert.equal(await page.locator('.lead h1').textContent(),'ViviBot')
    const received=[],log=[]
    await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
