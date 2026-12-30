@@ -558,7 +558,13 @@ function mount(ctx) {
   const viviBot=()=>findApp('com.ictrek.vivibot')
   function openBot(){
     const app=viviBot(),page=app?.pages.find(p=>p.pageId==='vivibot')
-    if(page)go(pageKey(app,page))
+    if(!page){
+      message('ViviBot · '+tr('页面不可用，请检查安装状态和权限','Page unavailable. Check installation and access.'))
+      refresh()
+      return
+    }
+    companion=''
+    go(pageKey(app,page))
   }
   const chamber=()=>findApp('com.ictrek.openchamber')
   let agent=null,quick=false
@@ -1401,14 +1407,13 @@ function mount(ctx) {
     if(section==='desk'){
       const lead=el(p,'div','lead')
       const img=el(lead,'img');img.src=ctx.assets.url('prism.png');img.alt=''
-      el(lead,'h1','',current()?.name||(viviBot()?'ViviBot':tr('今天想做什么？','What would you like to do?')))
+      el(lead,'h1','',current()?.name||tr('今天想做什么？','What would you like to do?'))
       if(chamber()&&!quick&&!chatJob){
         if(agent){p.append(agent.panel);if(agent.thread)agent.thread.scrollTop=agent.thread.scrollHeight}
       }else conversation(p)
       p.classList.toggle('has-chat',!!p.querySelector('.thread:not(:empty)'))
       composer(p)
       const links=row(p)
-      if(viviBot())action(links,'ViviBot',openBot,'pill','spark')
       for(const [a,b,t] of [['voice','kb',tr('转写与知识库','Transcribe & index')],['mt','of',tr('会议与文档','Meeting & documents')],['im','of',tr('图像与排版','Images & layout')]]){
         if(appFor(a)&&appFor(b))action(links,t,()=>splitApps(a,b),'pill','split')
       }
@@ -1436,6 +1441,7 @@ function mount(ctx) {
   }
   function help(d){
     for(const line of [
+      tr('在侧栏选择 ViviBot，在右侧授权并对话。工作台保留独立的智能体任务和草稿。此入口不增加公共 API。','Select ViviBot in the sidebar to authorize and chat on the right. Workspace keeps agent tasks and drafts separate. This entry adds no public API.'),
       tr("打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。","In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection."),
       tr("在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。","Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language."),
       tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
@@ -1463,16 +1469,25 @@ function mount(ctx) {
     for(const [id,label,icon] of sections){
       const b=btn(nav,'navitem'+(!selected&&section===id?' active':''),label(),'home',()=>home(id),true)
       b.querySelector('svg').outerHTML=svg(icon)
+      if(id==='desk'){
+        const active=windows.get(selected)?.app.appId==='com.ictrek.vivibot'
+        const bot=btn(nav,'navitem bot-entry'+(active?' active':''),'ViviBot',null,openBot)
+        const seal=el(bot,'img')
+        seal.src=ctx.assets.url('seal.png');seal.alt=''
+        el(bot,'span','','ViviBot')
+        if(active)bot.setAttribute('aria-current','page')
+      }
     }
     for(const [mode,title] of [['home',tr('应用中心','App library')],['star',tr('我的收藏','Favorites')],['clock',tr('最近使用','Recent')]]){
       const b=btn(nav,'navitem'+(!selected&&mode===section?' active':''),title,mode,()=>home(mode),true)
       if(mode==='home'&&ready)el(b,'small','',apps.length)
     }
+    const otherWindows=[...windows].filter(([,w])=>w.app.appId!=='com.ictrek.vivibot')
     const label=el(nav,'div','navlabel',tr('打开的窗口','OPEN WINDOWS'))
-    el(label,'small','',windows.size)
+    el(label,'small','',otherWindows.length)
     const stack=el(nav,'div','stack')
-    if(!windows.size)el(stack,'p','hint',tr('打开的应用会显示在这里','Open apps appear here'))
-    for(const [path,w] of windows){
+    if(!otherWindows.length)el(stack,'p','hint',tr('打开的应用会显示在这里','Open apps appear here'))
+    for(const [path,w] of otherWindows){
       const row=el(stack,'div','windowrow'+(selected===path?' active':''))
       const title=w.app.pages.length>1?w.page.title:w.app.name
       const b=btn(row,'win',title,null,()=>go(path))
@@ -1535,7 +1550,7 @@ function mount(ctx) {
           menu(b,[...windows.values()].filter(x=>x.path!==selected).map(x=>[x.app.name+' / '+x.page.title,()=>{companion=x.path;render()}]))
         },true)
       }
-      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',viviBot()?openBot:assistant,true)
+      if(w.app.appId!=='com.ictrek.vivibot')btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',viviBot()?openBot:assistant,true)
       btn(top,'tiny',tr('关闭窗口','Close window'),'close',()=>close(selected))
     }else{
       if(isWork()){

@@ -77,9 +77,9 @@ In a multi-page app, select the window title to choose a page. Other open pages 
 
 ## ViviBot
 
-授权 ViviBot 后，从助手面板选择 ViviBot · OpenBot 打开嵌入式聊天。原有 Agent 任务仍使用 ViviChamber。该入口不改变公共 API。
+在侧栏选择 ViviBot，在右侧授权并对话。工作台保留独立的智能体任务和草稿。此入口不增加公共 API。
 
-After authorizing ViviBot, select ViviBot · OpenBot in the assistant panel to open chat. Agent tasks continue to use ViviChamber. Public APIs are unchanged.
+Select ViviBot in the sidebar to authorize and chat on the right. Workspace keeps agent tasks and drafts separate. This entry adds no public API.
 
 安装 VAI 空间时，商店会一并安装必需的 ViviBot 或复用满足版本要求的安装。OpenChamber 仍为可选项。首次打开 ViviBot 时请授权，随后在对话顶部选择服务和模型。公共 API 不变。
 

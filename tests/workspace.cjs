@@ -74,8 +74,16 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  }
  await page.locator('.desk .task').first().waitFor()
  if(agent){
-   await page.locator('.pill').getByText('ViviBot',{exact:true}).or(page.locator('.pill').filter({hasText:'ViviBot'})).first().waitFor()
-   assert.equal(await page.locator('.lead h1').textContent(),'ViviBot')
+   assert.notEqual(await page.locator('.lead h1').textContent(),'ViviBot')
+   await click('aside .bot-entry')
+   await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   await page.locator('.surface:visible iframe[src$="/app/com.ictrek.vivibot/"]').waitFor()
+   assert.equal(await n('aside .bot-entry[aria-current=page]'),1)
+   assert.equal(await n('aside .windowrow'),0)
+   await click('aside .navitem')
+   await click('aside .bot-entry')
+   assert.equal(await n('.surface iframe[src$="/app/com.ictrek.vivibot/"]'),1)
+   await click('header [title="关闭窗口"]')
    const received=[],log=[]
    await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
    await page.route('**/runtime/test/api/**',r=>{

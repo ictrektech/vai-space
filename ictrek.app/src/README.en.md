@@ -59,3 +59,5 @@ Change the language in the VOS header. The workspace switches immediately and ke
 In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection.
 
 The store installs ViviBot with VAI Space or reuses a compatible installation. OpenChamber remains optional. Authorize ViviBot on first use, then select a service and model above the chat. Public APIs are unchanged.
+
+Select ViviBot in the sidebar to authorize and chat on the right. Workspace keeps agent tasks and drafts separate. This entry adds no public API.

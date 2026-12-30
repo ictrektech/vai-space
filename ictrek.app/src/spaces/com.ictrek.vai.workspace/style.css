@@ -262,3 +262,5 @@
 .vai35 .page-picker span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .vai35 .page-picker svg{color:var(--blue)}
 .vai35 .page-picker:hover,.vai35 .chooser .active{background:var(--wash);color:var(--blue)}
+
+.vai35 .bot-entry img{width:22px;height:22px;border-radius:6px;margin-inline:-2px;flex:none}

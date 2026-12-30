@@ -1629,5 +1629,12 @@
     "ko": "상단 제목에서 페이지를 전환하세요. 열린 페이지는 유지됩니다. V-Scheduler를 처음 사용할 때 VOS 권한을 확인하세요. 취소 후 다시 연결할 수 있습니다.",
     "ru": "Нажмите на заголовок окна, чтобы выбрать страницу. Открытые страницы сохраняются. При первом запуске V-Scheduler подтвердите запрос VOS. После отмены повторите подключение.",
     "fr": "Cliquez sur le titre pour changer de page. Les pages ouvertes restent disponibles. Au premier lancement de V-Scheduler, vérifiez la demande VOS. Après annulation, réessayez."
+  },
+  "在侧栏选择 ViviBot，在右侧授权并对话。工作台保留独立的智能体任务和草稿。此入口不增加公共 API。": {
+    "zh-TW": "在側欄選擇 ViviBot，在右側授權並對話。工作台保留獨立的智慧體工作與草稿。此入口不增加公開 API。",
+    "ja": "サイドバーの ViviBot を選び、右側で認証して会話します。ワークスペースのタスクと下書きは独立しています。公開 API の追加はありません。",
+    "ko": "사이드바에서 ViviBot을 선택해 오른쪽에서 인증하고 대화하세요. 작업 공간의 작업과 초안은 별도로 유지됩니다. 추가 공개 API는 없습니다.",
+    "ru": "Выберите ViviBot в боковой панели и разрешите доступ для чата справа. Задачи и черновики рабочей области хранятся отдельно. Новых публичных API нет.",
+    "fr": "Choisissez ViviBot dans la barre latérale et autorisez le chat à droite. Les tâches et brouillons de l’espace de travail restent séparés. Aucune nouvelle API publique."
   }
 }
