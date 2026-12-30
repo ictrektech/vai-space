@@ -46,6 +46,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    const app=(name,i)=>({appId:'com.ictrek.'+name,name,icon,pages:['main','guide'].slice(0,i?1:2).map(id=>({pageId:id,embed:true,title:name+' '+id,iframeSrc:'/app/'+name+'/'+id}))})
    window.rows=['pgv','v-scheduler','hybrag','OpenChamber','v-voice','image-studio','v-office','ZCode'].map(app)
    if(location.search==='?agent'){
+     rows.push({appId:'com.ictrek.vivibot',name:'ViviBot',icon,pages:[{pageId:'vivibot',embed:true,title:'ViviBot',iframeSrc:'/app/com.ictrek.vivibot/'}]})
      rows.push({...app('ai-album',1),name:'AI相册'})
      rows[3].appId='com.ictrek.openchamber'
      rows[3].pages[0].iframeSrc='/app/com.ictrek.openchamber/'
@@ -73,6 +74,8 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  }
  await page.locator('.desk .task').first().waitFor()
  if(agent){
+   await page.getByText('ViviBot · OpenBot',{exact:true}).waitFor()
+   assert.equal(await page.locator('.lead h1').textContent(),'ViviBot')
    const received=[],log=[]
    await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
    await page.route('**/runtime/test/api/**',r=>{

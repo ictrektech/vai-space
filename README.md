@@ -74,3 +74,9 @@ Change the language in the VOS header. The workspace switches immediately and ke
 打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。
 
 In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection.
+
+## ViviBot
+
+安装并授权 ViviBot 后，从助手面板选择 ViviBot · OpenBot 打开嵌入式聊天。原有 Agent 任务仍使用 ViviChamber。该入口不改变公共 API。
+
+Once ViviBot is installed and available, select ViviBot · OpenBot in the assistant panel to open chat. Agent tasks continue to use ViviChamber. Public APIs are unchanged.

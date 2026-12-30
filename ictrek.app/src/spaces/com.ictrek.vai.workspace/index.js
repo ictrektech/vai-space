@@ -555,6 +555,11 @@ function mount(ctx) {
       if(modelList().includes(m))action(r,model===m.qualified?tr('已选','Selected'):tr('用于助手','Use in chat'),()=>{rememberModel(m.qualified);grid()})
     }
   }
+  const viviBot=()=>findApp('com.ictrek.vivibot')
+  function openBot(){
+    const app=viviBot(),page=app?.pages.find(p=>p.pageId==='vivibot')
+    if(page)go(pageKey(app,page))
+  }
   const chamber=()=>findApp('com.ictrek.openchamber')
   let agent=null,quick=false
   function disposeAgent(){
@@ -1396,13 +1401,14 @@ function mount(ctx) {
     if(section==='desk'){
       const lead=el(p,'div','lead')
       const img=el(lead,'img');img.src=ctx.assets.url('prism.png');img.alt=''
-      el(lead,'h1','',current()?.name||tr('今天想做什么？','What would you like to do?'))
+      el(lead,'h1','',current()?.name||(viviBot()?'ViviBot':tr('今天想做什么？','What would you like to do?')))
       if(chamber()&&!quick&&!chatJob){
         if(agent){p.append(agent.panel);if(agent.thread)agent.thread.scrollTop=agent.thread.scrollHeight}
       }else conversation(p)
       p.classList.toggle('has-chat',!!p.querySelector('.thread:not(:empty)'))
       composer(p)
       const links=row(p)
+      if(viviBot())action(links,'ViviBot · OpenBot',openBot,'pill','spark')
       for(const [a,b,t] of [['voice','kb',tr('转写与知识库','Transcribe & index')],['mt','of',tr('会议与文档','Meeting & documents')],['im','of',tr('图像与排版','Images & layout')]]){
         if(appFor(a)&&appFor(b))action(links,t,()=>splitApps(a,b),'pill','split')
       }
@@ -1529,14 +1535,14 @@ function mount(ctx) {
           menu(b,[...windows.values()].filter(x=>x.path!==selected).map(x=>[x.app.name+' / '+x.page.title,()=>{companion=x.path;render()}]))
         },true)
       }
-      btn(top,'tool assistant',tr('AI 助手','Assistant'),'spark',assistant,true)
+      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',assistant,true)
       btn(top,'tiny',tr('关闭窗口','Close window'),'close',()=>close(selected))
     }else{
       if(isWork()){
         const project=btn(top,'project-head',current()?.name||tr('个人工作区','Personal workspace'),'folder',()=>home('projects'),true)
         project.title=tr('切换项目','Switch project')
         btn(top,'tiny',tr('刷新数据','Refresh data'),'refresh',()=>loadData(true))
-        btn(top,'tool assistant',tr('AI 助手','Assistant'),'spark',assistant,true)
+        btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',assistant,true)
         return
       }
       const search=el(top,'label','search')
@@ -1547,7 +1553,7 @@ function mount(ctx) {
       input.onkeydown=e=>{if(e.key==='Enter')body.querySelector('.launch')?.click()}
       el(search,'kbd','','⌘ K')
       btn(top,'tool',tr('刷新列表','Refresh'),'refresh',()=>refresh(true),true)
-      btn(top,'tool assistant',tr('AI 助手','Assistant'),'spark',assistant,true)
+      btn(top,'tool assistant',viviBot()?'ViviBot':tr('AI 助手','Assistant'),'spark',assistant,true)
     }
   }
   function menu(b,items){
