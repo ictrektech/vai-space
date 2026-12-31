@@ -238,6 +238,9 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
      await page.locator('aside button[title="'+heading+'"]').waitFor()
      assert.equal(await field.inputValue(),'keep this draft')
      assert.equal(await page.locator('.steer').innerText(),steer)
+     const dropLabel=await page.locator('.bot-drop').textContent()
+     if(locale==='en-US')assert.equal(dropLabel,'Drop for ViviBot · Add to draft only')
+     else assert.equal(dropLabel.includes('松手交给'),locale==='zh-CN')
    }
    await field.fill('adjust');await field.press('Control+Enter')
    await page.getByText('已提交引导',{exact:true}).waitFor()

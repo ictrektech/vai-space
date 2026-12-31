@@ -94,6 +94,7 @@ function mount(ctx) {
       if(!scope)continue
       for(const n of scope.querySelectorAll('.agent button:not(.past-item),.agent button:not(.past-item) > span,.agent input,.agent .feedback,.agent > p,.session-view > button,.session-view > button > span,.surface > p,dialog.auth-host,dialog.auth-host iframe'))translate(n)
     }
+    translate(dropZone)
     const guideOpen=root.querySelector('dialog.guide[open]')
     if(guideOpen){guideOpen.close();guide()}
     render()

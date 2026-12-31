@@ -109,6 +109,6 @@ Tasks groups each image job with its scheduler records. Open details for both ID
 
 Over a slow connection, Space waits up to 45 seconds per route for the VOS authorization page. If it cannot connect, check your sign-in and click Retry in the panel.
 
-在「文件传递」中可以先输入文件名。文件列表加载完成后会自动按当前搜索词筛选，无需重新输入。拖动任务或文件时，后台刷新会保留正在拖动的条目。沿用原有文件和任务接口及账户权限。
+在「文件传递」中可以先输入文件名。文件列表加载完成后会自动按当前搜索词筛选，无需重新输入。拖动任务或文件时，后台刷新会保留正在拖动的条目。切换语言后，拖放区提示会同步更新。沿用原有文件和任务接口及账户权限。
 
-In Files, type a file name even while the list is loading. Results automatically use your current search when they arrive. Background refreshes keep the item in place while you drag a task or file. File and task APIs and account permissions are unchanged.
+In Files, type a file name even while the list is loading. Results automatically use your current search when they arrive. Background refreshes keep the item in place while you drag a task or file. The drop zone follows language changes immediately. File and task APIs and account permissions are unchanged.
