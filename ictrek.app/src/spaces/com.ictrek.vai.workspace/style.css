@@ -287,3 +287,9 @@
 @media(prefers-reduced-motion:no-preference){.vai35 .seal-pet:not(:hover,:active,.over,.waiting) img{animation:vai-seal-breathe 5s ease-in-out infinite}}
 @keyframes vai-seal-breathe{50%{transform:translateY(-4px) rotate(-2deg)}}
 @media(max-width:700px){.vai35 .seal-pet{width:78px;right:12px;bottom:96px}}
+.vai35 .bot-tip{display:flex;align-items:center;gap:8px;padding:10px 14px;margin:10px 0;color:var(--blue);background:var(--wash);border-radius:10px;font-size:13px;line-height:1.5}
+.vai35 .bot-grip{color:var(--muted);font-size:21px;cursor:grab;flex:none;user-select:none}
+.vai35 .carrying{opacity:.55}
+.vai35 .bot-drop:not([hidden]){display:flex;position:absolute;z-index:110;inset:auto 5% 16px;justify-content:center;align-items:center;min-height:82px;border-radius:16px;border:2px dashed var(--blue);background:var(--panel);box-shadow:0 6px 30px #18294433;color:var(--blue);font-weight:600}
+.vai35 .bot-drop.over{background:var(--blue);color:white;border-color:transparent}
+.vai35 .bot-grip{touch-action:none;padding:4px}.vai35 .carrying{cursor:grabbing;user-select:none}

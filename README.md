@@ -88,3 +88,10 @@ VAI Space requires OpenChamber and ViviBot. The store installs them or reuses co
 Click the seal to open ViviBot alongside your work. Drag it to reposition it. Drop a task, selected text or text files on it and review the draft before sending. Tasks include only the title, source, status and time. Quote project adds the project name, notes and reference titles. The attachment button also accepts files. Non-text attachments use OpenChamber, up to eight files totaling 8 MiB. Click × to remove one. File support depends on the model and tools. Use file transfer for unsupported items. Hiding the panel keeps the draft on this page. Save your work before switching accounts or projects.
 
 Click Send to VAI Space below an answer, edit it and append it to the current project notes (4,000 characters total) or transfer a Markdown file. OpenChamber and V-Scheduler render Markdown and display partial replies when available. Otherwise the final reply appears on completion. The workspace adds no public API.
+
+
+### ViviBot · VAI Space
+
+在任务中心或文件传递中按住 ⠿，拖到海豹、助手标题栏或底部放置区。松手仅加入草稿。任务带入标题和状态，文件带入文本或附件。也可以点击文件行的 ViviBot 或在任务详情中点击「引用任务」。检查草稿再发送。此操作不改变 API。
+
+In Tasks or File transfer, drag the ⠿ handle to the seal, assistant header or bottom drop area. Dropping adds a draft with task details, file text or attachments. Alternatively click ViviBot in a file row or Quote task in task details. Review the draft before sending. The API is unchanged.

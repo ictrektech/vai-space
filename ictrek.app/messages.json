@@ -1741,5 +1741,40 @@
     "ko": "파일 첨부",
     "ru": "Прикрепить файлы",
     "fr": "Joindre des fichiers"
+  },
+  "拖到海豹或助手面板，加入草稿": {
+    "zh-TW": "拖到海豹或助理面板，加入草稿",
+    "ja": "アザラシかアシスタントにドラッグして下書きに追加",
+    "ko": "물범이나 도우미 패널로 끌어 초안에 추가",
+    "ru": "Перетащите на тюленя или помощника для добавления в черновик",
+    "fr": "Glissez vers le phoque ou l’assistant pour ajouter au brouillon"
+  },
+  "按住 ⠿ 拖到海豹或助手面板，确认后再发送。": {
+    "zh-TW": "按住 ⠿ 拖到海豹或助理面板，確認後再傳送。",
+    "ja": "⠿ をアザラシかアシスタントにドラッグし、確認してから送信します。",
+    "ko": "⠿ 를 물범이나 도우미로 끌고 확인한 뒤 전송하세요.",
+    "ru": "Перетащите ⠿ на тюленя или помощника и проверьте перед отправкой.",
+    "fr": "Glissez ⠿ vers le phoque ou l’assistant. Vérifiez avant l’envoi."
+  },
+  "松手加入草稿": {
+    "zh-TW": "放開以加入草稿",
+    "ja": "離して下書きに追加",
+    "ko": "놓아서 초안에 추가",
+    "ru": "Отпустите для добавления в черновик",
+    "fr": "Déposez pour ajouter au brouillon"
+  },
+  "松手交给 ViviBot · 仅加入草稿": {
+    "zh-TW": "放開交給 ViviBot · 僅加入草稿",
+    "ja": "離して ViviBot の下書きに追加",
+    "ko": "놓아서 ViviBot 초안에만 추가",
+    "ru": "Отпустите для добавления в черновик ViviBot",
+    "fr": "Déposez dans le brouillon ViviBot"
+  },
+  "已加入 ViviBot 草稿，请核对后发送": {
+    "zh-TW": "已加入 ViviBot 草稿，請確認後傳送",
+    "ja": "ViviBot の下書きに追加しました。確認してから送信してください",
+    "ko": "ViviBot 초안에 추가했습니다. 확인 후 전송하세요",
+    "ru": "Добавлено в черновик ViviBot. Проверьте перед отправкой",
+    "fr": "Ajouté au brouillon ViviBot. Vérifiez avant l’envoi"
   }
 }

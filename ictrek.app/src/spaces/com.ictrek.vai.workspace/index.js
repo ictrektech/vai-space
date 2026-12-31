@@ -606,14 +606,54 @@ function mount(ctx) {
   resizePet.observe(root)
   function offer(node,material){
     if(!viviBot())return
-    node.draggable=true
-    node.ondragstart=e=>{
-      dragging=material
-      e.dataTransfer.effectAllowed='copy'
-      e.dataTransfer.setData('application/x-vai-item','1')
-      pet.classList.add('waiting')
+    if(node.closest('.sheet'))return
+    const label=tr('拖到海豹或助手面板，加入草稿','Drag to the seal or assistant panel to add to draft')
+    const grip=el(node,'span','bot-grip','⠿')
+    grip.title=label
+    grip.setAttribute('aria-hidden','true')
+    node.title=label
+    if(!node.parentElement.querySelector(':scope > .bot-tip')){
+      const tip=el(node.parentElement,'div','bot-tip')
+      node.before(tip)
+      el(tip,'span','',tr('按住 ⠿ 拖到海豹或助手面板，确认后再发送。','Drag ⠿ to the seal or assistant panel. Review before sending.'))
     }
-    node.ondragend=()=>{dragging=null;pet.classList.remove('waiting','over')}
+    // A captured pointer stays on the source even across an embedded application.
+    // Touch dragging starts only on the handle so the rest of the row can scroll.
+    let start,ignoreClick=false
+    node.ondragstart=e=>e.preventDefault()
+    node.onpointerdown=e=>{
+      if(e.button!==0||!e.isPrimary||e.target.closest('button,input,a')&&e.target.closest('button,input,a')!==node)return
+      if(e.pointerType==='touch'&&e.target!==grip)return
+      ignoreClick=false
+      start={x:e.clientX,y:e.clientY,id:e.pointerId}
+      node.setPointerCapture(e.pointerId)
+    }
+    const target=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.bot-drop,.seal-pet,.bot-heading')
+    node.onpointermove=e=>{
+      if(!start||start.id!==e.pointerId||!(e.buttons&1))return
+      if(!dragging&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<6)return
+      dragging=material
+      ignoreClick=true
+      pet.classList.add('waiting')
+      hint.textContent=tr('松手加入草稿','Drop to add to draft')
+      dropZone.hidden=false
+      node.classList.add('carrying')
+      const hit=target(e)
+      pet.classList.toggle('over',hit===pet)
+      dropZone.classList.toggle('over',hit===dropZone)
+    }
+    node.onpointerup=node.onpointercancel=node.onlostpointercapture=e=>{
+      if(!start||start.id!==e.pointerId)return
+      start=null
+      if(dragging!==material)return
+      const accepted=e.type==='pointerup'&&target(e)
+      node.classList.remove('carrying')
+      endCarry()
+      if(accepted)material.file?receive([material.file]):openBot({text:material.text})
+    }
+    node.addEventListener('click',e=>{
+      if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}
+    },true)
   }
   async function receive(files){
     const owner=dock,gen=generation,project=active
@@ -646,11 +686,24 @@ function mount(ctx) {
       for(const f of other)fileRow(d,f)
     }
   }
+  const dropZone=el(root,'div','bot-drop')
+  dropZone.hidden=true
+  dropZone.textContent=tr('松手交给 ViviBot · 仅加入草稿','Drop for ViviBot · Add to draft only')
+  dropZone.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';dropZone.classList.add('over')}
+  dropZone.ondragleave=()=>dropZone.classList.remove('over')
+  dropZone.ondrop=take
+  function endCarry(){
+    dragging=null
+    dropZone.hidden=true
+    dropZone.classList.remove('over')
+    pet.classList.remove('waiting','over')
+    labelPet()
+  }
   function take(e){
     e.preventDefault()
     pet.classList.remove('waiting','over')
     const item=dragging
-    dragging=null
+    endCarry()
     const files=Array.from(e.dataTransfer.files,localFile)
     if(item?.file)return receive([item.file])
     if(files.length)return receive(files)
@@ -724,6 +777,7 @@ function mount(ctx) {
     try{
       if(frame.contentWindow.location.pathname!=='/app/com.ictrek.vivibot/')return
       const accepted=!frame.dispatchEvent(new CustomEvent('vai:bot-open',{detail:botIntent,cancelable:true}))
+      if(accepted&&(botIntent.text||botIntent.files?.length))message(tr('已加入 ViviBot 草稿，请核对后发送','Added to ViviBot draft. Review before sending.'))
       if(!accepted)message(tr('请等待回答或缩短草稿后重试','Wait for the reply or shorten the draft and retry'))
       botIntent=null
     }catch{message(tr('页面不可用，请检查安装状态和权限','Page unavailable. Check installation and access.'))}
@@ -1905,7 +1959,7 @@ function mount(ctx) {
     }finally{if(seq===sequence)refreshing=false}
   }
   function reset(){
-    dragging=move=null;detachBot();updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
+    move=null;endCarry();detachBot();updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
     sequence++;refreshing=false;ready=false;apps=[];selected=companion=query='';section='desk';filter=-1
     for(const path of windows.keys())remove(path)
     root.querySelectorAll('dialog').forEach(d=>d.remove())
