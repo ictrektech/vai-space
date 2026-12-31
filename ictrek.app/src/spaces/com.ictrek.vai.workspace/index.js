@@ -409,7 +409,7 @@ function mount(ctx) {
     if(!meetingKey)delete next.meetings
     if(errors.meetings===failure(Error('401')))meetingKey=''
     state=next;issues=errors;busy=false
-    if(!selected&&isWork()&&!body.contains(document.activeElement)&&!root.querySelector('dialog[open]'))grid()
+    if(!pressed?.isConnected&&!selected&&isWork()&&!body.contains(document.activeElement)&&!root.querySelector('dialog[open]'))grid()
     else updatePanels()
     if(manual)message(tr('已刷新可用数据','Available data refreshed'))
   }
@@ -591,7 +591,7 @@ function mount(ctx) {
   const portrait=el(pet,'img')
   portrait.src=ctx.assets.url('companion.png');portrait.alt='';portrait.draggable=false
   const hint=el(pet,'span')
-  let dragging=null,move=null
+  let dragging=null,move=null,pressed=null
   function labelPet(){
     const label=tr('把任务、文件或文字拖给我','Drop tasks, files or text here')
     pet.title='ViviBot · '+label
@@ -646,6 +646,9 @@ function mount(ctx) {
       ignoreClick=false
       start={x:e.clientX,y:e.clientY,id:e.pointerId}
       node.setPointerCapture(e.pointerId)
+      // Safari can refocus the workspace from the bot iframe before the first move.
+      // Keep the captured source mounted during that focus refresh.
+      pressed=node
     }
     const target=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.bot-drop,.seal-pet,.bot-dock')
     node.onpointermove=e=>{
@@ -664,9 +667,13 @@ function mount(ctx) {
     }
     node.onpointerup=node.onpointercancel=node.onlostpointercapture=e=>{
       if(!start||start.id!==e.pointerId)return
+      // Fast Safari gestures may deliver the release without a move event.
+      const moved=Math.hypot(e.clientX-start.x,e.clientY-start.y)>=6
+      const accepted=e.type==='pointerup'&&(dragging===material||moved)&&target(e)
       start=null
-      if(dragging!==material)return
-      const accepted=e.type==='pointerup'&&target(e)
+      if(pressed===node)pressed=null
+      if(dragging!==material&&!accepted)return
+      ignoreClick=true
       node.classList.remove('carrying')
       endCarry()
       if(accepted)material.file?receive([material.file]):openBot(material)
@@ -849,7 +856,7 @@ function mount(ctx) {
     action(view,tr('返回助手','Back to chat'),()=>view.hidden=true)
     repaintChat()
     const status=text(panel,tr('正在连接本机的 OpenChamber，请在 VOS 弹窗中核对授权。','Connecting to OpenChamber. Review permissions in the VOS dialog.'))
-    const retry=action(panel,tr('重新连接','Reconnect'),()=>{disposeAgent();connectAgent()})
+    const retry=action(panel,tr('重新连接','Reconnect'),()=>{disposeAgent();connectAgent(showHistory)})
     retry.hidden=true
     const cancel=action(panel,tr('取消连接','Cancel connection'),()=>{disposeAgent();repaintChat()})
     try{
@@ -864,8 +871,20 @@ function mount(ctx) {
       for(let i=0;i<240&&agent===a;i++){
         const raw=f.contentWindow?.__OPENCHAMBER_API_BASE_URL__
         if(raw){
+          const doc=f.contentDocument,ready=f.contentWindow.openchamberVosReady
+          if(ready){
+            let state='pending'
+            Promise.resolve(ready).then(()=>state='ready',()=>state='failed')
+            while(state==='pending'&&agent===a&&doc===f.contentDocument&&ready===f.contentWindow.openchamberVosReady&&i<240){
+              await pause(250)
+              i++
+            }
+            if(agent!==a)return
+            if(doc!==f.contentDocument||ready!==f.contentWindow.openchamberVosReady||raw!==f.contentWindow.__OPENCHAMBER_API_BASE_URL__)continue
+            if(state!=='ready')throw Error()
+          }
           base=new URL(raw)
-          if(base.origin!==location.origin||!/^\/app\/com\.ictrek\.openchamber\/runtime\/[A-Za-z0-9_-]+$/.test(base.pathname))throw Error()
+          if(base.origin!==location.origin||base.search||base.hash||!/^\/app\/com\.ictrek\.openchamber\/runtime\/[A-Za-z0-9_-]+$/.test(base.pathname))throw Error()
           break
         }
         if(i===24){
@@ -923,21 +942,36 @@ function mount(ctx) {
         catch{feedback.textContent=tr('请进入完整会话检查任务状态','Check task status in the full session')}
       })
       stop.hidden=true
+      let projectStep='GET fs/home'
       async function ensureProject(){
         const {home}=await a.call('fs/home')
         if(typeof home!=='string'||!home.startsWith('/')||home.includes('..'))throw Error()
         const path=home.replace(/\/$/,'')+'/workspace/VAI Space'
-        const dir=await a.call('fs/mkdir',{path})
-        if(!dir.success||dir.path!==path)throw Error()
-        const settings=await a.call('config/settings')
-        const find=s=>s.projects?.find(p=>p.path===path)
+        const readProjects=async()=>{
+          projectStep='GET config/settings'
+          const settings=await a.call('config/settings')
+          if(!settings||typeof settings!=='object'||Array.isArray(settings)||
+             (settings.projects!=null&&!Array.isArray(settings.projects)))throw Error()
+          return settings
+        }
+        const find=s=>s.projects?.find(p=>p?.path===path&&p.id)
+        let settings=await readProjects()
         let project=find(settings)
+        if(project)return project
+        // Explicitly scope creation to this account's workspace, independent of
+        // whichever project was last active in OpenChamber.
+        projectStep='POST fs/mkdir'
+        const dir=await a.call('fs/mkdir?directory='+encodeURIComponent(home.replace(/\/$/,'')+'/workspace'),{path})
+        if(!dir.success||dir.path!==path)throw Error()
+        settings=await readProjects()
+        project=find(settings)
         if(!project){
+          projectStep='PUT config/settings'
           const id='path_'+btoa(String.fromCharCode(...new TextEncoder().encode(path))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
           const now=Date.now()
           const entry={id,path,label:'VAI Space',addedAt:now,lastOpenedAt:now}
           await a.call('config/settings',{projects:[...(settings.projects||[]),entry],projectAdditions:{[id]:settings.projectMembershipRevision||0}},'PUT')
-          project=find(await a.call('config/settings'))
+          project=find(await readProjects())
         }
         if(!project?.id)throw Error()
         return project
@@ -1011,9 +1045,10 @@ function mount(ctx) {
         }catch{list.replaceChildren();text(list,tr('暂时无法读取，重新打开会话记录可重试。','History unavailable. Reopen to retry.'))}
       }
       try{a.project=await ensureProject()}
-      catch{
+      catch(error){
         if(agent!==a)return
-        status.textContent=tr('无法准备 VAI Space 项目。请检查 OpenChamber 工作区写入权限，或在应用中打开原会话。','Cannot prepare the VAI Space project. Check workspace write permissions or open the original chat in OpenChamber.')
+        const reason=/^[45]\d\d$/.test(error?.message)?'HTTP '+error.message:error?.name==='TimeoutError'?'Timeout':''
+        status.textContent=tr('OpenChamber 项目暂时不可用。请重新连接，或在应用里查看原会话。','OpenChamber project unavailable. Reconnect or view the original chat in the app.')+' · '+[projectStep,reason].filter(Boolean).join(' · ')
         retry.hidden=false
         action(panel,tr('查看应用','View app'),()=>{a.frame.hidden=false;view.hidden=false})
         return
@@ -1970,7 +2005,7 @@ function mount(ctx) {
       const first=!ready
       ready=true
       if(first || (selected&&!windows.has(selected)))route(ctx.route.get())
-      else {sidebar();if(selected)header();if(!selected&&(manual||!body.contains(document.activeElement)))grid()}
+      else {sidebar();if(selected)header();if(!pressed?.isConnected&&!selected&&(manual||!body.contains(document.activeElement)))grid()}
       if(first||manual)loadData()
       if(first||manual||section==='home')checkUpdates(manual)
       if(manual)message(tr('应用列表已更新','Library refreshed'))
@@ -1981,7 +2016,7 @@ function mount(ctx) {
     }finally{if(seq===sequence)refreshing=false}
   }
   function reset(){
-    move=null;endCarry();detachBot();updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
+    pressed=null;move=null;endCarry();detachBot();updateSeq++;updates.clear();updateState='loading';routePins=null;clearWork();loadProjects()
     sequence++;refreshing=false;ready=false;apps=[];selected=companion=query='';section='desk';filter=-1
     for(const path of windows.keys())remove(path)
     root.querySelectorAll('dialog').forEach(d=>d.remove())
@@ -2000,7 +2035,9 @@ function mount(ctx) {
         e.preventDefault();if(isWork())home('home');ctx.setTimeout(()=>top.querySelector('input')?.focus(),50)
       }
     }),
-    ctx.on(window,'focus',()=>{if(!selected)refresh()}))
+    // WebKit returns focus from the authorization iframe between pointerdown
+    // and click. Replacing the button then would swallow the reconnect click.
+    ctx.on(window,'focus',()=>{if(!selected&&!body.querySelector('button:active'))refresh()}))
   const poll=ctx.setInterval(()=>{if(!document.hidden&&!selected)refresh()},60000)
   const ticker=ctx.setInterval(()=>{if(!document.hidden&&!selected&&isWork())loadData()},45000)
   loadProjects();read();render();refresh()

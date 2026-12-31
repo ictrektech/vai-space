@@ -55,11 +55,11 @@ VOS 固定或取消固定应用后会切换系统入口地址。空间用当前�
 
 ## 会话记录与应用更新
 
-在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。
+在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。优先复用当前账户已登记的 ~/workspace/VAI Space，缺少项目时才在该账户工作区创建并登记，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。
 
 在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。
 
-接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {"path":"目录绝对路径"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。
+接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，仅缺少项目时 POST fs/mkdir?directory=（当前账户工作区绝对路径，经 URL 编码）提交 JSON {"path":"目录绝对路径"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。
 
 回复时可以继续输入。回车排队发送，Ctrl / ⌘ + 回车引导当前任务，Shift + 回车换行。追问沿用当前账号和会话。POST session/{id}/prompt 的 JSON 中 text 为追问正文，delivery 取 steer（引导）或 queue（排队）。如未确认，请先在完整会话里核对。输入「那打开应用名吧」可在本空间打开已安装且有权限的应用，左侧「打开的窗口」显示实际入口，重名时请选定应用。
 
@@ -79,13 +79,13 @@ In a multi-page app, select the window title to choose a page. Other open pages 
 
 安装 VAI 空间时，商店会一并安装 OpenChamber 和 ViviBot，或复用兼容版本。V-Scheduler 可选，安装并授权后可在「模型与算力」选择可用模型。
 
-点海豹在当前页面旁打开 ViviBot，拖动海豹可移位。将任务、选中文字或文本文件拖到海豹上，先核对草稿再发送。任务仅引用标题、来源、状态和时间。「引用项目」加入项目名、笔记和引用标题。附件按钮也可选文件，非文本附件使用 OpenChamber，最多 8 个、合计 8 MiB，点 × 可移除。文件解析取决于模型与工具。无法添加时可选择文件传递。收起后本页保留输入，切换项目或账号前请自行保存。
+点海豹在当前页面旁打开 ViviBot，拖动海豹可移位。将任务、选中文字或文本文件拖到海豹上，先核对草稿再发送。任务卡保留来源和完整编号。发送后按当前账号权限查询，点击 × 可移除引用。「引用项目」加入项目名、笔记和引用标题。附件按钮也可选文件，非文本附件使用 OpenChamber，最多 8 个、合计 8 MiB，点 × 可移除。文件解析取决于模型与工具。无法添加时可选择文件传递。收起后本页保留输入，切换项目或账号前请自行保存。
 
 在回答下点「传递到空间」，可编辑后追加到当前项目笔记（合计最多 4000 字符），或作为 Markdown 文件传递。V-Scheduler 和 OpenChamber 支持增量显示及 Markdown 排版，上游未提供增量时显示最终回答。空间交互未新增公共 API。
 
 VAI Space requires OpenChamber and ViviBot. The store installs them or reuses compatible installations. V-Scheduler is optional. Once authorized, choose an available model under Models and compute.
 
-Click the seal to open ViviBot alongside your work. Drag it to reposition it. Drop a task, selected text or text files on it and review the draft before sending. Tasks include only the title, source, status and time. Quote project adds the project name, notes and reference titles. The attachment button also accepts files. Non-text attachments use OpenChamber, up to eight files totaling 8 MiB. Click × to remove one. File support depends on the model and tools. Use file transfer for unsupported items. Hiding the panel keeps the draft on this page. Save your work before switching accounts or projects.
+Click the seal to open ViviBot alongside your work. Drag it to reposition it. Drop a task, selected text or text files on it and review the draft before sending. Task cards retain the source and full ID. Sending looks up the task with your account permissions. Click × to remove the reference. Quote project adds the project name, notes and reference titles. The attachment button also accepts files. Non-text attachments use OpenChamber, up to eight files totaling 8 MiB. Click × to remove one. File support depends on the model and tools. Use file transfer for unsupported items. Hiding the panel keeps the draft on this page. Save your work before switching accounts or projects.
 
 Click Send to VAI Space below an answer, edit it and append it to the current project notes (4,000 characters total) or transfer a Markdown file. OpenChamber and V-Scheduler render Markdown and display partial replies when available. Otherwise the final reply appears on completion. The workspace adds no public API.
 

@@ -1776,5 +1776,12 @@
     "ko": "ViviBot 초안에 추가했습니다. 확인 후 전송하세요",
     "ru": "Добавлено в черновик ViviBot. Проверьте перед отправкой",
     "fr": "Ajouté au brouillon ViviBot. Vérifiez avant l’envoi"
+  },
+  "OpenChamber 项目暂时不可用。请重新连接，或在应用里查看原会话。": {
+    "zh-TW": "OpenChamber 專案暫時無法使用。請重新連線，或在應用程式中查看原對話。",
+    "ja": "OpenChamber プロジェクトを利用できません。再接続するか、アプリで元の会話を開いてください。",
+    "ko": "OpenChamber 프로젝트를 사용할 수 없습니다. 다시 연결하거나 앱에서 원래 대화를 확인하세요.",
+    "fr": "Projet OpenChamber indisponible. Reconnectez-vous ou consultez la conversation dans l’application.",
+    "ru": "Проект OpenChamber недоступен. Подключитесь повторно или откройте исходный чат в приложении."
   }
 }

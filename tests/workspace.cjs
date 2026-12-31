@@ -136,8 +136,24 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await seal.click()
    const frame=page.locator('.bot-dock iframe')
    await frame.waitFor()
-   await linked.first().locator('.bot-grip').dragTo(frame)
+   await frame.contentFrame().locator('textarea').focus()
+   const grip=await linked.first().locator('.bot-grip').boundingBox()
+   const dockBox=await frame.boundingBox()
+   await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2)
+   await page.mouse.down()
+   await page.evaluate(()=>{document.activeElement.blur();window.dispatchEvent(new Event('focus'))})
+   await page.mouse.move(dockBox.x+dockBox.width/2,dockBox.y+dockBox.height/2,{steps:18})
+   await page.mouse.up()
    assert.equal(await n('.bot-dock.receiving'),0)
+   await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentWindow.ref?.id==='task-linked-123456789')
+   await frame.evaluate(el=>{el.contentWindow.ref=null})
+   // A quick Safari release can arrive before the first pointermove.
+   await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2)
+   await page.mouse.down()
+   await linked.first().evaluate((node,box)=>{
+     node.dispatchEvent(new PointerEvent('pointerup',{pointerId:1,isPrimary:true,button:0,clientX:box.x+box.width/2,clientY:box.y+box.height/2}))
+   },dockBox)
+   await page.mouse.up()
    await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentWindow.ref?.id==='task-linked-123456789')
    await click('.bot-heading button')
    await search.fill('job-linked')
@@ -145,10 +161,25 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await search.fill('')
    await page.getByText('工作台',{exact:true}).first().click()
    console.log('PASS seal task drag, multi-file drop, persistent draft and click')
-   const received=[],log=[]
-   await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
+   const received=[],log=[],projectCalls=[]
+   const fresh=!!process.env.VAI_NEW_PROJECT
+   let denyOnce=fresh
+   let registered=fresh?[]:[{path:'/home/test/workspace/VAI Space',id:'project'}]
+   await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/stale";window.openchamberVosReady=new Promise(done=>setTimeout(()=>{window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test";done()},500))</script>'}))
    await page.route('**/runtime/test/api/**',r=>{
      const path=r.request().url().split('/api/')[1].split('?')[0]
+     if(path==='config/settings'&&denyOnce){
+       denyOnce=false
+       return r.fulfill({status:403,json:{}})
+     }
+     if(path==='fs/mkdir'){
+       assert.equal(new URL(r.request().url()).searchParams.get('directory'),'/home/test/workspace')
+       projectCalls.push('mkdir')
+     }
+     if(path==='config/settings'&&r.request().method()==='PUT'){
+       registered=r.request().postDataJSON().projects
+       projectCalls.push('register')
+     }
      if(path.endsWith('/prompt')){
        const body=r.request().postDataJSON()
        received.push(body)
@@ -158,7 +189,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
      const data={
        plugin:[],model:[{providerID:'local',modelID:'test'}],'fs/home':{home:'/home/test'},
        'fs/mkdir':{success:true,path:'/home/test/workspace/VAI Space'},
-       'config/settings':{projects:[{path:'/home/test/workspace/VAI Space',id:'project'}]},
+       'config/settings':{projects:registered},
        'openchamber/sessions':{sessionId:'ses_test'},'session/ses_test':{model:{providerID:'local',id:'test'}},
        'session/ses_test/message':log
      }[path]
@@ -166,7 +197,14 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    })
    await click('.load-models')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   if(fresh){
+     await page.getByText('GET config/settings · HTTP 403',{exact:false}).waitFor()
+     assert.deepEqual(projectCalls,[])
+     await page.getByRole('button',{name:'重新连接',exact:true}).click()
+     await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   }
    await click('.agent-model')
+   assert.deepEqual(projectCalls,fresh?['mkdir','register']:[])
    const field=page.locator('.desk textarea')
    await field.fill('first');await field.press('Enter')
    await page.locator('.steer').waitFor()
