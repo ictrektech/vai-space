@@ -293,3 +293,6 @@
 .vai35 .bot-drop:not([hidden]){display:flex;position:absolute;z-index:110;inset:auto 5% 16px;justify-content:center;align-items:center;min-height:82px;border-radius:16px;border:2px dashed var(--blue);background:var(--panel);box-shadow:0 6px 30px #18294433;color:var(--blue);font-weight:600}
 .vai35 .bot-drop.over{background:var(--blue);color:white;border-color:transparent}
 .vai35 .bot-grip{touch-action:none;padding:4px}.vai35 .carrying{cursor:grabbing;user-select:none}
+
+.vai35 .bot-dock.receiving{outline:2px dashed var(--blue);outline-offset:-3px}
+.vai35 .bot-dock.receiving iframe{pointer-events:none}

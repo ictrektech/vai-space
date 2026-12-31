@@ -415,7 +415,7 @@ function mount(ctx) {
     const second=pageKey(y,y.pages[0])
     launch(second);companion=second;openApp(a)
   }
-  function groupsOfWork(){
+  function groupsOfWork(showScheduler=()=>false){
     const tasks=[]
     const add=(type,id,title,status,date,progress,extras={})=>{
       const statusText=String(status||'').toLowerCase()
@@ -426,7 +426,11 @@ function mount(ctx) {
     }
     for(const j of state.jobs||[])add('im',j.job_id,(j.video_frames>1?tr('视频生成','Video generation'):tr('图像生成','Image generation'))+(j.width&&j.height?' · '+j.width+' × '+j.height:''),j.status,j.updated_at,j.progress)
     for(const t of state.scheduled||[]){
-      if(t.app_id===appFor('im')?.appId&&tasks.some(x=>x.id===t.app_task_id))continue
+      const job=t.app_id===appFor('im')?.appId&&tasks.find(x=>x.type==='im'&&x.id===t.app_task_id)
+      if(job){
+        ;(job.schedulerIds??=[]).push(t.task_id)
+        if(!showScheduler(t))continue
+      }
       add('vs',t.task_id,findApp(t.app_id)?.name||t.app_id||'V-Scheduler',t.status,t.created_at,t.progress,{app:t.app_id})
     }
     for(const b of state.bases||[])for(const k of state['kb-'+b.id]||[])add('kb',k.id,k.title||k.file_name||b.name,k.parse_status,k.updated_at,null,{base:b.name,baseId:b.id})
@@ -445,7 +449,8 @@ function mount(ctx) {
   }
   function drawTasks(parent,brief=false){
     parent.replaceChildren()
-    const items=groupsOfWork().filter(t=>brief||(!taskFilter||t.phase===taskFilter)&&(!source||t.type===source)&&
+    const items=groupsOfWork(t=>!brief&&(source==='vs'||(!source&&needle.trim()&&
+      [t.task_id,appFor('vs')?.name].some(v=>v?.toLowerCase().includes(needle.toLowerCase()))))).filter(t=>brief||(!taskFilter||t.phase===taskFilter)&&(!source||t.type===source)&&
       [t.title,t.id,t.status,appFor(t.type)?.name].join(' ').toLowerCase().includes(needle.toLowerCase()))
     if(brief)items.sort((a,b)=>Number(['active','queue'].includes(b.phase))-Number(['active','queue'].includes(a.phase)))
     for(const t of items.slice(0,brief?4:limit)){
@@ -454,7 +459,7 @@ function mount(ctx) {
       if(appFor(t.type))mark(b,appFor(t.type))
       const name=el(b,'span','grow')
       el(name,'strong','cut',t.title)
-      el(name,'small','cut',(appFor(t.type)?.name||'')+' · '+(t.base||String(t.id).slice(-9)))
+      el(name,'small','cut',(appFor(t.type)?.name||'')+' · '+(t.base||String(t.id).slice(-9))+(t.schedulerIds||[]).map(id=>' · V-Scheduler '+id.slice(-9)).join(''))
       el(b,'span','phase '+t.phase,phases()[t.phase]+(t.phase==='active'&&t.progress!=null?' '+t.progress+'%':''))
       el(b,'time','',when(t.date))
       el(b,'span','arrow','›')
@@ -472,6 +477,7 @@ function mount(ctx) {
     const d=dialog(t.title)
     text(d,(appFor(t.type)?.name||'')+' · '+t.status+' · '+when(t.date))
     text(d,t.id,'mono')
+    for(const id of t.schedulerIds||[])text(d,'V-Scheduler · '+id,'mono')
     if(viviBot())action(d,'ViviBot · '+tr('引用任务','Quote task'),()=>{
       d.close();openBot(reference(t))
     },'subtle','spark')
@@ -632,7 +638,7 @@ function mount(ctx) {
       start={x:e.clientX,y:e.clientY,id:e.pointerId}
       node.setPointerCapture(e.pointerId)
     }
-    const target=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.bot-drop,.seal-pet,.bot-heading')
+    const target=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.bot-drop,.seal-pet,.bot-dock')
     node.onpointermove=e=>{
       if(!start||start.id!==e.pointerId||!(e.buttons&1))return
       if(!dragging&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<6)return
@@ -641,10 +647,11 @@ function mount(ctx) {
       pet.classList.add('waiting')
       hint.textContent=tr('松手加入草稿','Drop to add to draft')
       dropZone.hidden=false
+      rail.classList.add('receiving')
       node.classList.add('carrying')
       const hit=target(e)
       pet.classList.toggle('over',hit===pet)
-      dropZone.classList.toggle('over',hit===dropZone)
+      dropZone.classList.toggle('over',hit===dropZone||hit===rail)
     }
     node.onpointerup=node.onpointercancel=node.onlostpointercapture=e=>{
       if(!start||start.id!==e.pointerId)return
@@ -698,6 +705,7 @@ function mount(ctx) {
   dropZone.ondrop=take
   function endCarry(){
     dragging=null
+    rail.classList.remove('receiving')
     dropZone.hidden=true
     dropZone.classList.remove('over')
     pet.classList.remove('waiting','over')

@@ -29,7 +29,8 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
      return r.fulfill({contentType:'text/event-stream',body})
    }
    const data=path.endsWith('/models')?{models:['local','ocr'].map(qualified=>({qualified,kind:'chat',endpoints:['chat_completions'],upstream_kind:'local'}))}:
-     path.endsWith('/tasks')?{data:{items:[]}}:path.endsWith('/nodes')||path.endsWith('/knowledge-bases')?{data:[]}:
+     path.endsWith('/jobs')&&agent?[{job_id:'job-linked',status:'succeeded'}]:
+     path.endsWith('/tasks')?{data:{items:agent?[{task_id:'task-linked-123456789',app_id:'com.ictrek.image-studio',app_task_id:'job-linked',status:'succeeded'}]:[]}}:path.endsWith('/nodes')||path.endsWith('/knowledge-bases')?{data:[]}:
      path.endsWith('/files')?{files:[]}:path.includes('/files/')?{name:path.split('/').pop(),size:r.request().postDataBuffer().length}:[]
    await r.fulfill({json:data})
  })
@@ -96,7 +97,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await page.fill('.desk textarea','')
    const seal=page.locator('.seal-pet')
    await seal.waitFor()
-   await page.locator('.desk .task').first().dragTo(seal)
+   await page.locator('.desk .task').filter({hasText:'Test transcript'}).first().dragTo(seal)
    await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentWindow.ref?.id==='sample')
    await click('.bot-heading button')
    assert.equal(await dock.inputValue(),'')
@@ -112,6 +113,23 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await seal.click()
    assert.equal(await n('.bot-dock:visible'),1)
    await click('.bot-heading button')
+   await page.getByText('任务中心',{exact:true}).first().click()
+   const search=page.getByPlaceholder('搜索任务、应用或 ID')
+   await search.fill('123456789')
+   const linked=page.locator('.tasks .task')
+   await linked.first().waitFor()
+   assert.equal(await linked.count(),1)
+   await seal.click()
+   const frame=page.locator('.bot-dock iframe')
+   await frame.waitFor()
+   await linked.first().locator('.bot-grip').dragTo(frame)
+   assert.equal(await n('.bot-dock.receiving'),0)
+   await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentWindow.ref?.id==='task-linked-123456789')
+   await click('.bot-heading button')
+   await search.fill('job-linked')
+   assert.match(await linked.first().innerText(),/123456789/)
+   await search.fill('')
+   await page.getByText('工作台',{exact:true}).first().click()
    console.log('PASS seal task drag, multi-file drop, persistent draft and click')
    const received=[],log=[]
    await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test"</script>'}))
