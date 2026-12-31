@@ -69,7 +69,9 @@ Click Send to VAI Space below an answer, edit it and append it to the current pr
 
 ### ViviBot · VAI Space
 
-In Tasks or File transfer, drag the ⠿ handle to the seal, assistant header or bottom drop area. Dropping adds a draft with task details, file text or attachments. Alternatively click ViviBot in a file row or Quote task in task details. Review the draft before sending. The API is unchanged.
+In Tasks or File transfer, drag the ⠿ handle to the seal, anywhere in the assistant panel or the bottom drop area. Dropping adds a draft with task details, file text or attachments. Alternatively click ViviBot in a file row or Quote task in task details. Review the draft before sending. The API is unchanged.
 
 
 Search Host apps → Discover actions for an app and its required parameters. Ask “List Image Studio templates” or specify an operation with name=value arguments. Check the target, path and contents before approving a change. Cancel to skip it. Check the source app if no compatible API is visible or access is denied. In VAI Space, drop a task on the seal or panel. Check the reference above the composer or remove it with ×. Send “What is this?” to look up the exact task and its visible outputs. Open ViviBot → Chats → Chat history on VOS or in VAI Space. Saved turns are shared on the same host, account and service. Select a chat to restore its model and project. If either is unavailable, the chat is read-only. OpenChamber also lists retained older sessions titled ViviBot · … . Old in-memory chats that no service retained cannot be recovered.
+
+Tasks groups each image job with its scheduler records. Open details for both IDs. Search by a V-Scheduler task ID or filter by V-Scheduler to drag and quote the corresponding scheduler record. This uses the existing task list APIs.
