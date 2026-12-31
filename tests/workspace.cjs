@@ -7,6 +7,15 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  const page=await browser.newPage({viewport:{width:1400,height:840}})
  page.setDefaultTimeout(4500)
  const errors=[]
+ if(process.env.VAI_SLOW_RELAY){
+   page.setDefaultTimeout(20000)
+   await page.addInitScript(()=>{
+     if(window===window.top)return
+     let api
+     const ready=Date.now()+7100
+     Object.defineProperty(window,'vosPlatform',{get:()=>Date.now()>=ready?api:undefined,set:value=>{api=value}})
+   })
+ }
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('https://**/*',r=>r.fulfill({contentType:'text/html',body:r.request().isNavigationRequest()&&r.request().frame()!==page.mainFrame()&&new URL(r.request().url()).pathname==='/'?
    `<body><iframe src="/app/com.ictrek.vai-space/"></iframe><script>
@@ -82,6 +91,11 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    </script>`}))
    await page.fill('.desk textarea','Keep this draft')
    await click('.bot-transfer')
+   if(process.env.VAI_SLOW_RELAY){
+     await page.locator('.auth-host[open]').waitFor()
+     assert.equal(await page.locator('.auth-host iframe').getAttribute('src'),'/#/app/com.ictrek.vai-space/workspace')
+     console.log('PASS slow relay keeps the original authorization route')
+   }
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
    await page.locator('.surface:visible iframe[src$="/app/com.ictrek.vivibot/"]').waitFor()
    assert.equal(await n('aside .bot-entry[aria-expanded=true]'),1)

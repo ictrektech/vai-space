@@ -104,3 +104,7 @@ Search Host apps → Discover actions for an app and its required parameters. As
 同一份图片结果在任务中心默认合并显示。详情中可查看 Image Studio 作业编号及关联的 V-Scheduler 任务编号。搜索调度任务编号或按 V-Scheduler 筛选后，可直接拖动对应调度记录引用它。此功能沿用现有任务列表接口。
 
 Tasks groups each image job with its scheduler records. Open details for both IDs. Search by a V-Scheduler task ID or filter by V-Scheduler to drag and quote the corresponding scheduler record. This uses the existing task list APIs.
+
+远程连接时，空间会等待 VOS 授权页面加载，每个入口最长等待 45 秒。若仍无法连接，请检查登录状态并在面板中点击「重试」。
+
+Over a slow connection, Space waits up to 45 seconds per route for the VOS authorization page. If it cannot connect, check your sign-in and click Retry in the panel.

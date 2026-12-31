@@ -191,7 +191,14 @@ function mount(ctx) {
     let observer,check,disposed=false,abort
     const ready=new Promise((resolve,reject)=>{
       abort=reject
-      let until,alternate
+      // Loading the signed-in shell over a relay can take longer than route lookup.
+      // Do not replace a still-loading document just because the route timer expired.
+      let until,alternate,deadline
+      function loadRoute(path,grace){
+        until=Date.now()+grace
+        deadline=Date.now()+45000
+        host.src=path
+      }
       async function connect(){
         if(disposed)return
         try{
@@ -199,9 +206,12 @@ function mount(ctx) {
           const api=win.vosPlatform
           if(!api?.apps||!doc.body||!win.location.hash.startsWith('#/app/')||
              !doc.querySelector('iframe[src*="/app/com.ictrek.vai-space/"]')){
-            if(Date.now()>until){
+            const loading=!doc||doc.readyState!=='complete'||!api?.apps
+            const now=Date.now()
+            if(loading)until=Math.min(deadline,Math.max(until,now+2500))
+            if(now>until){
               if(!alternate)throw Error()
-              host.src=alternate;alternate=null;until=Date.now()+8500
+              loadRoute(alternate,8500);alternate=null
             }
             check=ctx.setTimeout(connect,120)
             return
@@ -225,9 +235,8 @@ function mount(ctx) {
       readPins().catch(()=>new Set()).then(pins=>{
         if(disposed)return
         routePins=pins
-        until=Date.now()+6500
         alternate=systemPath(self,['workspace'],!pins.has(self))
-        host.src=systemPath(self,['workspace'])
+        loadRoute(systemPath(self,['workspace']),6500)
         connect()
       }).catch(reject)
     })
