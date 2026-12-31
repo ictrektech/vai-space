@@ -179,6 +179,55 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    assert.equal(await page.locator('.line').count(),1)
    assert.equal(await fileSearch.inputValue(),'late')
    await page.unroute(pattern)
+   // An app unknown at build time can expose a file collection.
+   await page.route('**/api/com.ictrek.pgv/openapi.json',r=>r.fulfill({json:{openapi:'3.1.0',paths:{
+     '/specimens':{get:{parameters:[{name:'page',in:'query'}]}},
+     '/specimens/{id}/download':{get:{}},
+     '/admin/secrets':{get:{}},'/admin/secrets/{id}/download':{get:{}}
+   }}}))
+   await page.route('**/api/com.ictrek.pgv/specimens*',r=>{
+     const pageNumber=Number(new URL(r.request().url()).searchParams.get('page')||1)
+     return r.fulfill({json:{items:[{id:pageNumber,filename:'Sample'+pageNumber+'.txt'}],page:pageNumber,total:2}})
+   })
+   await page.route('**/v1000/nas/**',r=>{
+     const request=r.request(),who=request.postDataJSON()
+     assert.equal(who.user_id??who.target_user_id,'one')
+     const item=request.url().endsWith('/shares/list')?[{state:'expired',uuid:'no',share_name:'Expired'},{state:'active',uuid:'shared',share_name:'Shared'}]:
+       request.url().endsWith('/volumes/list')?[{uuid:'personal',name:'Personal'}]:[{public_directory_uuid:'public',public_directory_name:'Public'}]
+     return r.fulfill({json:{code:0,data:{data:item,total:item.length}}})
+   })
+   await page.route('**/v1000/finder_next/index?*',r=>{
+     const q=new URL(r.request().url()).searchParams
+     if(q.get('adapter')==='s_shared')return r.fulfill({status:403})
+     const path=q.get('path')
+     assert.equal(path.startsWith(q.get('adapter')+'://'),true)
+     const item=path.endsWith('://')?{type:'dir',basename:'Folder #1',path:path+'Folder #1'}:
+       {type:'file',basename:'note.txt',file_size:5,path:path+'/note.txt'}
+     return r.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({code:0,data:{files:[item,{...item,path:'s_invalid://escape',basename:'escape'}]}})+'\n\n'})
+   })
+   await page.route('**/v1000/finder_next/download?*',r=>{
+     assert.equal(new URL(r.request().url()).searchParams.get('path'),'v_personal://Folder #1/note.txt')
+     return r.fulfill({contentType:'text/plain',body:'hello'})
+   })
+   await page.route('**/studio-api/call',r=>r.fulfill({json:{result:{state:{}}}}))
+   await click('.files button[title="刷新"]')
+   await click('[data-adapter="v_personal"]')
+   await click('.folder-link')
+   await page.getByText('note.txt',{exact:true}).waitFor()
+   assert.equal(await page.getByText('escape',{exact:true}).count(),0)
+   assert.equal(await page.getByText('Expired',{exact:true}).count(),0)
+   const downloaded=page.waitForEvent('download',{timeout:10000}).catch(()=>null)
+   await click('.files .line button[title="下载"]')
+   const download=await downloaded
+   assert.equal(fs.readFileSync(await download.path(),'utf8'),'hello')
+   await click('[data-adapter="s_shared"]')
+   await page.getByText('权限不足',{exact:true}).waitFor()
+   await page.locator('.files select').selectOption('/api/com.ictrek.pgv/specimens')
+   await page.getByText('Sample2.txt',{exact:true}).waitFor()
+   assert.equal(await page.locator('.files .line').count(),2)
+   assert.equal(await page.locator('.files select option').count(),2)
+   assert(!/transcripts ·|V-Voice · 请求/.test(await page.locator('.files').innerText()))
+   console.log('PASS account roots, nested SSE, download, expired and denied shares, dynamic paged sources and optional transcripts')
    await page.getByText('工作台',{exact:true}).first().click()
    console.log('PASS delayed file list preserves the current search')
    const received=[],log=[],projectCalls=[]

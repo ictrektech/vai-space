@@ -296,3 +296,16 @@
 
 .vai35 .bot-dock.receiving{outline:2px dashed var(--blue);outline-offset:-3px}
 .vai35 .bot-dock.receiving iframe{pointer-events:none}
+.vai35 .files .drop{min-height:84px;padding:16px}
+.vai35 .sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:18px 0}
+.vai35 .sources section{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.vai35 .sources .flexrow{margin-bottom:0;gap:6px}
+.vai35 .sources .pill{max-width:100%;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.vai35 .sources .pill[aria-pressed=true]{background:var(--blue);color:white}
+.vai35 .folder-link{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:14px 4px;text-align:start;width:100%;overflow-wrap:anywhere}
+.vai35 .folder-link:hover{color:var(--blue)}
+.vai35 .files .pick{max-width:100%}
+.vai35 .files summary{cursor:pointer}
+/* Leave a clear lane for the floating assistant beside the file actions. */
+.vai35:has(.seal-pet:not([hidden])) .sheetpage.files{padding-inline-end:116px}
+@media(max-width:700px){.vai35:has(.seal-pet:not([hidden])) .sheetpage.files{padding-inline-end:0}.vai35:has(.sheetpage.files) .seal-pet:not([hidden]){bottom:12px}.vai35 .files .line{padding-inline-end:78px}}

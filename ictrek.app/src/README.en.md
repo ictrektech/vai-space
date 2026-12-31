@@ -81,3 +81,20 @@ Tasks groups each image job with its scheduler records. Open details for both ID
 Over a slow connection, Space waits up to 45 seconds per route for the VOS authorization page. If it cannot connect, check your sign-in and click Retry in the panel.
 
 In Files, type a file name even while the list is loading. Results automatically use your current search when they arrive. Background refreshes keep the item in place while you drag a task or file. The drop zone follows language changes immediately. File and task APIs and account permissions are unchanged.
+
+## Files and access
+
+Open Files and choose a personal, public or shared folder. Open a subfolder or select a path segment to go back. Search filters the current list. Select an app source to browse its files. Drag the ⠿ handle to the seal or assistant panel, review the draft and send it. You can also download a file or choose Send. Transfer one file at a time, up to 20 MiB.
+
+Folders reflect the signed-in account’s grants. If no folders appear, check assigned volumes and share expiration. Retry individual failed sources independently. Missing voice transcript lists count as empty. Apps need compatible list and download operations to appear as file sources. Open other content in the original app.
+
+### File APIs
+
+The space adds no public API. It uses these same-origin read operations with the current VOS bearer token. POST bodies are JSON. Pages start at 1 with 100 items. Success returns code 0 and data as an array or a page object (data, total, pages). Only active shares are included.
+
+- `POST /v1000/nas/users/volumes/list`, `POST /v1000/nas/users/list-public-directories` — `{"user_id":"<sub>","page_num":1,"page_size":100}`
+- `POST /v1000/nas/directories/shares/list` — `{"target_user_id":"<sub>","page_num":1,"page_size":100}`
+- `GET /v1000/finder_next/index?adapter=v_<uuid>&path=v_<uuid>%3A%2F%2F&filter=`
+- `GET /v1000/finder_next/download?adapter=v_<uuid>&path=v_<uuid>%3A%2F%2Fsample.txt`
+
+sub identifies the current user. Adapter prefixes v_, p_ and s_ mean personal, public and shared respectively. The full path starts with the same adapter. Index reads file lists from JSON or SSE data frames. Download returns file bytes. The space matches read-only GET list and file operations in visible apps’ OpenAPI 3 descriptions without following external links. List responses are limited to 8 MiB each. Schema reads time out after 8 seconds and other reads after 60 seconds. For 401 sign in again, for 403 check access, and for 413 reduce the file or list size.

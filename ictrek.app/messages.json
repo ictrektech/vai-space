@@ -1825,5 +1825,110 @@
     "ko": "모델 목록을 기다리지 않고 기록을 엽니다. 대화를 선택하면 저장된 메시지를 표시하고 원래 모델을 불러옵니다. 서비스가 중단된 경우 ‘모델 불러오기’로 초안을 유지한 채 다시 시도하세요. 모델 없이도 기록을 읽을 수 있습니다. 모델을 바꾸면 새 대화가 시작됩니다. API와 계정 권한은 그대로입니다.",
     "ru": "История открывается без ожидания списка моделей. Выберите чат, чтобы читать сообщения, пока загружается исходная модель. Если сервис недоступен, нажмите «Загрузить модели». Черновик сохранится. Чат доступен для чтения и без модели. При смене модели откроется новый чат. API и права не изменились.",
     "fr": "L’historique s’ouvre sans attendre les modèles. Sélectionnez une conversation pour lire les messages pendant le chargement du modèle d’origine. En cas d’indisponibilité, cliquez sur « Charger les modèles » pour réessayer sans perdre le brouillon. La lecture reste possible sans modèle. Changer de modèle ouvre une nouvelle conversation. Les API et les droits sont inchangés."
+  },
+  "浏览当前账户可用的目录和应用文件。拖到 ViviBot 可添加到草稿，传递上限 20 MiB。": {
+    "zh-TW": "瀏覽目前帳戶可用的目錄和應用程式檔案。拖到 ViviBot 可加入草稿，傳遞上限 20 MiB。",
+    "ja": "利用可能なフォルダーとアプリのファイルを表示します。ViviBot にドラッグして下書きに追加できます。転送上限は 20 MiB です。",
+    "ko": "현재 계정의 폴더와 앱 파일을 탐색합니다. ViviBot으로 끌어 초안에 추가하세요. 전송 한도는 20 MiB입니다.",
+    "fr": "Explorez vos dossiers et fichiers d’applications. Glissez vers ViviBot pour préparer un brouillon. Limite de transfert de 20 Mio.",
+    "ru": "Папки и файлы приложений вашей учётной записи. Перетащите в ViviBot для черновика. Лимит передачи — 20 МиБ."
+  },
+  "应用文件": {
+    "zh-TW": "應用程式檔案",
+    "ja": "アプリのファイル",
+    "ko": "앱 파일",
+    "fr": "Fichiers des applications",
+    "ru": "Файлы приложений"
+  },
+  "在原应用中查看": {
+    "zh-TW": "在原應用程式中查看",
+    "ja": "元のアプリで表示",
+    "ko": "원래 앱에서 열기",
+    "fr": "Ouvrir dans l’application d’origine",
+    "ru": "Открыть в исходном приложении"
+  },
+  "没有匹配的文件": {
+    "zh-TW": "沒有相符的檔案",
+    "ja": "該当するファイルはありません",
+    "ko": "일치하는 파일 없음",
+    "fr": "Aucun fichier correspondant",
+    "ru": "Совпадений нет"
+  },
+  "此目录为空": {
+    "zh-TW": "此目錄為空",
+    "ja": "空のフォルダーです",
+    "ko": "빈 폴더입니다",
+    "fr": "Ce dossier est vide",
+    "ru": "Папка пуста"
+  },
+  "请选择上方目录或应用查看文件": {
+    "zh-TW": "請選擇上方目錄或應用程式查看檔案",
+    "ja": "上のフォルダーまたはアプリを選択してください",
+    "ko": "위에서 폴더 또는 앱을 선택하세요",
+    "fr": "Choisissez un dossier ou une application ci-dessus",
+    "ru": "Выберите папку или приложение выше"
+  },
+  "暂无可用目录": {
+    "zh-TW": "暫無可用目錄",
+    "ja": "利用可能なフォルダーなし",
+    "ko": "사용 가능한 폴더 없음",
+    "fr": "Aucun dossier disponible",
+    "ru": "Нет доступных папок"
+  },
+  "个人目录": {
+    "zh-TW": "個人目錄",
+    "ja": "個人フォルダー",
+    "ko": "개인 폴더",
+    "fr": "Dossiers personnels",
+    "ru": "Личные папки"
+  },
+  "公共目录": {
+    "zh-TW": "公共目錄",
+    "ja": "公開フォルダー",
+    "ko": "공용 폴더",
+    "fr": "Dossiers publics",
+    "ru": "Общие папки"
+  },
+  "他人共享给我": {
+    "zh-TW": "他人與我共享",
+    "ja": "共有された項目",
+    "ko": "공유받은 폴더",
+    "fr": "Partagés avec moi",
+    "ru": "Доступные мне"
+  },
+  "正在查找应用文件…": {
+    "zh-TW": "正在尋找應用程式檔案…",
+    "ja": "アプリのファイルを検索中…",
+    "ko": "앱 파일 검색 중…",
+    "fr": "Recherche de fichiers…",
+    "ru": "Поиск файлов приложений…"
+  },
+  "未列出的文件请在原应用中查看": {
+    "zh-TW": "未列出的檔案請在原應用程式中查看",
+    "ja": "未掲載のファイルは元のアプリで確認してください",
+    "ko": "목록에 없는 파일은 원래 앱에서 확인하세요",
+    "fr": "Pour les autres fichiers, ouvrez l’application d’origine",
+    "ru": "Остальные файлы доступны в исходном приложении"
+  },
+  "刷新": {
+    "zh-TW": "重新整理",
+    "ja": "更新",
+    "ko": "새로고침",
+    "fr": "Actualiser",
+    "ru": "Обновить"
+  },
+  "语音转写": {
+    "zh-TW": "語音轉寫",
+    "ja": "文字起こし",
+    "ko": "음성 기록",
+    "fr": "Transcriptions",
+    "ru": "Расшифровки"
+  },
+  "文件传递按登录账户列出个人、公共和收到的共享目录。选择文件夹进入，点击上级路径返回。应用文件使用可用的列表和下载接口，未列出的内容请到原应用查看。": {
+    "zh-TW": "依登入帳戶顯示個人、公共和收到的共享目錄。點路徑返回上層。應用程式檔案透過清單和下載介面取得，其餘請到原應用程式查看。",
+    "ja": "アカウントの個人、公開、共有フォルダーを表示します。パスで上に戻れます。一覧・ダウンロード API がない場合は元のアプリで確認してください。",
+    "ko": "계정의 개인, 공용 및 공유받은 폴더가 표시됩니다. 경로를 눌러 돌아갑니다. 목록과 다운로드 API가 없는 파일은 원래 앱에서 확인하세요.",
+    "fr": "Parcourez les dossiers personnels, publics et partagés. Cliquez sur le chemin pour revenir. Les fichiers sont accessibles par les API de liste et de téléchargement ou dans leur application.",
+    "ru": "Доступны личные, общие и полученные папки. Нажмите на путь для возврата. Файлы доступны через API списка и скачивания или в исходном приложении."
   }
 }

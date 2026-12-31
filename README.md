@@ -114,3 +114,37 @@ Over a slow connection, Space waits up to 45 seconds per route for the VOS autho
 在「文件传递」中可以先输入文件名。文件列表加载完成后会自动按当前搜索词筛选，无需重新输入。拖动任务或文件时，后台刷新会保留正在拖动的条目。切换语言后，拖放区提示会同步更新。沿用原有文件和任务接口及账户权限。
 
 In Files, type a file name even while the list is loading. Results automatically use your current search when they arrive. Background refreshes keep the item in place while you drag a task or file. The drop zone follows language changes immediately. File and task APIs and account permissions are unchanged.
+
+## 文件传递与访问权限
+
+打开「文件传递」，在个人目录、公共目录或收到的共享目录中选一个目录。点击子目录进入，点击上方路径返回。搜索仅筛选当前列表。选择应用来源可查看该应用的文件。按住 ⠿ 拖到海豹或助手面板，检查草稿后再发送。也可以直接下载或点击「传递」。每次一个文件，最多 20 MiB。
+
+目录由当前账户的授权决定。没有目录时请检查卷分配和共享有效期。单个来源失败时可重试，其他来源仍可用。语音应用没有返回转写记录时按空列表处理。应用必须提供兼容的列表和下载接口才能在此浏览，否则请从原应用打开。
+
+### 文件接口
+
+空间没有新增公共 API。以下是空间以当前 VOS Bearer 身份调用的同源只读接口。POST 使用 JSON，分页从 1 开始，每页 100 条。响应 code 为 0 表示成功，data 为数组或分页对象（data、total、pages）。仅使用有效共享。
+
+- `POST /v1000/nas/users/volumes/list`, `POST /v1000/nas/users/list-public-directories` — `{"user_id":"<sub>","page_num":1,"page_size":100}`
+- `POST /v1000/nas/directories/shares/list` — `{"target_user_id":"<sub>","page_num":1,"page_size":100}`
+- `GET /v1000/finder_next/index?adapter=v_<uuid>&path=v_<uuid>%3A%2F%2F&filter=`
+- `GET /v1000/finder_next/download?adapter=v_<uuid>&path=v_<uuid>%3A%2F%2Fsample.txt`
+
+sub 为当前用户标识。adapter 前缀 v_、p_、s_ 分别表示个人、公共、收到的共享目录。path 为包含相同适配器的完整路径。index 读取 JSON 或 SSE 数据帧中的文件列表，download 返回文件内容。对可见应用按 OpenAPI 3 声明匹配只读 GET 列表和文件下载，不跟随外部链接。每次列表响应最多 8 MiB，接口描述超时 8 秒，其他读取超时 60 秒。401 请重新登录，403 请核对授权，413 请缩小文件或列表。
+
+## Files and access
+
+Open Files and choose a personal, public or shared folder. Open a subfolder or select a path segment to go back. Search filters the current list. Select an app source to browse its files. Drag the ⠿ handle to the seal or assistant panel, review the draft and send it. You can also download a file or choose Send. Transfer one file at a time, up to 20 MiB.
+
+Folders reflect the signed-in account’s grants. If no folders appear, check assigned volumes and share expiration. Retry individual failed sources independently. Missing voice transcript lists count as empty. Apps need compatible list and download operations to appear as file sources. Open other content in the original app.
+
+### File APIs
+
+The space adds no public API. It uses these same-origin read operations with the current VOS bearer token. POST bodies are JSON. Pages start at 1 with 100 items. Success returns code 0 and data as an array or a page object (data, total, pages). Only active shares are included.
+
+- `POST /v1000/nas/users/volumes/list`, `POST /v1000/nas/users/list-public-directories` — `{"user_id":"<sub>","page_num":1,"page_size":100}`
+- `POST /v1000/nas/directories/shares/list` — `{"target_user_id":"<sub>","page_num":1,"page_size":100}`
+- `GET /v1000/finder_next/index?adapter=v_<uuid>&path=v_<uuid>%3A%2F%2F&filter=`
+- `GET /v1000/finder_next/download?adapter=v_<uuid>&path=v_<uuid>%3A%2F%2Fsample.txt`
+
+sub identifies the current user. Adapter prefixes v_, p_ and s_ mean personal, public and shared respectively. The full path starts with the same adapter. Index reads file lists from JSON or SSE data frames. Download returns file bytes. The space matches read-only GET list and file operations in visible apps’ OpenAPI 3 descriptions without following external links. List responses are limited to 8 MiB each. Schema reads time out after 8 seconds and other reads after 60 seconds. For 401 sign in again, for 403 check access, and for 413 reduce the file or list size.

@@ -360,7 +360,7 @@ function mount(ctx) {
   }
   async function request(path,opts={},binary=false,streamJob=null){
     const stamp=generation,ctl=new AbortController()
-    const timeout=ctx.setTimeout(()=>ctl.abort(),opts.signal?180000:opts.method&&path!==voice?120000:18000)
+    const timeout=ctx.setTimeout(()=>ctl.abort(),opts.signal?180000:path===voice?60000:opts.method?120000:18000)
     controllers.add(ctl)
     try{
       const meeting=path===mt||path.startsWith(mt+'/')
@@ -399,7 +399,18 @@ function mount(ctx) {
       read('jobs','im',im+'/jobs'),read('outputs','im',im+'/outputs'),
       read('office','of',of,x=>x.files),
       read('bases','kb',kb,x=>x.data),
-      read('transcripts','voice',voice,x=>x.result.state.transcripts.map(({id,name,createdAt})=>({id,name,createdAt})),voiceBody('state.get')),
+      read('transcripts','voice',voice,x=>{
+        const work=x.result?.state
+        if(!work||typeof work!=='object'||Array.isArray(work)||x.error)throw Error()
+        next.audio=[]
+        for(const [kind,records] of [['outputs',work.history],['voices',work.voices]]){
+          for(const item of Array.isArray(records)?records:[]){
+            const name=item?.fileName
+            if(segment(name))next.audio.push({name,type:'voice',read:()=>readSource(voice.replace(/call$/,'media/')+kind+'/'+esc(name),null,'file')})
+          }
+        }
+        return (work.transcripts??[]).map(({id,name,createdAt})=>({id,name,createdAt}))
+      },voiceBody('state.get')),
       meetingKey&&read('meetings','mt',mt)
     ])
     if(gen!==generation||dead)return
@@ -691,7 +702,7 @@ function mount(ctx) {
     for(const f of files){
       if(!/\.(txt|md|csv|tsv|log|json|yaml|yml|xml|py|js|ts|css|html|sql|sh|toml|ini|go|rs|java|swift)$/i.test(f.name)&&!f.blob?.type.startsWith('text/')){
         try{
-          if(total+f.size>8388608||attachments.length>=8)throw Error()
+          if(total+(f.size||0)>8388608||attachments.length>=8)throw Error()
           const blob=await contents(f)
           if(total+blob.size>8388608)throw Error()
           total+=blob.size
@@ -704,7 +715,7 @@ function mount(ctx) {
         const data=await (await contents(f)).text()
         if(gen!==generation||project!==active||dock!==owner)return
         if(!data.trim()||data.includes('\0')||pieces.join('\n\n').length+data.length+f.name.length>11990)throw Error()
-        size+=f.size;pieces.push(f.name+'\n'+data)
+        size+=new Blob([data]).size;if(size>65536)throw Error();pieces.push(f.name+'\n'+data)
       }catch{other.push(f)}
     }
     if(gen!==generation||project!==active||dock!==owner)return
@@ -1556,8 +1567,178 @@ function mount(ctx) {
 
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send.click()}}
   }
+  // Finder and app URLs are constructed from the active grant, never from a
+  // download URL returned by an app or from a saved project.
+  const segment=s=>typeof s==='string'&&!!s&&!/[\\/\u0000-\u001f]/.test(s)&&s!=='.'&&s!=='..'
+  async function readSource(path,body,format='json'){
+    const stamp=generation,controller=new AbortController()
+    controllers.add(controller)
+    const timer=ctx.setTimeout(()=>controller.abort(),format==='schema'?8000:60000)
+    try{
+      const token=await ctx.platform.auth.getAccessToken()
+      if(!token||stamp!==generation||dead)throw Error('401')
+      const headers={Authorization:'Bearer '+token}
+      if(body)headers['Content-Type']='application/json'
+      const res=await fetch(path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+        credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal})
+      if(!res.ok)throw Error(String(res.status))
+      const mime=res.headers.get('content-type')||''
+      if(format==='schema'&&!mime.includes('json'))throw Error()
+      const binary=format==='file',limit=binary?20971520:8388608
+      if(Number(res.headers.get('content-length'))>limit)throw Error('413')
+      const reader=res.body.getReader(),chunks=[]
+      let size=0
+      for(;;){
+        const {value,done}=await reader.read()
+        if(done)break
+        size+=value.length
+        if(size>limit){await reader.cancel();throw Error('413')}
+        chunks.push(value)
+      }
+      if(stamp!==generation||dead)throw Error('401')
+      const blob=new Blob(chunks,{type:mime})
+      if(binary){
+        if(mime.includes('json')){
+          const e=await blob.text().then(JSON.parse).catch(()=>null)
+          if(e?.code&&('msg' in e||'message' in e))throw Error(String(e.code))
+        }
+        return blob
+      }
+      const raw=await blob.text()
+      if(format!=='index')return JSON.parse(raw)
+      const frames=raw.trim().startsWith('{')?[raw]:raw.split(/\r?\n/).filter(s=>s.startsWith('data:')).map(s=>s.slice(5))
+      if(!frames.length)throw Error()
+      return frames.flatMap(line=>{
+        const {code,data}=JSON.parse(line)
+        if(code!==0||!Array.isArray(data?.files))throw Error(String(code))
+        return data.files
+      })
+    }finally{controllers.delete(controller);ctx.clearTimeout(timer)}
+  }
+  async function finderRoots(kind){
+    const type=kind==='v'?'volumes/list':kind==='p'?'list-public-directories':''
+    const route=type?'users/'+type:'directories/shares/list'
+    const owner=type?{user_id:user}:{target_user_id:user}
+    const result=new Map(),stamp=generation
+    for(let page=1;stamp===generation&&!dead;page++){
+      const {code,data}=await readSource('/v1000/nas/'+route,{...owner,page_num:page,page_size:100})
+      const rows=Array.isArray(data)?data:data?.data
+      if(code!==0||!Array.isArray(rows))throw Error(String(code))
+      for(const item of rows){
+        if(kind==='s'&&item.state!=='active')continue
+        const id=kind==='p'?item.public_directory_uuid:item.uuid
+        if(!/^[\w-]+$/.test(id||''))continue
+        const name=kind==='p'?item.public_directory_name:kind==='s'?item.share_name||item.source_dirname:item.nick_name||item.name
+        result.set(id,{adapter:kind+'_'+id,name:name||id})
+      }
+      if(!rows.length||page>=(data.pages||Math.ceil(data.total/100)||1))break
+    }
+    return [...result.values()]
+  }
+  function finderURL(action,adapter,path){
+    return '/v1000/finder_next/'+action+'?'+new URLSearchParams({adapter,path,...(action==='index'?{filter:''}:{})})
+  }
+  async function folderItems({adapter,name},parts){
+    const path=adapter+'://'+parts.join('/')
+    const rows=await readSource(finderURL('index',adapter,path),null,'index')
+    const entries=new Map()
+    for(const item of rows){
+      if(!segment(item.basename)||!['dir','file'].includes(item.type))continue
+      const full=adapter+'://'+[...parts,item.basename].join('/')
+      if(item.path!==full)continue
+      entries.set(full,{name:item.basename,source:name,size:item.file_size,folder:item.type==='dir',
+        read:()=>readSource(finderURL('download',adapter,full),null,'file')})
+    }
+    return [...entries.values()].sort((a,b)=>Number(b.folder)-Number(a.folder)||a.name.localeCompare(b.name))
+  }
+  // Match read-only collection/item pairs advertised by the same installed app.
+  // Never use servers, links, or external references from an OpenAPI document.
+  async function collections(app){
+    const id=app.appId
+    if(!/^[\w-]+(?:\.[\w-]+)+$/.test(id))return []
+    const stamp=generation
+    for(const mount of ['/api/','/app/']){
+      const base=mount+id
+      for(const suffix of ['/openapi.json','/api/openapi.json','/api/v1/openapi.json']){
+        if(dead||generation!==stamp)return []
+        let spec
+        try{spec=await readSource(base+suffix,null,'schema')}catch(e){
+          if(e.name==='AbortError')throw e
+          continue
+        }
+        if(!String(spec?.openapi).startsWith('3.')||!spec.paths)continue
+        const prefix=base+suffix.slice(0,-'/openapi.json'.length)
+        const root=spec.servers?.some(s=>s.url===prefix)?prefix:base
+        const paths=Object.keys(spec.paths).filter(path=>{
+          const item=spec.paths[path],op=item?.get
+          return op&&!op.deprecated&&!op.requestBody&&/^\/[\w{}./-]+$/.test(path)&&!path.includes('..')&&!path.includes('//')&&
+            !/\/(?:admin|internal|private|tokens?|secrets?|credentials?|keys?|config|system)(?:\/|$)/i.test(path)&&
+            ![...(item.parameters||[]),...(op.parameters||[])].some(p=>p.required&&p.in!=='path')
+        })
+        const sources=[]
+        for(const path of paths){
+          if(path.includes('{'))continue
+          const candidates=paths.filter(p=>p.startsWith(path+'/')&&/^\{\w+\}(?:\/(?:file|download|artifact|content|raw|\{filename\}))?$/.test(p.slice(path.length+1)))
+          const download=candidates.find(p=>/\/(file|download|artifact|content|raw)$/.test(p))||
+            candidates.find(p=>/\{filename\}$/.test(p)||/\/(files|outputs|images|media|assets|attachments|artifacts|recordings)$/.test(path)||
+              Object.keys(spec.paths[p].get.responses?.['200']?.content||{}).some(t=>/^(image|audio|video)\/|octet-stream|pdf/.test(t)))
+          if(!download||[of,im+'/outputs'].includes(root+path))continue
+          const params=spec.paths[path].get.parameters||[]
+          const pageKey=params.find(p=>p.in==='query'&&['page','page_num'].includes(p.name))?.name
+          sources.push({path:root+path,download:root+download,name:app.name+' · '+path.split('/').pop(),app,pageKey})
+        }
+        if(sources.length)return sources
+      }
+    }
+    return []
+  }
+  async function appItems(source){
+    const {app,path,download}=source
+    const active=()=>apps.some(a=>a.appId===app.appId)
+    if(!active())throw Error('403')
+    const rows=[],stamp=generation
+    for(let page=null;;){
+      const out=await readSource(page===null?path:path+'?'+new URLSearchParams({[source.pageKey]:page}))
+      if(!active()||generation!==stamp||dead)throw Error('403')
+      const data=out?.data??out
+      const batch=Array.isArray(data)?data:data?.items??data?.files??data?.results??data?.[path.split('/').pop()]
+      if(!Array.isArray(batch))throw Error()
+      rows.push(...batch)
+      const current=Number(data[source.pageKey]??out[source.pageKey])
+      if(!batch.length||!source.pageKey||!(rows.length<Number(data.total??out.total))||!Number.isInteger(current))break
+      if(page!==null&&page!==current)throw Error()
+      page=current+1
+    }
+    const files=[]
+    for(const item of rows){
+      if(!item||typeof item!=='object')continue
+      const names=Array.isArray(item.outputs)?item.outputs:[item.filename??item.file_name??item.name??item.basename]
+      for(const filename of names){
+        const name=filename||item.title||item.id||item.job_id
+        if(!segment(String(name??'')))continue
+        let valid=true
+        const url=download.replace(/\{(\w+)\}/g,(_,key)=>{
+          const value=key==='filename'?filename:item[key]??item.id??item.uuid
+          if(value==null||!segment(String(value))){valid=false;return ''}
+          return encodeURIComponent(value)
+        })
+        if(valid)files.push({name:String(name),size:item.size??item.file_size,source:app.name,read:()=>{
+          if(!active())throw Error('403')
+          return readSource(url,null,'file')
+        }})
+      }
+    }
+    if(rows.length&&!files.length)throw Error()
+    return files
+  }
   function dataFiles(){
     return [
+      ...(state.audio||[]),
+      ...(state.transcripts||[]).map(t=>({type:'voice',name:(t.name||t.id)+'.txt',read:async()=>{
+        const {result}=await request(voice,voiceBody('transcript.read',{id:t.id}))
+        if(typeof result?.text!=='string')throw Error()
+        return new Blob([result.text],{type:'text/plain'})
+      }})),
       ...(state.office||[]).map(f=>({name:f.name,size:f.size,type:'of',key:'office/'+f.name,path:of+'/'+esc(f.name)})),
       ...(state.outputs||[]).map(f=>({name:f.filename,size:f.size,type:'im',task:f.job_id,key:'output/'+f.job_id+'/'+f.filename,path:im+'/outputs/'+esc(f.job_id)+'/'+esc(f.filename)}))
     ]
@@ -1565,7 +1746,7 @@ function mount(ctx) {
   const localFile=f=>({name:f.name,size:f.size,blob:f})
   async function contents(f){
     if(f.size>20971520)throw Error('413')
-    const data=f.blob||await request(f.path,{},true)
+    const data=f.blob||await (f.read?f.read():request(f.path,{},true))
     if(!data.size||data.size>20971520)throw Error('413')
     return data
   }
@@ -1583,7 +1764,7 @@ function mount(ctx) {
   }
   function transfer(f){
     const d=dialog(tr('传递文件','Send file'))
-    text(d,f.name+' · '+Math.ceil(f.size/1024)+' KB','mono')
+    text(d,f.name+' · '+(Number.isFinite(f.size)?Math.ceil(f.size/1024)+' KB':'—'),'mono')
     const s=choose(d,tr('目标应用','Destination'))
     const office=/\.(docx?|pptx?|xlsx?|pdf|odt|ods|odp|csv|txt|md)$/i.test(f.name)
     if(office&&appFor('of'))option(s,'of','V-Office · '+tr('新建副本','New copy'))
@@ -1630,7 +1811,7 @@ function mount(ctx) {
     if(viviBot()&&!p.closest('.sheet'))action(r,'ViviBot',()=>receive([f]),'subtle','spark')
     const name=el(r,'div','grow')
     el(name,'strong','cut',f.name)
-    el(name,'small','',(appFor(f.type)?.name||tr('材料','Material'))+' · '+Math.ceil(f.size/1024)+' KB')
+    el(name,'small','',(f.source||appFor(f.type)?.name||tr('材料','Material'))+' · '+(Number.isFinite(f.size)?Math.ceil(f.size/1024)+' KB':'—'))
     if(current()&&f.key)btn(r,'tiny',tr('加入项目','Add to project'),'plus',()=>attachRef({key:f.key,title:f.name}))
     if(/\.(png|webp|jpe?g)$/i.test(f.name))action(r,tr('预览','Preview'),async()=>{
       try{
@@ -1657,15 +1838,110 @@ function mount(ctx) {
     const zone=action(p,tr('拖放文件，或选择本地文件','Drop a file or choose a local file'),()=>picker.click(),'drop','plus')
     zone.ondragover=e=>e.preventDefault()
     zone.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])transfer(localFile(e.dataTransfer.files[0]))}
-    text(p,tr('每次一个文件，最大 20 MiB。可选择 V-Office 文档、Image Studio 输出或本地材料。','One file up to 20 MiB. Choose a V-Office document, Image Studio output or local file.'))
+    text(p,tr('浏览当前账户可用的目录和应用文件。拖到 ViviBot 可添加到草稿，传递上限 20 MiB。','Browse folders and app files for this account. Drag to ViviBot to draft a message. Transfer limit: 20 MiB.'))
+    const sources=el(p,'div','sources'),buttons=row(p)
+    const all=tr('应用文件','App files')
+    const pickerApp=choose(buttons,all)
+    option(pickerApp,'',all)
+    const other=el(p,'details','muted')
+    el(other,'summary','',tr('在原应用中查看','Browse in the app'))
+    const shortcuts=row(other)
+    for(const app of apps)action(shortcuts,app.name,()=>launch(pageKey(app,app.pages[0])),'subtle','open')
+    const loc=row(p)
     const input=el(p,'input','field');input.placeholder=tr('搜索文件','Search files')
     const list=el(p,'div')
-    input.oninput=()=>{
+    const stamp=generation,discovered=[]
+    const live=()=>p.isConnected&&generation===stamp&&!dead
+    let selectedRoot=null,parts=[],items=null,version=0,pending=false,problem='',discovery=0
+    const warnings=el(p,'div','muted')
+    const renderFiles=()=>{
+      warnings.textContent=['office','outputs','transcripts'].filter(k=>issues[k]).map(k=>({office:'V-Office',outputs:'Image Studio',transcripts:'V-Voice'})[k]+' · '+issues[k]).join(' / ')
       list.replaceChildren()
-      for(const f of dataFiles().filter(x=>x.name.toLowerCase().includes(input.value.toLowerCase())))fileRow(list,f)
-      if(!list.children.length)text(list,tr('没有可用的文件','No files available'))
+      if(pending)return text(list,tr('正在加载…','Loading…'))
+      if(problem){
+        text(list,problem)
+        action(list,tr('重试','Retry'),()=>open(selectedRoot,parts),'subtle','refresh')
+        return
+      }
+      const needle=input.value.trim().toLowerCase()
+      const rows=items??dataFiles()
+      for(const f of rows.filter(x=>x.name.toLowerCase().includes(needle))){
+        if(f.folder)action(list,f.name,()=>open(selectedRoot,[...parts,f.name]),'folder-link','folder')
+        else fileRow(list,f)
+      }
+      if(!list.children.length)text(list,needle?tr('没有匹配的文件','No matching files'):items?tr('此目录为空','This folder is empty'):busy?tr('正在加载…','Loading…'):tr('请选择上方目录或应用查看文件','Choose a folder or app above to browse files'))
     }
-    input.oninput()
+    input.oninput=renderFiles
+    async function open(entry,dir=[]){
+      const seq=++version
+      selectedRoot=entry;parts=dir;problem='';pending=!!entry;items=null
+      input.value='';loc.replaceChildren()
+      pickerApp.value=entry?.path||''
+      for(const b of sources.querySelectorAll('button'))b.setAttribute('aria-pressed',String(!!entry&&b.dataset.adapter===entry.adapter))
+      if(entry){
+        action(loc,all,()=>open(null),'subtle','home')
+        action(loc,entry.name,()=>open(entry),'subtle',entry.adapter?'folder':'file')
+        dir.forEach((name,i)=>action(loc,'› '+name,()=>open(entry,dir.slice(0,i+1)),'subtle',null))
+      }
+      renderFiles()
+      if(!entry)return
+      try{
+        const rows=entry.adapter?await folderItems(entry,dir):await appItems(entry)
+        if(live()&&version===seq)items=rows
+      }catch(e){if(live()&&version===seq)problem=failure(e)}
+      finally{if(live()&&version===seq){pending=false;renderFiles()}}
+    }
+    pickerApp.onchange=()=>open(discovered.find(s=>s.path===pickerApp.value)||null)
+    async function roots(kind,title,box,seq){
+      box.replaceChildren()
+      el(box,'strong','',title)
+      const links=row(box)
+      text(links,tr('正在加载…','Loading…'))
+      try{
+        const dirs=await finderRoots(kind)
+        if(!live()||seq!==discovery)return
+        links.replaceChildren()
+        for(const entry of dirs){
+          const b=action(links,entry.name,()=>open(entry),'pill','folder')
+          b.dataset.adapter=entry.adapter
+        }
+        if(!dirs.length)text(links,tr('暂无可用目录','No folders available'))
+      }catch(e){
+        if(!live()||seq!==discovery)return
+        links.replaceChildren()
+        text(links,failure(e))
+        action(links,tr('重试','Retry'),()=>roots(kind,title,box,seq),'subtle','refresh')
+      }
+    }
+    const info=el(buttons,'span','muted')
+    async function discover(){
+      const seq=++discovery
+      sources.replaceChildren();pickerApp.length=1;discovered.length=0
+      for(const [kind,title] of [['v',tr('个人目录','Personal')],['p',tr('公共目录','Public')],['s',tr('他人共享给我','Shared with me')]])
+        roots(kind,title,el(sources,'section'),seq)
+      info.textContent=tr('正在查找应用文件…','Finding app files…')
+      const queue=[...apps]
+      let failed=0
+      async function worker(){
+        while(queue.length&&live()&&seq===discovery){
+          const app=queue.shift()
+          try{
+            const entries=await collections(app)
+            if(!live()||seq!==discovery)return
+            for(const entry of entries){
+              discovered.push(entry)
+              option(pickerApp,entry.path,entry.name)
+            }
+          }catch{failed++}
+        }
+      }
+      await Promise.all(Array.from({length:4},worker))
+      if(live()&&seq===discovery)info.textContent=failed?tr('部分数据不可用','Some sources unavailable')+' · '+failed:tr('未列出的文件请在原应用中查看','For unlisted files, open the original app')
+    }
+    action(buttons,tr('刷新','Refresh'),()=>refresh(true),'subtle','refresh')
+    p.refreshSources=()=>{if(selectedRoot)open(null);discover()}
+    renderFiles()
+    discover()
   }
   function projectView(p){
     const r=row(p),input=el(r,'input','field')
@@ -1762,14 +2038,15 @@ function mount(ctx) {
       el(p,'h1','',sections.find(x=>x[0]===section)[1]())
       ;({tasks:drawTasksPage,files,projects:projectView,compute})[section](p)
     }
-    if(Object.keys(issues).length){
+    if(section!=='files'&&Object.keys(issues).length){
       const status=el(p,'details','muted')
       el(status,'summary','',tr('部分数据不可用','Some sources unavailable')+' · '+Object.keys(issues).length)
-      for(const [key,error] of Object.entries(issues))text(status,key.split('-')[0]+' · '+error)
+      for(const [key,error] of Object.entries(issues))text(status,(key==='transcripts'?tr('语音转写','Transcripts'):key.split('-')[0])+' · '+error)
     }
   }
   function help(d){
     for(const line of [
+      tr('文件传递按登录账户列出个人、公共和收到的共享目录。选择文件夹进入，点击上级路径返回。应用文件使用可用的列表和下载接口，未列出的内容请到原应用查看。','Files shows personal, public and shared folders for your account. Open a folder and use the path to return. App files use available list and download APIs. Open the original app for other files.'),
       tr('在当前页面打开 ViviBot，引用任务或项目后检查草稿再发送。可将回答追加到项目笔记或传递为文件。公共 API 不变。','Open ViviBot alongside your work, quote a task or project and review the draft before sending. Append the answer to project notes or transfer it as a file. The public API is unchanged.'),
       tr("打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。","In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection."),
       tr("在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。","Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language."),
@@ -2038,6 +2315,7 @@ function mount(ctx) {
       ready=true
       if(first || (selected&&!windows.has(selected)))route(ctx.route.get())
       else {sidebar();if(selected)header();if(!pressed?.isConnected&&!selected&&section!=='files'&&(manual||!body.contains(document.activeElement)))grid()}
+      if(manual)body.querySelector('.sheetpage.files')?.refreshSources?.()
       if(first||manual)loadData()
       if(first||manual||section==='home')checkUpdates(manual)
       if(manual)message(tr('应用列表已更新','Library refreshed'))
