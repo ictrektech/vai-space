@@ -429,7 +429,7 @@ function mount(ctx) {
       if(t.app_id===appFor('im')?.appId&&tasks.some(x=>x.id===t.app_task_id))continue
       add('vs',t.task_id,findApp(t.app_id)?.name||t.app_id||'V-Scheduler',t.status,t.created_at,t.progress,{app:t.app_id})
     }
-    for(const b of state.bases||[])for(const k of state['kb-'+b.id]||[])add('kb',k.id,k.title||k.file_name||b.name,k.parse_status,k.updated_at,null,{base:b.name})
+    for(const b of state.bases||[])for(const k of state['kb-'+b.id]||[])add('kb',k.id,k.title||k.file_name||b.name,k.parse_status,k.updated_at,null,{base:b.name,baseId:b.id})
     for(const t of state.transcripts||[])add('voice',t.id,t.name||tr('转写稿','Transcript'),'done',t.createdAt)
     for(const m of state.meetings||[])add('mt',m.id,m.title||'Meeting',m.status,m.created_at)
     return tasks.sort((a,b)=>b.date-a.date)
@@ -439,6 +439,10 @@ function mount(ctx) {
     return new Date(ms).toLocaleString(locale,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
   }
   const phases=()=>({active:tr('进行中','Active'),queue:tr('排队中','Queued'),done:tr('已完成','Done'),failed:tr('未完成','Failed / stopped')})
+  function reference(t){
+    return {task:{type:t.type,id:String(t.id),baseId:t.baseId,source:appFor(t.type)?.name||t.type,
+      title:t.title,status:t.status,date:t.date}}
+  }
   function drawTasks(parent,brief=false){
     parent.replaceChildren()
     const items=groupsOfWork().filter(t=>brief||(!taskFilter||t.phase===taskFilter)&&(!source||t.type===source)&&
@@ -446,7 +450,7 @@ function mount(ctx) {
     if(brief)items.sort((a,b)=>Number(['active','queue'].includes(b.phase))-Number(['active','queue'].includes(a.phase)))
     for(const t of items.slice(0,brief?4:limit)){
       const b=btn(parent,'task',t.title,null,()=>details(t))
-      offer(b,{text:[appFor(t.type)?.name,t.title,t.status,when(t.date)].filter(Boolean).join(' · ')})
+      offer(b,reference(t))
       if(appFor(t.type))mark(b,appFor(t.type))
       const name=el(b,'span','grow')
       el(name,'strong','cut',t.title)
@@ -469,7 +473,7 @@ function mount(ctx) {
     text(d,(appFor(t.type)?.name||'')+' · '+t.status+' · '+when(t.date))
     text(d,t.id,'mono')
     if(viviBot())action(d,'ViviBot · '+tr('引用任务','Quote task'),()=>{
-      d.close();openBot({text:[appFor(t.type)?.name,t.title,t.status,when(t.date)].filter(Boolean).join(' · ')})
+      d.close();openBot(reference(t))
     },'subtle','spark')
     if(t.progress!=null){const pb=el(d,'progress');pb.max=100;pb.value=t.progress}
     const r=row(d)
@@ -649,7 +653,7 @@ function mount(ctx) {
       const accepted=e.type==='pointerup'&&target(e)
       node.classList.remove('carrying')
       endCarry()
-      if(accepted)material.file?receive([material.file]):openBot({text:material.text})
+      if(accepted)material.file?receive([material.file]):openBot(material)
     }
     node.addEventListener('click',e=>{
       if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}
@@ -705,6 +709,7 @@ function mount(ctx) {
     const item=dragging
     endCarry()
     const files=Array.from(e.dataTransfer.files,localFile)
+    if(item?.task)return openBot(item)
     if(item?.file)return receive([item.file])
     if(files.length)return receive(files)
     const value=item?.text||e.dataTransfer.getData('text/plain')||e.dataTransfer.getData('text/uri-list')
@@ -777,7 +782,7 @@ function mount(ctx) {
     try{
       if(frame.contentWindow.location.pathname!=='/app/com.ictrek.vivibot/')return
       const accepted=!frame.dispatchEvent(new CustomEvent('vai:bot-open',{detail:botIntent,cancelable:true}))
-      if(accepted&&(botIntent.text||botIntent.files?.length))message(tr('已加入 ViviBot 草稿，请核对后发送','Added to ViviBot draft. Review before sending.'))
+      if(accepted&&(botIntent.task||botIntent.text||botIntent.files?.length))message(tr('已加入 ViviBot 草稿，请核对后发送','Added to ViviBot draft. Review before sending.'))
       if(!accepted)message(tr('请等待回答或缩短草稿后重试','Wait for the reply or shorten the draft and retry'))
       botIntent=null
     }catch{message(tr('页面不可用，请检查安装状态和权限','Page unavailable. Check installation and access.'))}
@@ -796,9 +801,9 @@ function mount(ctx) {
       connectWindow(dock)
     }
     dockControls();sidebar()
-    if(options.transfer||options.text||options.model||options.files?.length){
+    if(options.task||options.transfer||options.text||options.model||options.files?.length){
       const value=options.transfer?draft:options.text||''
-      botIntent={model:options.model||botIntent?.model||'',text:[botIntent?.text,value].filter(Boolean).join('\n\n'),files:[...(botIntent?.files||[]),...(options.files||[])]}
+      botIntent={task:options.task||botIntent?.task,model:options.model||botIntent?.model||'',text:[botIntent?.text,value].filter(Boolean).join('\n\n'),files:[...(botIntent?.files||[]),...(options.files||[])]}
       deliverBot(dock)
     }
   }

@@ -1,14 +1,14 @@
-const {chromium}=require('playwright')
+const {chromium,webkit}=require('playwright')
 const fs=require('fs'),assert=require('node:assert/strict')
 const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
 ;(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox']})
+ const browser=process.env.VAI_WEBKIT?await webkit.launch():await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox']})
  try{
  const page=await browser.newPage({viewport:{width:1400,height:840}})
  page.setDefaultTimeout(4500)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:r.request().isNavigationRequest()&&r.request().frame()!==page.mainFrame()&&new URL(r.request().url()).pathname==='/'?
+ await page.route('https://**/*',r=>r.fulfill({contentType:'text/html',body:r.request().isNavigationRequest()&&r.request().frame()!==page.mainFrame()&&new URL(r.request().url()).pathname==='/'?
    `<body><iframe src="/app/com.ictrek.vai-space/"></iframe><script>
    window.vosPlatform={getState:async()=>({user:{sub:parent.testUser}}),apps:{
      list:async()=>parent.rows,attachIframe(f,t){
@@ -76,7 +76,7 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
  if(agent){
    assert.notEqual(await page.locator('.lead h1').textContent(),'ViviBot')
    await page.route('**/app/com.ictrek.vivibot/',r=>r.fulfill({contentType:'text/html',body:`<textarea></textarea><script>
-     frameElement.addEventListener('vai:bot-open',e=>{e.preventDefault();document.querySelector('textarea').value=e.detail.text})
+     frameElement.addEventListener('vai:bot-open',e=>{e.preventDefault();window.ref=e.detail.task;document.querySelector('textarea').value=e.detail.text})
      frameElement.dispatchEvent(new Event('vai:bot-ready'))
    </script>`}))
    await page.fill('.desk textarea','Keep this draft')
@@ -97,8 +97,9 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    const seal=page.locator('.seal-pet')
    await seal.waitFor()
    await page.locator('.desk .task').first().dragTo(seal)
-   await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentDocument.querySelector('textarea').value.includes('Test transcript'))
+   await page.waitForFunction(()=>document.querySelector('.bot-dock iframe').contentWindow.ref?.id==='sample')
    await click('.bot-heading button')
+   assert.equal(await dock.inputValue(),'')
    await seal.evaluate(b=>{
      const dt=new DataTransfer()
      dt.items.add(new File(['one'],'one.md',{type:'text/markdown'}))

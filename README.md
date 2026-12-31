@@ -95,3 +95,8 @@ Click Send to VAI Space below an answer, edit it and append it to the current pr
 在任务中心或文件传递中按住 ⠿，拖到海豹、助手标题栏或底部放置区。松手仅加入草稿。任务带入标题和状态，文件带入文本或附件。也可以点击文件行的 ViviBot 或在任务详情中点击「引用任务」。检查草稿再发送。此操作不改变 API。
 
 In Tasks or File transfer, drag the ⠿ handle to the seal, assistant header or bottom drop area. Dropping adds a draft with task details, file text or attachments. Alternatively click ViviBot in a file row or Quote task in task details. Review the draft before sending. The API is unchanged.
+
+
+从「主机应用 → 发现应用操作」搜索应用，查看操作和必填参数。可以问「Image Studio 有哪些模板」，指明操作时可用 name=value 补充参数。提交写操作前核对主机、路径和内容，取消不会提交。接口不可见、参数类型不兼容或权限不足时请在来源应用检查。VAI 空间里把任务拖到海豹或面板，检查输入框上方的引用，点 × 可移除。发送「这是啥」时按 ID 读取当前账号可见的任务和产物。
+
+Search Host apps → Discover actions for an app and its required parameters. Ask “List Image Studio templates” or specify an operation with name=value arguments. Check the target, path and contents before approving a change. Cancel to skip it. Check the source app if no compatible API is visible or access is denied. In VAI Space, drop a task on the seal or panel. Check the reference above the composer or remove it with ×. Send “What is this?” to look up the exact task and its visible outputs.
