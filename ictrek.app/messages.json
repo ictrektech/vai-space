@@ -1783,5 +1783,47 @@
     "ko": "OpenChamber 프로젝트를 사용할 수 없습니다. 다시 연결하거나 앱에서 원래 대화를 확인하세요.",
     "fr": "Projet OpenChamber indisponible. Reconnectez-vous ou consultez la conversation dans l’application.",
     "ru": "Проект OpenChamber недоступен. Подключитесь повторно или откройте исходный чат в приложении."
+  },
+  "加载模型": {
+    "zh-TW": "載入模型",
+    "ja": "モデルを読み込む",
+    "ko": "모델 불러오기",
+    "ru": "Загрузить модели",
+    "fr": "Charger les modèles"
+  },
+  "正在加载模型…": {
+    "zh-TW": "正在載入模型…",
+    "ja": "モデルを読み込み中…",
+    "ko": "모델 불러오는 중…",
+    "ru": "Загрузка моделей…",
+    "fr": "Chargement des modèles…"
+  },
+  "可阅读会话，加载原模型后可继续。": {
+    "zh-TW": "可閱讀對話，載入原模型後可繼續。",
+    "ja": "会話を閲覧できます。続けるには元のモデルを読み込んでください。",
+    "ko": "대화를 읽을 수 있습니다. 계속하려면 원래 모델을 불러오세요.",
+    "ru": "Чат доступен для чтения. Чтобы продолжить, загрузите исходную модель.",
+    "fr": "La conversation est consultable. Chargez le modèle d’origine pour continuer."
+  },
+  "模型暂不可用，点击「加载模型」重试。会话记录仍可查看。": {
+    "zh-TW": "模型暫時無法使用，按「載入模型」重試。仍可查看對話記錄。",
+    "ja": "モデルを使用できません。「モデルを読み込む」で再試行してください。履歴は閲覧できます。",
+    "ko": "모델을 사용할 수 없습니다. ‘모델 불러오기’로 다시 시도하세요. 대화 기록은 볼 수 있습니다.",
+    "ru": "Модели недоступны. Нажмите «Загрузить модели» для повтора. История доступна.",
+    "fr": "Modèles indisponibles. Cliquez sur « Charger les modèles » pour réessayer. L’historique reste accessible."
+  },
+  "未连接到 OpenChamber。草稿已保留，请检查授权后重新连接。": {
+    "zh-TW": "無法連線至 OpenChamber。草稿已保留，請檢查授權後重新連線。",
+    "ja": "OpenChamber に接続できません。下書きは保持されています。権限を確認して再接続してください。",
+    "ko": "OpenChamber에 연결할 수 없습니다. 초안은 유지됩니다. 권한을 확인한 후 다시 연결하세요.",
+    "ru": "Не удалось подключиться к OpenChamber. Черновик сохранён. Проверьте доступ и подключитесь снова.",
+    "fr": "Connexion à OpenChamber impossible. Brouillon conservé. Vérifiez vos droits et reconnectez-vous."
+  },
+  "打开会话记录无需等待模型列表。选择会话后先显示已保存的内容，再加载原模型。如果模型服务暂不可用，点击「加载模型」重试，草稿会保留。原模型不可用时可阅读历史，换模型会新建会话。接口和账户权限不变。": {
+    "zh-TW": "開啟對話記錄無需等待模型清單。選取對話後先顯示已儲存的內容，再載入原模型。服務暫時無法使用時，按「載入模型」重試，草稿會保留。原模型無法使用時仍可閱讀記錄，切換模型會建立新對話。介面和帳戶權限不變。",
+    "ja": "履歴はモデル一覧を待たずに開きます。会話を選ぶと、保存された内容が表示され、元のモデルの読み込みが始まります。利用できない場合は「モデルを読み込む」で下書きを保持したまま再試行できます。元のモデルがなくても履歴を閲覧できます。モデルを切り替えると新しい会話が始まります。API とアカウント権限は変わりません。",
+    "ko": "모델 목록을 기다리지 않고 기록을 엽니다. 대화를 선택하면 저장된 메시지를 표시하고 원래 모델을 불러옵니다. 서비스가 중단된 경우 ‘모델 불러오기’로 초안을 유지한 채 다시 시도하세요. 모델 없이도 기록을 읽을 수 있습니다. 모델을 바꾸면 새 대화가 시작됩니다. API와 계정 권한은 그대로입니다.",
+    "ru": "История открывается без ожидания списка моделей. Выберите чат, чтобы читать сообщения, пока загружается исходная модель. Если сервис недоступен, нажмите «Загрузить модели». Черновик сохранится. Чат доступен для чтения и без модели. При смене модели откроется новый чат. API и права не изменились.",
+    "fr": "L’historique s’ouvre sans attendre les modèles. Sélectionnez une conversation pour lire les messages pendant le chargement du modèle d’origine. En cas d’indisponibilité, cliquez sur « Charger les modèles » pour réessayer sans perdre le brouillon. La lecture reste possible sans modèle. Changer de modèle ouvre une nouvelle conversation. Les API et les droits sont inchangés."
   }
 }

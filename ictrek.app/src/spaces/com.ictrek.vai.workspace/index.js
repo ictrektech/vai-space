@@ -908,17 +908,31 @@ function mount(ctx) {
         const obj=await res.json()
         return obj.data??obj
       }
-      status.textContent=tr('正在读取此账号可用的模型…','Loading models for your account…')
-      // Warm providers without blocking models already available.
-      a.call('plugin').catch(()=>{})
-      for(let i=0;i<12&&agent===a;i++){
-        const models=await a.call('model?types=chat')
-        a.models=models.filter(m=>m.enabled!==false&&m.status!=='deprecated'&&m.providerID&&m.modelID)
-        if(a.models.length)break
-        await pause(1000)
+      // History and transcripts require a project, not a running provider.
+      a.models=[]
+      a.loadModels=async()=>{
+        if(agent!==a||a.loadingModels||a.models.length)return
+        a.loadingModels=true
+        repaintChat()
+        a.call('plugin').catch(()=>{})
+        try{
+          for(let i=0;i<12&&agent===a;i++){
+            const models=await a.call('model?types=chat')
+            if(agent!==a)return
+            a.models=models.filter(m=>m.enabled!==false&&m.status!=='deprecated'&&m.providerID&&m.modelID)
+            if(a.models.length)break
+            await pause(1000)
+          }
+        }catch{/* The model button can retry without discarding the transcript. */}
+        finally{
+          a.loadingModels=false
+          a.attemptedModels=true
+          if(agent===a){
+            if(a.session)matchModel()
+            repaintChat()
+          }
+        }
       }
-      if(agent!==a)return
-      if(!a.models.length)throw Error()
       a.stage='project'
       status.textContent=tr('准备 VAI Space 项目…','Preparing the VAI Space project…')
       const thread=a.thread=el(panel,'div','thread')
@@ -994,6 +1008,12 @@ function mount(ctx) {
         }
         return fragment
       }
+      function matchModel(){
+        const i=a.models.findIndex(m=>m.modelID===a.originalModel?.id&&m.providerID===a.originalModel?.providerID)
+        a.choice=i<0?'':String(i)
+        feedback.textContent=!a.models.length?tr('可阅读会话，加载原模型后可继续。','Read the conversation now. Load the original model to continue.'):
+          i<0?tr('原模型不可用，可查看完整会话或换模型新建。','Model unavailable. View the full session or select a model for a new chat.'):a.limitMessage
+      }
       async function resume(id){
         if(a.stage!=='choose')return
         a.stage='loading'
@@ -1005,11 +1025,12 @@ function mount(ctx) {
           const rows=await a.call(path+'/message?limit=200&order=desc')
           if(agent!==a)return
           const fragment=transcript(rows)
-          const i=a.models.findIndex(m=>m.modelID===s.model?.id&&m.providerID===s.model?.providerID)
-          a.choice=i<0?'':String(i)
           a.session=id
+          a.originalModel=s.model
           thread.replaceChildren(fragment)
-          feedback.textContent=i<0?tr('原模型不可用，可查看完整会话或换模型新建。','Model unavailable. View the full session or select a model for a new chat.'):rows.length===200?tr('仅显示最近 200 条记录，更多内容见完整会话。','Showing 200 recent records. See the full session for more.'):''
+          a.limitMessage=rows.length===200?tr('仅显示最近 200 条记录，更多内容见完整会话。','Showing 200 recent records. See the full session for more.'):''
+          matchModel()
+          if(!a.models.length)a.loadModels()
           native.hidden=reset.hidden=false
           historyBox.hidden=true
         }catch{feedback.textContent=tr('无法加载，请刷新会话列表。','Failed to load. Refresh history.')}
@@ -1227,12 +1248,11 @@ function mount(ctx) {
         }
       }
       repaintChat()
-      const selector=root.querySelector('.model-options input')
       if(showHistory===true)a.history()
-      else selector?.focus({preventScroll:true})
+      else await a.loadModels()
     }catch{
       if(agent!==a)return
-      status.textContent=tr('未连接或没有可用模型。草稿已保留，请重新授权或检查 OpenChamber 设置。','Not connected or no models available. Draft kept. Reconnect or check OpenChamber settings.')
+      status.textContent=tr('未连接到 OpenChamber。草稿已保留，请检查授权后重新连接。','Could not connect to OpenChamber. Draft kept. Check access and reconnect.')
       retry.hidden=false
       if(modelList().length)action(panel,tr('使用本机问答模型','Use local chat models'),()=>{disposeAgent();quick=true;repaintChat()})
       if(a.frame)action(panel,tr('查看应用','View app'),()=>{a.frame.hidden=false;view.hidden=false})
@@ -1419,7 +1439,14 @@ function mount(ctx) {
       const sending=['sending','loading'].includes(a?.stage)
       const past=action(tools,tr('会话记录','History'),()=>a?.history?a.history():connectAgent(true),'subtle show-history','clock')
       past.disabled=!!a&&a.stage!=='choose'
-      if(a?.send){
+      if(a?.send&&!a.models.length){
+        const load=action(tools,a.loadingModels?tr('正在加载模型…','Loading models…'):tr('加载模型','Load models'),()=>{
+          a.panel.querySelector('.past').hidden=true
+          a.loadModels()
+        },'subtle load-models')
+        load.disabled=sending||a.loadingModels
+        if(!a.loadingModels&&a.attemptedModels)text(box,tr('模型暂不可用，点击「加载模型」重试。会话记录仍可查看。','Models unavailable. Select Load models to retry. History is still available.'),'feedback')
+      }else if(a?.send){
         const selectedModel=a.models[a.choice]
         const label=m=>m.modelID.startsWith(m.providerID+'/')?m.modelID.slice(m.providerID.length+1):m.modelID
         const pick=action(tools,selectedModel?label(selectedModel):tr('选择模型','Choose model'),toggle,'subtle load-models')
@@ -1435,7 +1462,7 @@ function mount(ctx) {
           pick.setAttribute('aria-expanded',String(!list.hidden))
           if(!list.hidden)search.focus()
         }
-        list.hidden=!!selectedModel
+        list.hidden=!!selectedModel||!a.panel.querySelector('.past').hidden
         pick.setAttribute('aria-expanded',String(!list.hidden))
         function filterModels(){
           const term=search.value.trim().toLowerCase()
@@ -1485,7 +1512,7 @@ function mount(ctx) {
         const prompt=draft.trim()
         if(workspaceAction(prompt))return
         if(!a)return connectAgent()
-        if(!a.choice){const list=box.querySelector('.model-options');if(list?.hidden)box.querySelector('.load-models').click();list?.querySelector('input')?.focus();return}
+        if(!a.choice){const list=box.querySelector('.model-options');if(!list||list.hidden)box.querySelector('.load-models').click();list?.querySelector('input')?.focus();return}
         if(!prompt){input.focus();return}
         a.send(prompt)
       })
@@ -1747,6 +1774,7 @@ function mount(ctx) {
       tr("打开多页面应用后，点顶部标题选择页面。切换时已打开的页面会保留。V-Scheduler 首次使用需确认 VOS 授权，取消后可重试连接。","In a multi-page app, select the window title to choose a page. Other open pages stay available. Review VOS consent when opening V-Scheduler for the first time. If you cancel, retry the connection."),
       tr("在 VOS 顶栏切换语言，工作台会立即跟随，保留草稿、会话和已打开的窗口。嵌入应用的语言由各应用控制。","Change the language in the VOS header. The workspace switches immediately and keeps your draft, conversation and open windows. Embedded apps control their own language."),
       tr('在工作台输入框下方点「选择模型」。首次使用时在 VOS 核对权限，可勾选 90 天内不再询问。授权后按模型名或供应商搜索，点选模型。输入任务并按回车，工具进度和流式回答直接显示在输入框上方。继续输入即可追问。点击当前模型名可换模型，已有会话时确认后新建。原会话保存在 OpenChamber。点「完整会话」可处理工具请求，点「返回助手」继续。','Choose a model below the Workspace input. Review VOS permissions on first use and optionally remember consent for 90 days. Search by model or provider and select a result. Type a task and press Enter. Tool progress and streamed answers appear above the same input. Type a follow-up to continue. Select the model name to switch. Confirm to start a new session with the previous one saved in OpenChamber. Review requests in Full session and choose Back to chat to return.'),
+      tr('打开会话记录无需等待模型列表。选择会话后先显示已保存的内容，再加载原模型。如果模型服务暂不可用，点击「加载模型」重试，草稿会保留。原模型不可用时可阅读历史，换模型会新建会话。接口和账户权限不变。','History opens without waiting for the model list. Select a conversation to read saved messages while the original model loads. If the service is unavailable, select Load models to retry without losing your draft. You can read the transcript even if the model is unavailable. Switching models starts a new chat. APIs and account permissions are unchanged.'),
       tr("在工作台点「会话记录」，按标题搜索，选择一条会话即可继续。首次连接会在当前账号的 OpenChamber 中创建或复用 ~/workspace/VAI Space 项目，新对话共用此目录。旧的 VAI 会话仍在原目录。列表从最近 500 个会话中筛选，打开时显示最近 200 条记录。原模型不可用时，可查看完整会话或换模型新建。回答支持 Markdown 表格、列表、链接和代码块，传递回答会保留原文。","On the workspace, choose History and search by title to resume a chat. The first connection creates or reuses ~/workspace/VAI Space in your OpenChamber account. New chats share this folder. Earlier VAI chats stay in their original directories. History filters the latest 500 sessions and shows up to 200 records per chat. If a model is unavailable, open the full session or start a new chat with another model. Tables, lists, links and code blocks render as Markdown. Send answer preserves the source."),
       tr("在应用中心点「可更新」筛选当前账号可见的兼容更新。卡片显示目标版本，悬停查看版本变化，点击标记打开商店详情，升级需另行确认。绿点表示窗口已打开。检查失败时核对商店权限，再点「刷新列表」。固定到顶部和收进抽屉都可授权。旧书签失效时从顶栏进入空间。","In the app library, select Updates to see compatible updates visible to your account. Hover over the target version for the version change and click it for store details. Upgrades require separate confirmation. A green dot indicates an open window. If checks fail, verify store permissions and refresh the list. Both pinned and drawer entries support authorization. Use the top space menu if an old bookmark fails."),
       tr("接口说明 · 当前 VOS 账号以 Bearer 令牌只读访问 /v1000 下的 GET app/routes（pinned）、app/list（page 从 0 开始）和 app-store/catalog/list_apps（page 从 1 开始），每页 100 条，手动刷新时首个商店请求带 force_refresh=true。仅匹配本机已安装、upgradable 和 caps_compatible 均为真的应用。OpenChamber 同源运行时 /api 下，GET fs/home 取得主目录，POST fs/mkdir 提交 JSON {\"path\":\"目录绝对路径\"}，GET config/settings 读取 projects，缺少项目时 PUT config/settings 追加项目和 projectAdditions。GET session?limit=500、GET session/{id} 和 GET session/{id}/message?limit=200&order=desc 用于恢复历史。授权仅对当前账号生效。加载失败请检查授权和目录权限后重连，勿重复提交任务。","API reference · Read-only VOS Bearer requests under /v1000 use GET app/routes (pinned), app/list (page starts at 0) and app-store/catalog/list_apps (page starts at 1). Pages hold 100 records. Manual refresh adds force_refresh=true to the first catalog request. Matches require an installed app with upgradable and caps_compatible both true. In the authorized same-origin OpenChamber runtime under /api, GET fs/home returns the home directory. POST fs/mkdir accepts a JSON path field with the absolute directory. GET config/settings reads projects. PUT config/settings adds the missing project with projectAdditions. GET session?limit=500, GET session/{id} and GET session/{id}/message?limit=200&order=desc restore history for the current account. Check consent and directory permissions before reconnecting. Do not resubmit a task after a load error."),

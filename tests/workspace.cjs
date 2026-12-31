@@ -183,11 +183,18 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    console.log('PASS delayed file list preserves the current search')
    const received=[],log=[],projectCalls=[]
    const fresh=!!process.env.VAI_NEW_PROJECT
+   const pastFirst=!!process.env.VAI_HISTORY_FIRST
+   let modelReads=0
+   const past={id:'ses_past',title:'VAI · Test history',time:{updated:1},model:{providerID:'local',id:'test'}}
    let denyOnce=fresh
    let registered=fresh?[]:[{path:'/home/test/workspace/VAI Space',id:'project'}]
    await page.route('**/app/com.ictrek.openchamber/',r=>r.fulfill({contentType:'text/html',body:'<script>window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/stale";window.openchamberVosReady=new Promise(done=>setTimeout(()=>{window.__OPENCHAMBER_API_BASE_URL__=location.href+"runtime/test";done()},500))</script>'}))
    await page.route('**/runtime/test/api/**',r=>{
      const path=r.request().url().split('/api/')[1].split('?')[0]
+     if(path==='session')return r.fulfill({json:[past]})
+     if(path==='session/ses_past')return r.fulfill({json:past})
+     if(path==='session/ses_past/message')return r.fulfill({json:[{type:'user',text:'Saved without a model'}]})
+     if(path==='model'&&pastFirst&&++modelReads===1)return r.fulfill({status:503,json:{}})
      if(path==='config/settings'&&denyOnce){
        denyOnce=false
        return r.fulfill({status:403,json:{}})
@@ -215,13 +222,29 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
      }[path]
      return r.fulfill({json:data||{}})
    })
-   await click('.load-models')
+   await click(pastFirst?'.show-history':'.load-models')
    await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
    if(fresh){
      await page.getByText('GET config/settings · HTTP 403',{exact:false}).waitFor()
      assert.deepEqual(projectCalls,[])
      await page.getByRole('button',{name:'重新连接',exact:true}).click()
      await page.frameLocator('.auth-host iframe').getByText('Confirm').click()
+   }
+   if(pastFirst){
+     await page.locator('.past-item').waitFor()
+     assert.equal(modelReads,0)
+     await click('.past-item')
+     await page.getByText('Saved without a model',{exact:true}).waitFor()
+     await page.getByText('模型暂不可用',{exact:false}).waitFor()
+     await page.locator('.desk textarea').fill('draft kept')
+     await click('.load-models')
+     await page.locator('.load-models').filter({hasText:'test'}).waitFor()
+     assert.equal(await page.locator('.desk textarea').inputValue(),'draft kept')
+     assert.equal(received.length,0)
+     assert.equal(modelReads,2)
+     assert.deepEqual(projectCalls,fresh?['mkdir','register']:[])
+     console.log('PASS history before models, failed provider, transcript and draft kept on retry')
+     return
    }
    await click('.agent-model')
    assert.deepEqual(projectCalls,fresh?['mkdir','register']:[])

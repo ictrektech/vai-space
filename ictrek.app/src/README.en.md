@@ -44,6 +44,8 @@ Open Projects, enter a name and create the project. Add notes and choose Add to 
 
 ## History and app updates
 
+History opens without waiting for the model list. Select a conversation to read saved messages while the original model loads. If the service is unavailable, select Load models to retry without losing your draft. You can read the transcript even if the model is unavailable. Switching models starts a new chat. APIs and account permissions are unchanged.
+
 On the workspace, choose History and search by title to resume a chat. VAI Space reuses the registered ~/workspace/VAI Space project. Only missing projects require directory creation and registration. New chats share this folder. Earlier VAI chats stay in their original directories. History filters the latest 500 sessions and shows up to 200 records per chat. If a model is unavailable, open the full session or start a new chat with another model. Tables, lists, links and code blocks render as Markdown. Send answer preserves the source.
 
 In the app library, select Updates to see compatible updates visible to your account. Hover over the target version for the version change and click it for store details. Upgrades require separate confirmation. A green dot indicates an open window. If checks fail, verify store permissions and refresh the list. Both pinned and drawer entries support authorization. Use the top space menu if an old bookmark fails.
