@@ -409,7 +409,8 @@ function mount(ctx) {
     if(!meetingKey)delete next.meetings
     if(errors.meetings===failure(Error('401')))meetingKey=''
     state=next;issues=errors;busy=false
-    if(!pressed?.isConnected&&!selected&&isWork()&&!body.contains(document.activeElement)&&!root.querySelector('dialog[open]'))grid()
+    if(pressed?.isConnected)return
+    if(!selected&&section!=='files'&&isWork()&&!body.contains(document.activeElement)&&!root.querySelector('dialog[open]'))grid()
     else updatePanels()
     if(manual)message(tr('已刷新可用数据','Available data refreshed'))
   }
@@ -1693,6 +1694,8 @@ function mount(ctx) {
   function updatePanels(){
     const list=body.querySelector('.tasks')
     if(list)drawTasks(list,section==='desk')
+    // The account's file list can arrive after the user starts filtering it.
+    body.querySelector('.sheetpage.files input.field')?.oninput()
     for(const s of root.querySelectorAll('.modelpick')){
       s.length=1
       for(const m of modelList())option(s,m.qualified,m.qualified+' · '+m.upstream_kind)
@@ -2005,7 +2008,7 @@ function mount(ctx) {
       const first=!ready
       ready=true
       if(first || (selected&&!windows.has(selected)))route(ctx.route.get())
-      else {sidebar();if(selected)header();if(!pressed?.isConnected&&!selected&&(manual||!body.contains(document.activeElement)))grid()}
+      else {sidebar();if(selected)header();if(!pressed?.isConnected&&!selected&&section!=='files'&&(manual||!body.contains(document.activeElement)))grid()}
       if(first||manual)loadData()
       if(first||manual||section==='home')checkUpdates(manual)
       if(manual)message(tr('应用列表已更新','Library refreshed'))

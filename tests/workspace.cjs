@@ -161,6 +161,26 @@ const root='ictrek.app/src/spaces/com.ictrek.vai.workspace/'
    await search.fill('')
    await page.getByText('工作台',{exact:true}).first().click()
    console.log('PASS seal task drag, multi-file drop, persistent draft and click')
+   await page.getByText('文件传递',{exact:true}).first().click()
+   const fileSearch=page.getByPlaceholder('搜索文件')
+   let respond
+   const pending=new Promise(resolve=>respond=resolve)
+   const pattern='**/com.ictrek.v-office/api/v1/files'
+   await page.route(pattern,async r=>{
+     await pending
+     await r.fulfill({json:{files:[{name:'late.md',size:12},{name:'other.md',size:13}]}})
+   })
+   const requested=page.waitForRequest(pattern)
+   await click('button[title="刷新数据"]')
+   await requested
+   await fileSearch.fill('late')
+   respond()
+   await page.locator('.line').filter({hasText:'late.md'}).waitFor()
+   assert.equal(await page.locator('.line').count(),1)
+   assert.equal(await fileSearch.inputValue(),'late')
+   await page.unroute(pattern)
+   await page.getByText('工作台',{exact:true}).first().click()
+   console.log('PASS delayed file list preserves the current search')
    const received=[],log=[],projectCalls=[]
    const fresh=!!process.env.VAI_NEW_PROJECT
    let denyOnce=fresh

@@ -77,3 +77,5 @@ Search Host apps → Discover actions for an app and its required parameters. As
 Tasks groups each image job with its scheduler records. Open details for both IDs. Search by a V-Scheduler task ID or filter by V-Scheduler to drag and quote the corresponding scheduler record. This uses the existing task list APIs.
 
 Over a slow connection, Space waits up to 45 seconds per route for the VOS authorization page. If it cannot connect, check your sign-in and click Retry in the panel.
+
+In Files, type a file name even while the list is loading. Results automatically use your current search when they arrive. Background refreshes keep the item in place while you drag a task or file. File and task APIs and account permissions are unchanged.
